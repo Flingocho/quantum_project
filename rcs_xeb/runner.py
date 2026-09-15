@@ -102,3 +102,13 @@ def run_depth_sweep_isolated(
             "seed": seed,
         }
     )
+
+
+def run_bloch_isolated(steps: list[dict]) -> dict:
+    """Aplica una secuencia de rotaciones (`{"axis": "rx"|"ry"|"rz",
+    "angle": float}`) a un único qubit partiendo de |0⟩, en un subproceso
+    aparte. Devuelve un dict con `bloch_png_b64` (imagen de la esfera de
+    Bloch resultante), `amplitude_0`/`amplitude_1` (como texto) y
+    `prob_0`/`prob_1`.
+    """
+    return _call_worker({"mode": "bloch", "steps": steps})

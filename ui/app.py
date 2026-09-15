@@ -16,6 +16,7 @@ planos (JSON + imagen) que el subproceso devuelve.
 from __future__ import annotations
 
 import base64
+import math
 import sys
 from pathlib import Path
 
@@ -24,7 +25,11 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from rcs_xeb.runner import run_depth_sweep_isolated, run_experiment_isolated  # noqa: E402
+from rcs_xeb.runner import (  # noqa: E402
+    run_bloch_isolated,
+    run_depth_sweep_isolated,
+    run_experiment_isolated,
+)
 
 st.set_page_config(
     page_title="Randomness certificada — Bloque 1",
@@ -57,6 +62,75 @@ with st.expander("¿Qué estoy viendo en esta pantalla?", icon="💡"):
         adelante, se convertirán en la semilla certificada (Bloque 2).
         """
     )
+
+# ---------------------------------------------------------------------
+# Esfera de Bloch: qué le hace cada rotación a un qubit
+# ---------------------------------------------------------------------
+with st.expander("🔵 Esfera de Bloch — qué le hace cada rotación a un qubit", icon="🔵"):
+    st.markdown(
+        "Cada qubit se puede representar como un punto sobre la superficie "
+        "de una esfera: el **polo norte** es el estado `|0⟩`, el **polo "
+        "sur** es `|1⟩`, y el **ecuador** es una superposición 50/50. "
+        "`rx`, `ry`, `rz` giran ese punto alrededor del eje X, Y o Z de la "
+        "esfera, por el ángulo que elijas — exactamente las mismas "
+        "puertas que usa el generador de circuitos RCS de abajo, "
+        "aplicadas aquí a un solo qubit para que se vea el efecto aislado."
+    )
+
+    if "bloch_steps" not in st.session_state:
+        st.session_state["bloch_steps"] = []
+
+    col_axis, col_angle, col_buttons = st.columns([1, 2, 1])
+    with col_axis:
+        bloch_axis = st.selectbox("Eje de rotación", options=["rx", "ry", "rz"], key="bloch_axis")
+    with col_angle:
+        bloch_angle_deg = st.slider(
+            "Ángulo (grados)", min_value=0, max_value=360, value=90, step=15, key="bloch_angle"
+        )
+    with col_buttons:
+        st.write("")
+        st.write("")
+        add_step = st.button("➕ Aplicar rotación", width='stretch')
+        reset_steps = st.button("↺ Reiniciar a |0⟩", width='stretch')
+
+    if reset_steps:
+        st.session_state["bloch_steps"] = []
+    if add_step:
+        st.session_state["bloch_steps"].append(
+            {"axis": bloch_axis, "angle": bloch_angle_deg * math.pi / 180}
+        )
+
+    bloch_steps_state = st.session_state["bloch_steps"]
+    if bloch_steps_state:
+        steps_readable = " → ".join(
+            f"{s['axis']}({round(s['angle'] * 180 / math.pi)}°)" for s in bloch_steps_state
+        )
+        st.caption(f"Secuencia aplicada desde |0⟩: {steps_readable}")
+
+        with st.spinner("Calculando el estado del qubit..."):
+            try:
+                bloch_payload = run_bloch_isolated(bloch_steps_state)
+            except Exception as exc:  # noqa: BLE001
+                st.error(f"Fallo al calcular el estado: {exc}")
+                bloch_payload = None
+
+        if bloch_payload is not None:
+            col_sphere, col_amps = st.columns([2, 1])
+            with col_sphere:
+                bloch_png = base64.b64decode(bloch_payload["bloch_png_b64"])
+                st.image(bloch_png, width='stretch')
+            with col_amps:
+                st.metric("P(medir 0)", f"{bloch_payload['prob_0']:.3f}")
+                st.metric("P(medir 1)", f"{bloch_payload['prob_1']:.3f}")
+                st.caption(f"amplitud|0⟩ = {bloch_payload['amplitude_0']}")
+                st.caption(f"amplitud|1⟩ = {bloch_payload['amplitude_1']}")
+    else:
+        st.info(
+            "El qubit empieza en |0⟩ (polo norte). Elige un eje y un "
+            "ángulo, y pulsa **Aplicar rotación** — puedes encadenar "
+            "varias para ver cómo se acumulan, igual que en el circuito "
+            "real."
+        )
 
 # ---------------------------------------------------------------------
 # Controles

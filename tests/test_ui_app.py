@@ -50,3 +50,26 @@ def test_depth_sweep_no_crash():
 
     assert not at.exception
     assert len(at.get("plotly_chart")) == 2
+
+
+def test_bloch_sphere_no_crash():
+    # No depende de haber generado un circuito del Bloque 1 primero: la
+    # sección de Bloch debe funcionar desde la carga inicial de la página.
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+
+    apply_button = next(b for b in at.button if "Aplicar" in b.label)
+    apply_button.click().run(timeout=60)
+    assert not at.exception
+    assert len(at.image) == 1
+    assert [m.value for m in at.metric] == ["0.500", "0.500"]
+
+    # encadenar una segunda rotación no debe romper nada
+    apply_button = next(b for b in at.button if "Aplicar" in b.label)
+    apply_button.click().run(timeout=60)
+    assert not at.exception
+
+    reset_button = next(b for b in at.button if "Reiniciar" in b.label)
+    reset_button.click().run(timeout=30)
+    assert not at.exception
+    assert len(at.image) == 0

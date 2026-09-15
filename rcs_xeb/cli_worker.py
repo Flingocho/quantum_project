@@ -29,6 +29,11 @@ Protocolo: JSON por stdin, JSON por stdout, una sola línea.
      "seed": 42}
     ->
     {"depths": [4, 8, 12], "scores": [3.1, 1.7, 1.1]}
+
+    {"mode": "bloch", "steps": [{"axis": "rx", "angle": 1.57}, ...]}
+    ->
+    {"bloch_png_b64": "...", "amplitude_0": "0.707+0.000j",
+     "amplitude_1": "0.000-0.707j", "prob_0": 0.5, "prob_1": 0.5}
 """
 
 from __future__ import annotations
@@ -106,6 +111,38 @@ def _run_sweep_payload(params: dict) -> dict:
     return {"depths": params["depths"], "scores": scores}
 
 
+def _run_bloch_payload(params: dict) -> dict:
+    import matplotlib
+
+    matplotlib.use("Agg")
+
+    from qiskit.circuit import QuantumCircuit
+    from qiskit.quantum_info import Statevector
+    from qiskit.visualization import plot_bloch_multivector
+
+    qc = QuantumCircuit(1)
+    for step in params["steps"]:
+        axis = step["axis"]
+        if axis not in ("rx", "ry", "rz"):
+            raise ValueError(f"eje desconocido: {axis!r}")
+        getattr(qc, axis)(step["angle"], 0)
+
+    sv = Statevector.from_instruction(qc)
+    amp0, amp1 = sv.data
+
+    fig = plot_bloch_multivector(sv, title="Estado del qubit")
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=130, bbox_inches="tight")
+
+    return {
+        "bloch_png_b64": base64.b64encode(buf.getvalue()).decode("ascii"),
+        "amplitude_0": f"{amp0.real:+.3f}{amp0.imag:+.3f}j",
+        "amplitude_1": f"{amp1.real:+.3f}{amp1.imag:+.3f}j",
+        "prob_0": abs(amp0) ** 2,
+        "prob_1": abs(amp1) ** 2,
+    }
+
+
 def main() -> None:
     params = json.loads(sys.stdin.read())
     mode = params.get("mode")
@@ -114,6 +151,8 @@ def main() -> None:
             payload = _run_experiment_payload(params)
         elif mode == "sweep":
             payload = _run_sweep_payload(params)
+        elif mode == "bloch":
+            payload = _run_bloch_payload(params)
         else:
             raise ValueError(f"mode desconocido: {mode!r}")
     except Exception as exc:  # noqa: BLE001 - se reporta al proceso padre
