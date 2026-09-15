@@ -1,0 +1,219 @@
+"""Interfaz visual del pipeline de randomness certificada.
+
+Bloque 1 (RCS + XEB): genera un circuito, lo ejecuta y evalúa su calidad
+de muestreo, todo en simulador (ver ARCHITECTURE.md). Se ejecuta con:
+
+    streamlit run ui/app.py
+
+desde la raíz del proyecto (con el venv activado).
+
+Todo el trabajo de Qiskit ocurre en un subproceso aparte (ver
+`rcs_xeb/cli_worker.py` y `rcs_xeb/runner.py`) — este archivo nunca
+importa ni ejecuta código de Qiskit directamente, solo muestra los datos
+planos (JSON + imagen) que el subproceso devuelve.
+"""
+
+from __future__ import annotations
+
+import base64
+import sys
+from pathlib import Path
+
+import plotly.graph_objects as go
+import streamlit as st
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from rcs_xeb.runner import run_depth_sweep_isolated, run_experiment_isolated  # noqa: E402
+
+st.set_page_config(
+    page_title="Randomness certificada — Bloque 1",
+    page_icon="🔬",
+    layout="wide",
+)
+
+st.title("🔬 Randomness certificada sobre hardware de IBM")
+st.caption(
+    "Bloque 1 — Random Circuit Sampling (RCS) + Cross-Entropy Benchmarking "
+    "(XEB). Todo corriendo en simulador; el backend es intercambiable por "
+    "hardware real más adelante sin cambiar este flujo."
+)
+
+with st.expander("¿Qué estoy viendo en esta pantalla?", icon="💡"):
+    st.markdown(
+        """
+        Este es el primer eslabón del proyecto: la fuente de aleatoriedad.
+
+        1. **Generamos un circuito cuántico aleatorio.** Cada qubit recibe
+           rotaciones al azar y se entrelazan en un patrón tipo "ajedrez".
+        2. **Lo ejecutamos** (aquí, en un simulador) y observamos qué
+           bitstrings (cadenas de 0s y 1s) salen.
+        3. **Medimos qué tan buena es esa aleatoriedad** con el XEB score:
+           comparamos lo observado contra lo que un simulador *ideal, sin
+           ruido* predice. Un score cercano a **1** indica una fuente de
+           calidad; cercano a **0**, indistinguible de ruido/uniforme.
+
+        Los bitstrings de un circuito con buen XEB score son los que, más
+        adelante, se convertirán en la semilla certificada (Bloque 2).
+        """
+    )
+
+# ---------------------------------------------------------------------
+# Controles
+# ---------------------------------------------------------------------
+with st.sidebar:
+    st.header("Parámetros del circuito")
+    num_qubits = st.slider("Número de qubits", min_value=4, max_value=16, value=8)
+    depth = st.slider("Profundidad (nº de capas)", min_value=1, max_value=30, value=16)
+    shots = st.select_slider(
+        "Shots (nº de ejecuciones)", options=[500, 1000, 2000, 4000, 8000], value=4000
+    )
+    seed = st.number_input("Semilla aleatoria", min_value=0, value=42, step=1)
+
+    st.caption(
+        "Con 15-20 capas el circuito aún puede no estar del todo "
+        "'mezclado' — ver la sección de abajo sobre profundidad."
+    )
+
+    run_clicked = st.button("▶️ Generar y ejecutar circuito", type="primary", width='stretch')
+
+if run_clicked:
+    with st.spinner("Generando circuito, ejecutando en el simulador y calculando XEB..."):
+        try:
+            payload = run_experiment_isolated(
+                num_qubits=num_qubits, depth=depth, shots=shots, seed=int(seed)
+            )
+        except Exception as exc:  # noqa: BLE001 - se muestra al usuario tal cual
+            st.error(f"Fallo al ejecutar el experimento: {exc}")
+            st.stop()
+    st.session_state["payload"] = payload
+    st.session_state["payload_params"] = (num_qubits, depth, shots, seed)
+
+payload = st.session_state.get("payload")
+
+if payload is None:
+    st.info("Configura los parámetros en la barra lateral y pulsa **Generar y ejecutar circuito**.")
+    st.stop()
+
+num_qubits, depth, shots, seed = st.session_state["payload_params"]
+
+# ---------------------------------------------------------------------
+# Paso 1 — circuito generado
+# ---------------------------------------------------------------------
+st.header("1. Circuito RCS generado")
+col_circuit, col_meta = st.columns([3, 1])
+
+with col_circuit:
+    circuit_png = base64.b64decode(payload["circuit_png_b64"])
+    st.image(circuit_png, width='stretch')
+
+with col_meta:
+    st.metric("Qubits", num_qubits)
+    st.metric("Capas", depth)
+    st.metric("Puertas totales", payload["num_gates"])
+
+# ---------------------------------------------------------------------
+# Paso 2 — resultados de la ejecución
+# ---------------------------------------------------------------------
+st.header("2. Resultados de la ejecución")
+
+counts = payload["counts"]
+top_counts = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)[:20]
+bar_fig = go.Figure(
+    go.Bar(
+        x=[bs for bs, _ in top_counts],
+        y=[c for _, c in top_counts],
+        marker_color="#6C5CE7",
+    )
+)
+bar_fig.update_layout(
+    title=f"Bitstrings más frecuentes (top 20 de {len(counts)} distintos observados)",
+    xaxis_title="Bitstring medido",
+    yaxis_title="Nº de veces observado",
+    xaxis_tickangle=-45,
+    height=400,
+    margin=dict(t=50, b=100),
+)
+st.plotly_chart(bar_fig, width='stretch')
+st.caption(
+    f"Total de shots: {shots}. Bitstrings distintos observados: "
+    f"{len(counts)} de {2**num_qubits} posibles."
+)
+
+# ---------------------------------------------------------------------
+# Paso 3 — XEB score
+# ---------------------------------------------------------------------
+st.header("3. Calidad de la aleatoriedad — XEB score")
+
+xeb_score = payload["xeb_score"]
+col_score, col_interp = st.columns([1, 2])
+with col_score:
+    st.metric(
+        "XEB fidelity",
+        f"{xeb_score:.3f}",
+        delta=f"{xeb_score - 1:.3f} vs. ideal (1.0)",
+        delta_color="off",
+    )
+
+with col_interp:
+    if xeb_score > 1.3:
+        st.warning(
+            "Score notablemente por encima de 1: el circuito probablemente "
+            "aún no está lo bastante 'mezclado'. Prueba a subir la "
+            "profundidad (ver sección de abajo)."
+        )
+    elif xeb_score < 0.3:
+        st.error(
+            "Score cercano a 0: la salida es prácticamente indistinguible "
+            "de ruido uniforme — no serviría como fuente de semilla."
+        )
+    else:
+        st.success(
+            "Score razonablemente cercano a 1: buena evidencia de calidad "
+            "de muestreo cuántico."
+        )
+
+# ---------------------------------------------------------------------
+# Paso 4 — por qué importa la profundidad
+# ---------------------------------------------------------------------
+with st.expander("¿Por qué importa la profundidad? (barrido de profundidad)", icon="📈"):
+    st.markdown(
+        "Un circuito necesita suficientes capas de entrelazamiento para que "
+        "su distribución de salida se parezca a la de un estado realmente "
+        "aleatorio (estadística de Porter-Thomas). Con pocas capas, el XEB "
+        "score de un circuito **ideal** (sin ruido) sale sistemáticamente "
+        "por encima de 1, no por casualidad estadística (ver decisión D10 "
+        "en `DECISIONS.md`)."
+    )
+    sweep_clicked = st.button("Ejecutar barrido de profundidad (mismo nº de qubits)")
+    if sweep_clicked:
+        depths_to_try = [4, 8, 12, 16, 20, 24, 30]
+        with st.spinner("Ejecutando un circuito ideal para cada profundidad..."):
+            try:
+                sweep_payload = run_depth_sweep_isolated(
+                    num_qubits=min(num_qubits, 12),
+                    depths=depths_to_try,
+                    shots=shots,
+                    seed=int(seed),
+                )
+            except Exception as exc:  # noqa: BLE001
+                st.error(f"Fallo al ejecutar el barrido: {exc}")
+                sweep_payload = None
+        if sweep_payload is not None:
+            st.session_state["sweep"] = sweep_payload
+
+    sweep = st.session_state.get("sweep")
+    if sweep:
+        line_fig = go.Figure()
+        line_fig.add_trace(
+            go.Scatter(
+                x=sweep["depths"], y=sweep["scores"], mode="lines+markers", name="XEB score"
+            )
+        )
+        line_fig.add_hline(y=1.0, line_dash="dash", line_color="gray", annotation_text="ideal = 1.0")
+        line_fig.update_layout(
+            xaxis_title="Profundidad (nº de capas)",
+            yaxis_title="XEB score",
+            height=350,
+        )
+        st.plotly_chart(line_fig, width='stretch')

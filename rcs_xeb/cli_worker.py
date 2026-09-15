@@ -1,0 +1,106 @@
+"""Worker de línea de comandos: hace todo el trabajo de Qiskit en un
+proceso Python fresco e independiente.
+
+Motivo (ver `../modules/rcs_xeb.md`): Streamlit ejecuta la interfaz en un
+hilo secundario, y el núcleo en Rust de Qiskit (`CircuitData`, usado por
+`QuantumCircuit.__init__`) puede crashear con segmentation fault si se
+inicializa por primera vez fuera del hilo principal del intérprete. La
+única forma de garantizar que eso nunca ocurra es no ejecutar NINGÚN
+código de Qiskit en el proceso/hilo de Streamlit: este script se invoca
+como subproceso aparte (`python -m rcs_xeb.cli_worker`), hace todo el
+trabajo (generar circuito, ejecutar, calcular XEB, dibujar el diagrama) y
+devuelve solo datos planos (JSON) por stdout — nunca un objeto de Qiskit.
+
+Protocolo: JSON por stdin, JSON por stdout, una sola línea.
+
+    {"mode": "experiment", "num_qubits": 8, "depth": 16, "shots": 4000,
+     "seed": 42}
+    ->
+    {"counts": {...}, "xeb_score": 1.02, "num_gates": 136,
+     "circuit_png_b64": "..."}
+
+    {"mode": "sweep", "num_qubits": 8, "depths": [4, 8, 12], "shots": 4000,
+     "seed": 42}
+    ->
+    {"depths": [4, 8, 12], "scores": [3.1, 1.7, 1.1]}
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import sys
+
+
+def _run_experiment_payload(params: dict) -> dict:
+    import matplotlib
+
+    matplotlib.use("Agg")
+
+    from qiskit_aer import AerSimulator
+
+    from .experiment import run_experiment
+
+    backend = AerSimulator()
+    [result] = run_experiment(
+        num_qubits=params["num_qubits"],
+        depth=params["depth"],
+        num_instances=1,
+        shots=params["shots"],
+        backend=backend,
+        seed=params.get("seed"),
+    )
+
+    fig = result.circuit.draw(output="mpl", style="iqp", fold=-1)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=130, bbox_inches="tight")
+
+    return {
+        "counts": result.counts,
+        "xeb_score": result.xeb_score,
+        "num_gates": len(result.circuit.data),
+        "circuit_png_b64": base64.b64encode(buf.getvalue()).decode("ascii"),
+    }
+
+
+def _run_sweep_payload(params: dict) -> dict:
+    from qiskit_aer import AerSimulator
+
+    from .experiment import run_experiment
+
+    backend = AerSimulator()
+    scores = []
+    for depth in params["depths"]:
+        [result] = run_experiment(
+            num_qubits=params["num_qubits"],
+            depth=depth,
+            num_instances=1,
+            shots=params["shots"],
+            backend=backend,
+            seed=params.get("seed"),
+        )
+        scores.append(result.xeb_score)
+
+    return {"depths": params["depths"], "scores": scores}
+
+
+def main() -> None:
+    params = json.loads(sys.stdin.read())
+    mode = params.get("mode")
+    try:
+        if mode == "experiment":
+            payload = _run_experiment_payload(params)
+        elif mode == "sweep":
+            payload = _run_sweep_payload(params)
+        else:
+            raise ValueError(f"mode desconocido: {mode!r}")
+    except Exception as exc:  # noqa: BLE001 - se reporta al proceso padre
+        payload = {"error": f"{type(exc).__name__}: {exc}"}
+
+    sys.stdout.write(json.dumps(payload))
+    sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,39 @@
+"""Prueba de humo de la interfaz Streamlit.
+
+Cubre específicamente la regresión documentada en modules/rcs_xeb.md: el
+núcleo en Rust de Qiskit puede crashear (segmentation fault) si se
+ejecuta fuera del hilo principal, que es donde Streamlit corre el script
+de la interfaz. La solución (rcs_xeb/cli_worker.py + runner.py) aísla ese
+trabajo en un subproceso — este test simula los clics reales de un
+usuario a través de `streamlit.testing.v1.AppTest` para detectar si esa
+regresión reaparece.
+"""
+
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+APP_PATH = str(Path(__file__).resolve().parent.parent / "ui" / "app.py")
+
+
+def test_generate_and_run_circuit_no_crash():
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+    assert not at.exception
+
+    at.sidebar.button[0].click().run(timeout=120)
+    assert not at.exception
+    assert len(at.get("plotly_chart")) == 1
+    assert len(at.get("metric")) == 4
+
+
+def test_depth_sweep_no_crash():
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+    at.sidebar.button[0].click().run(timeout=120)
+
+    sweep_button = next(b for b in at.button if "barrido" in b.label)
+    sweep_button.click().run(timeout=180)
+
+    assert not at.exception
+    assert len(at.get("plotly_chart")) == 2
