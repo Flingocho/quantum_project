@@ -11,6 +11,11 @@ Todo el trabajo de Qiskit ocurre en un subproceso aparte (ver
 `rcs_xeb/cli_worker.py` y `rcs_xeb/runner.py`) — este archivo nunca
 importa ni ejecuta código de Qiskit directamente, solo muestra los datos
 planos (JSON + imagen) que el subproceso devuelve.
+
+Estructura: cada bloque de la tesis (RCS+XEB, DRBG/semillas, DP-SGD +
+smoothing) vive en su propio `st.container(border=True)`, para que se
+vean como secciones independientes apiladas en la misma página a medida
+que se van implementando. Por ahora solo existe el Bloque 1.
 """
 
 from __future__ import annotations
@@ -45,109 +50,21 @@ def _cached_circuit_image(num_qubits: int, depth: int, seed: int, color_mode: st
 
 
 st.set_page_config(
-    page_title="Randomness certificada — Bloque 1",
+    page_title="Randomness certificada",
     page_icon="🔬",
     layout="wide",
 )
 
 st.title("🔬 Randomness certificada sobre hardware de IBM")
 st.caption(
-    "Bloque 1 — Random Circuit Sampling (RCS) + Cross-Entropy Benchmarking "
-    "(XEB). Todo corriendo en simulador; el backend es intercambiable por "
-    "hardware real más adelante sin cambiar este flujo."
+    "Aleatoriedad certificada por un ordenador cuántico de IBM, usada "
+    "como fuente de ruido para privacidad diferencial (entrenamiento) y "
+    "robustez certificada (inferencia) en un modelo de IA."
 )
 
-with st.expander("¿Qué estoy viendo en esta pantalla?", icon="💡"):
-    st.markdown(
-        """
-        Este es el primer eslabón del proyecto: la fuente de aleatoriedad.
-
-        1. **Generamos un circuito cuántico aleatorio.** Cada qubit recibe
-           rotaciones al azar y se entrelazan en un patrón tipo "ajedrez".
-        2. **Lo ejecutamos** (aquí, en un simulador) y observamos qué
-           bitstrings (cadenas de 0s y 1s) salen.
-        3. **Medimos qué tan buena es esa aleatoriedad** con el XEB score:
-           comparamos lo observado contra lo que un simulador *ideal, sin
-           ruido* predice. Un score cercano a **1** indica una fuente de
-           calidad; cercano a **0**, indistinguible de ruido/uniforme.
-
-        Los bitstrings de un circuito con buen XEB score son los que, más
-        adelante, se convertirán en la semilla certificada (Bloque 2).
-        """
-    )
-
 # ---------------------------------------------------------------------
-# Esfera de Bloch: qué le hace cada rotación a un qubit
-# ---------------------------------------------------------------------
-with st.expander("🔵 Esfera de Bloch — qué le hace cada rotación a un qubit", icon="🔵"):
-    st.markdown(
-        "Cada qubit se puede representar como un punto sobre la superficie "
-        "de una esfera: el **polo norte** es el estado `|0⟩`, el **polo "
-        "sur** es `|1⟩`, y el **ecuador** es una superposición 50/50. "
-        "`rx`, `ry`, `rz` giran ese punto alrededor del eje X, Y o Z de la "
-        "esfera, por el ángulo que elijas — exactamente las mismas "
-        "puertas que usa el generador de circuitos RCS de abajo, "
-        "aplicadas aquí a un solo qubit para que se vea el efecto aislado."
-    )
-
-    if "bloch_steps" not in st.session_state:
-        st.session_state["bloch_steps"] = []
-
-    col_axis, col_angle, col_buttons = st.columns([1, 2, 1])
-    with col_axis:
-        bloch_axis = st.selectbox("Eje de rotación", options=["rx", "ry", "rz"], key="bloch_axis")
-    with col_angle:
-        bloch_angle_deg = st.slider(
-            "Ángulo (grados)", min_value=0, max_value=360, value=90, step=15, key="bloch_angle"
-        )
-    with col_buttons:
-        st.write("")
-        st.write("")
-        add_step = st.button("➕ Aplicar rotación", width='stretch')
-        reset_steps = st.button("↺ Reiniciar a |0⟩", width='stretch')
-
-    if reset_steps:
-        st.session_state["bloch_steps"] = []
-    if add_step:
-        st.session_state["bloch_steps"].append(
-            {"axis": bloch_axis, "angle": bloch_angle_deg * math.pi / 180}
-        )
-
-    bloch_steps_state = st.session_state["bloch_steps"]
-    if bloch_steps_state:
-        steps_readable = " → ".join(
-            f"{s['axis']}({round(s['angle'] * 180 / math.pi)}°)" for s in bloch_steps_state
-        )
-        st.caption(f"Secuencia aplicada desde |0⟩: {steps_readable}")
-    else:
-        st.caption("Estado inicial |0⟩ (polo norte) — sin rotaciones aplicadas todavía.")
-
-    # Cacheado por el valor de los pasos: sin esto, cualquier interacción
-    # con CUALQUIER control de la página (no solo los de esta sección)
-    # dispara un rerun completo de Streamlit que recalculaba este estado
-    # de cero cada vez, y el spinner aparecía/desaparecía constantemente
-    # empujando el contenido de abajo. `show_spinner` aquí solo se activa
-    # cuando de verdad hay un cálculo nuevo (cache miss), no en cada rerun.
-    steps_key = tuple((s["axis"], s["angle"]) for s in bloch_steps_state)
-    try:
-        bloch_payload = _cached_bloch_payload(steps_key)
-    except Exception as exc:  # noqa: BLE001
-        st.error(f"Fallo al calcular el estado: {exc}")
-        bloch_payload = None
-
-    if bloch_payload is not None:
-        col_sphere, col_amps, _col_spacer = st.columns([1, 1, 2])
-        with col_sphere:
-            bloch_png = base64.b64decode(bloch_payload["bloch_png_b64"])
-            st.image(bloch_png, width=260)
-        with col_amps:
-            st.metric("P(medir 0)", f"{bloch_payload['prob_0']:.3f}")
-            st.metric("P(medir 1)", f"{bloch_payload['prob_1']:.3f}")
-            st.caption(f"amplitud|0⟩ = {bloch_payload['amplitude_0']}")
-            st.caption(f"amplitud|1⟩ = {bloch_payload['amplitude_1']}")
-
-# ---------------------------------------------------------------------
-# Controles
+# Controles (barra lateral) — siempre visibles, sean cuales sean los
+# bloques que haya renderizados en el cuerpo de la página.
 # ---------------------------------------------------------------------
 with st.sidebar:
     st.header("Parámetros del circuito")
@@ -186,272 +103,386 @@ with st.sidebar:
 
     run_clicked = st.button("▶️ Generar y ejecutar circuito", type="primary", width='stretch')
 
-if run_clicked:
-    spinner_msg = (
-        "Consultando el último bloque de Bitcoin, generando circuito, "
-        "ejecutando en el simulador y calculando XEB..."
-        if seed_source == "public"
-        else "Generando circuito, ejecutando en el simulador y calculando XEB..."
+# =======================================================================
+# BLOQUE 1 — Random Circuit Sampling (RCS) + Cross-Entropy Benchmarking
+# =======================================================================
+with st.container(border=True):
+    st.header("Bloque 1 — RCS + XEB")
+    st.caption(
+        "Random Circuit Sampling + Cross-Entropy Benchmarking. Todo "
+        "corriendo en simulador; el backend es intercambiable por "
+        "hardware real más adelante sin cambiar este flujo."
     )
-    with st.spinner(spinner_msg):
-        try:
-            payload = run_experiment_isolated(
-                num_qubits=num_qubits,
-                depth=depth,
-                shots=shots,
-                seed=int(seed),
-                seed_source=seed_source,
+
+    with st.expander("¿Qué estoy viendo en esta sección?", icon="💡"):
+        st.markdown(
+            """
+            Este es el primer eslabón del proyecto: la fuente de
+            aleatoriedad.
+
+            1. **Generamos un circuito cuántico aleatorio.** Cada qubit
+               recibe rotaciones al azar y se entrelazan en un patrón tipo
+               "ajedrez".
+            2. **Lo ejecutamos** (aquí, en un simulador) y observamos qué
+               bitstrings (cadenas de 0s y 1s) salen.
+            3. **Medimos qué tan buena es esa aleatoriedad** con el XEB
+               score: comparamos lo observado contra lo que un simulador
+               *ideal, sin ruido* predice. Un score cercano a **1** indica
+               una fuente de calidad; cercano a **0**, indistinguible de
+               ruido/uniforme.
+
+            Los bitstrings de un circuito con buen XEB score son los que,
+            más adelante, se convertirán en la semilla certificada
+            (Bloque 2).
+            """
+        )
+
+    with st.expander("🔵 Esfera de Bloch — qué le hace cada rotación a un qubit", icon="🔵"):
+        st.markdown(
+            "Cada qubit se puede representar como un punto sobre la "
+            "superficie de una esfera: el **polo norte** es el estado "
+            "`|0⟩`, el **polo sur** es `|1⟩`, y el **ecuador** es una "
+            "superposición 50/50. `rx`, `ry`, `rz` giran ese punto "
+            "alrededor del eje X, Y o Z de la esfera, por el ángulo que "
+            "elijas — exactamente las mismas puertas que usa el "
+            "generador de circuitos RCS de abajo, aplicadas aquí a un "
+            "solo qubit para que se vea el efecto aislado."
+        )
+
+        if "bloch_steps" not in st.session_state:
+            st.session_state["bloch_steps"] = []
+
+        col_axis, col_angle, col_buttons = st.columns([1, 2, 1])
+        with col_axis:
+            bloch_axis = st.selectbox(
+                "Eje de rotación", options=["rx", "ry", "rz"], key="bloch_axis"
             )
-        except Exception as exc:  # noqa: BLE001 - se muestra al usuario tal cual
-            st.error(f"Fallo al ejecutar el experimento: {exc}")
-            st.stop()
-    st.session_state["payload"] = payload
-    st.session_state["payload_params"] = (num_qubits, depth, shots, seed)
+        with col_angle:
+            bloch_angle_deg = st.slider(
+                "Ángulo (grados)", min_value=0, max_value=360, value=90, step=15, key="bloch_angle"
+            )
+        with col_buttons:
+            st.write("")
+            st.write("")
+            add_step = st.button("➕ Aplicar rotación", width='stretch')
+            reset_steps = st.button("↺ Reiniciar a |0⟩", width='stretch')
 
-payload = st.session_state.get("payload")
+        if reset_steps:
+            st.session_state["bloch_steps"] = []
+        if add_step:
+            st.session_state["bloch_steps"].append(
+                {"axis": bloch_axis, "angle": bloch_angle_deg * math.pi / 180}
+            )
 
-if payload is None:
-    st.info("Configura los parámetros en la barra lateral y pulsa **Generar y ejecutar circuito**.")
-    st.stop()
+        bloch_steps_state = st.session_state["bloch_steps"]
+        if bloch_steps_state:
+            steps_readable = " → ".join(
+                f"{s['axis']}({round(s['angle'] * 180 / math.pi)}°)" for s in bloch_steps_state
+            )
+            st.caption(f"Secuencia aplicada desde |0⟩: {steps_readable}")
+        else:
+            st.caption("Estado inicial |0⟩ (polo norte) — sin rotaciones aplicadas todavía.")
 
-num_qubits, depth, shots, seed = st.session_state["payload_params"]
+        # Cacheado por el valor de los pasos: sin esto, cualquier
+        # interacción con CUALQUIER control de la página (no solo los de
+        # esta sección) dispara un rerun completo de Streamlit que
+        # recalculaba este estado de cero cada vez, y el spinner
+        # aparecía/desaparecía constantemente empujando el contenido de
+        # abajo. `show_spinner` aquí solo se activa cuando de verdad hay
+        # un cálculo nuevo (cache miss), no en cada rerun.
+        steps_key = tuple((s["axis"], s["angle"]) for s in bloch_steps_state)
+        try:
+            bloch_payload = _cached_bloch_payload(steps_key)
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"Fallo al calcular el estado: {exc}")
+            bloch_payload = None
 
-# ---------------------------------------------------------------------
-# Procedencia de la semilla que decidió el circuito
-# ---------------------------------------------------------------------
-if payload.get("seed_source") == "public":
-    block_hash = payload["public_block_hash"]
-    block_height = payload["public_block_height"]
-    st.success(
-        f"🔗 Circuito derivado del bloque de Bitcoin **#{block_height}** "
-        f"(hash `{block_hash[:16]}…{block_hash[-8:]}`) — nadie pudo elegir "
-        f"ni predecir este circuito de antemano. Verificable en "
-        f"[blockstream.info/block/{block_hash[:12]}…](https://blockstream.info/block/{block_hash})."
-    )
-else:
-    st.info(
-        f"Semilla manual `{payload['seed_used']}` — solo para desarrollo, "
-        "no auditable públicamente. Usa 'Hash de blockchain' en la barra "
-        "lateral para el modo auditable."
-    )
+        if bloch_payload is not None:
+            col_sphere, col_amps, _col_spacer = st.columns([1, 1, 2])
+            with col_sphere:
+                bloch_png = base64.b64decode(bloch_payload["bloch_png_b64"])
+                st.image(bloch_png, width=260)
+            with col_amps:
+                st.metric("P(medir 0)", f"{bloch_payload['prob_0']:.3f}")
+                st.metric("P(medir 1)", f"{bloch_payload['prob_1']:.3f}")
+                st.caption(f"amplitud|0⟩ = {bloch_payload['amplitude_0']}")
+                st.caption(f"amplitud|1⟩ = {bloch_payload['amplitude_1']}")
 
-# ---------------------------------------------------------------------
-# Paso 1 — circuito generado
-# ---------------------------------------------------------------------
-st.header("1. Circuito RCS generado")
-
-_COLOR_MODE_LABELS = {
-    "Normal": "normal",
-    "Resaltar solo CNOT (ver el patrón ajedrez)": "highlight_cnot",
-    "Resaltar todo menos CNOT": "highlight_rotations",
-}
-color_mode_label = st.radio(
-    "Colores del diagrama", options=list(_COLOR_MODE_LABELS), horizontal=True
-)
-color_mode = _COLOR_MODE_LABELS[color_mode_label]
-
-col_circuit, col_meta = st.columns([3, 1])
-
-with col_circuit:
-    try:
-        circuit_image_payload = _cached_circuit_image(
-            num_qubits, depth, payload["seed_used"], color_mode
+    if run_clicked:
+        spinner_msg = (
+            "Consultando el último bloque de Bitcoin, generando circuito, "
+            "ejecutando en el simulador y calculando XEB..."
+            if seed_source == "public"
+            else "Generando circuito, ejecutando en el simulador y calculando XEB..."
         )
-        circuit_png = base64.b64decode(circuit_image_payload["circuit_png_b64"])
-        st.image(circuit_png, width='stretch')
-    except Exception as exc:  # noqa: BLE001
-        st.error(f"Fallo al dibujar el circuito: {exc}")
-
-with col_meta:
-    st.metric("Qubits", num_qubits)
-    st.metric("Capas", depth)
-    st.metric("Puertas totales", payload["num_gates"])
-
-# ---------------------------------------------------------------------
-# Paso 2 — resultados de la ejecución
-# ---------------------------------------------------------------------
-st.header("2. Resultados de la ejecución")
-
-counts = payload["counts"]
-top_counts = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)[:20]
-bar_fig = go.Figure(
-    go.Bar(
-        x=[bs for bs, _ in top_counts],
-        y=[c for _, c in top_counts],
-        marker_color="#6C5CE7",
-    )
-)
-bar_fig.update_layout(
-    title=f"Bitstrings más frecuentes (top 20 de {len(counts)} distintos observados)",
-    xaxis_title="Bitstring medido",
-    yaxis_title="Nº de veces observado",
-    # Sin esto, Plotly interpreta bitstrings como "0000"/"1101" como
-    # NÚMEROS decimales y los coloca en una escala continua 0-1111,
-    # dejando huecos enormes donde no cae ningún bitstring exacto.
-    # 'category' fuerza a tratar cada uno como una etiqueta de texto
-    # independiente, en el orden en que aparecen (ya ordenado por
-    # frecuencia).
-    xaxis_type="category",
-    xaxis_tickangle=-45,
-    height=400,
-    margin=dict(t=50, b=100),
-)
-st.plotly_chart(bar_fig, width='stretch')
-st.caption(
-    f"Total de shots: {shots}. Bitstrings distintos observados: "
-    f"{len(counts)} de {2**num_qubits} posibles."
-)
-
-# ---------------------------------------------------------------------
-# Paso 3 — XEB score
-# ---------------------------------------------------------------------
-st.header("3. Calidad de la aleatoriedad — XEB score")
-
-xeb_score = payload["xeb_score"]
-col_score, col_interp = st.columns([1, 2])
-with col_score:
-    st.metric(
-        "XEB fidelity",
-        f"{xeb_score:.3f}",
-        delta=f"{xeb_score - 1:.3f} vs. ideal (1.0)",
-        delta_color="off",
-    )
-
-with col_interp:
-    if xeb_score > 1.3:
-        st.warning(
-            "Score notablemente por encima de 1: el circuito probablemente "
-            "aún no está lo bastante 'mezclado'. Prueba a subir la "
-            "profundidad (ver sección de abajo)."
-        )
-    elif xeb_score < 0.3:
-        st.error(
-            "Score cercano a 0: la salida es prácticamente indistinguible "
-            "de ruido uniforme — no serviría como fuente de semilla."
-        )
-    else:
-        st.success(
-            "Score razonablemente cercano a 1: buena evidencia de calidad "
-            "de muestreo cuántico."
-        )
-
-with st.expander("📐 ¿Qué es exactamente el XEB score? (fórmula y comparación con Google)", icon="📐"):
-    st.markdown("**La fórmula (linear XEB fidelity):**")
-    st.latex(r"F_{XEB} = 2^n \cdot \langle p_{ideal}(x) \rangle - 1")
-    st.markdown(
-        """
-        - **n** = número de qubits (2ⁿ = total de bitstrings posibles).
-        - **p_ideal(x)** = probabilidad que el simulador *perfecto, sin
-          ruido* le asigna a un bitstring `x` — se calcula con
-          `Statevector`, simulando el circuito exactamente (sin medir de
-          verdad, solo las amplitudes).
-        - **⟨p_ideal(x)⟩** = el promedio de esa probabilidad ideal,
-          evaluado sobre los bitstrings que *realmente salieron* al medir
-          el experimento.
-
-        **Por qué 0 = ruido y 1 = perfecto:** si el experimento es puro
-        ruido, las muestras caen uniformemente entre los 2ⁿ bitstrings
-        posibles y el promedio de p_ideal(x) converge a 1/2ⁿ — metido en
-        la fórmula da 2ⁿ·(1/2ⁿ)−1 = **0**. Si el experimento reproduce
-        fielmente la física del circuito, tiendes a caer más veces en los
-        bitstrings que la teoría dice que son más probables, y el
-        promedio converge a 2/2ⁿ (estadística de Porter-Thomas) — da
-        2ⁿ·(2/2ⁿ)−1 = **1**.
-
-        ---
-
-        **¿Es la fórmula "completa"? No exactamente — es la variante
-        *lineal*.** El concepto de cross-entropy benchmarking nace de la
-        entropía cruzada clásica entre dos distribuciones de probabilidad:
-        """
-    )
-    st.latex(r"H(P, Q) = -\sum_x P(x) \log Q(x)")
-    st.markdown(
-        """
-        La formulación original (Boixo et al., *"Characterizing quantum
-        supremacy in near-term devices"*, 2018) compara la distribución
-        observada, la ideal y la uniforme usando **logaritmos** — a veces
-        llamada *log-XEB*. La fórmula que usa este proyecto sustituye el
-        logaritmo por una relación lineal, precisamente porque es más
-        barata de calcular y tiene menor varianza estadística en la
-        práctica — bajo las condiciones típicas del experimento (la misma
-        estadística de Porter-Thomas de arriba), ambas versiones
-        convergen al mismo resultado esperado. No es una simplificación
-        "de andar por casa": es la misma variante lineal que usó Google
-        en Sycamore, por las mismas razones prácticas.
-
-        ---
-
-        **¿Es lo que usó Google?** Sí — es la misma métrica del
-        experimento de "supremacía cuántica" de Google con su procesador
-        **Sycamore**, 53 qubits (Arute et al., *Nature* 2019). Dos
-        diferencias importantes con lo que hace este proyecto:
-
-        - **Propósito distinto.** Google buscaba demostrar que ningún
-          superordenador clásico podía replicar el muestreo de su
-          circuito en tiempo razonable ("supremacía computacional" — con
-          la consiguiente polémica de IBM sobre si de verdad era
-          irreplicable). Aquí usamos la misma métrica con un objetivo más
-          modesto: evidencia de que el ruido observado no se pudo fingir
-          barato — la base de una fuente de aleatoriedad auditable. **No**
-          buscamos demostrar ventaja computacional, y tampoco es
-          "certificación criptográfica completa": es evidencia de calidad
-          de muestreo, ni más ni menos.
-        - **Escala distinta, a propósito.** Google necesitaba que su
-          circuito fuera imposible de simular exactamente — con 53
-          qubits ni siquiera calculaban el vector de estado completo.
-          Aquí nos quedamos en 15-25 qubits *a propósito*, porque
-          necesitamos poder simular la distribución ideal nosotros
-          mismos para calcular el XEB exacto, sin depender de
-          infraestructura de supercomputación — el acceso a hardware
-          cuántico real durante un hackathon es limitado y compartido con
-          otros equipos, así que todo el desarrollo debe poder validarse
-          en simulador.
-        """
-    )
-
-# ---------------------------------------------------------------------
-# Paso 4 — por qué importa la profundidad
-# ---------------------------------------------------------------------
-with st.expander("¿Por qué importa la profundidad? (barrido de profundidad)", icon="📈"):
-    st.markdown(
-        "Un circuito necesita suficientes capas de entrelazamiento para que "
-        "su distribución de salida se parezca a la de un estado realmente "
-        "aleatorio (estadística de Porter-Thomas). Con pocas capas, el XEB "
-        "score de un circuito **ideal** (sin ruido) sale sistemáticamente "
-        "por encima de 1, no por casualidad estadística — es un efecto de "
-        "\"mezclado\" insuficiente, no un error de cálculo. Pruébalo tú "
-        "mismo con el botón de abajo."
-    )
-    sweep_clicked = st.button("Ejecutar barrido de profundidad (mismo nº de qubits)")
-    if sweep_clicked:
-        depths_to_try = [4, 8, 12, 16, 20, 24, 30]
-        with st.spinner("Ejecutando un circuito ideal para cada profundidad..."):
+        with st.spinner(spinner_msg):
             try:
-                sweep_payload = run_depth_sweep_isolated(
-                    num_qubits=min(num_qubits, 12),
-                    depths=depths_to_try,
+                payload = run_experiment_isolated(
+                    num_qubits=num_qubits,
+                    depth=depth,
                     shots=shots,
                     seed=int(seed),
+                    seed_source=seed_source,
                 )
-            except Exception as exc:  # noqa: BLE001
-                st.error(f"Fallo al ejecutar el barrido: {exc}")
-                sweep_payload = None
-        if sweep_payload is not None:
-            st.session_state["sweep"] = sweep_payload
+            except Exception as exc:  # noqa: BLE001 - se muestra al usuario tal cual
+                st.error(f"Fallo al ejecutar el experimento: {exc}")
+                payload = None
+        if payload is not None:
+            st.session_state["payload"] = payload
+            st.session_state["payload_params"] = (num_qubits, depth, shots, seed)
 
-    sweep = st.session_state.get("sweep")
-    if sweep:
-        line_fig = go.Figure()
-        line_fig.add_trace(
-            go.Scatter(
-                x=sweep["depths"], y=sweep["scores"], mode="lines+markers", name="XEB score"
+    payload = st.session_state.get("payload")
+
+    if payload is None:
+        st.info(
+            "Configura los parámetros en la barra lateral y pulsa "
+            "**Generar y ejecutar circuito**."
+        )
+    else:
+        num_qubits, depth, shots, seed = st.session_state["payload_params"]
+
+        # -----------------------------------------------------------------
+        # Procedencia de la semilla que decidió el circuito
+        # -----------------------------------------------------------------
+        if payload.get("seed_source") == "public":
+            block_hash = payload["public_block_hash"]
+            block_height = payload["public_block_height"]
+            st.success(
+                f"🔗 Circuito derivado del bloque de Bitcoin **#{block_height}** "
+                f"(hash `{block_hash[:16]}…{block_hash[-8:]}`) — nadie pudo elegir "
+                f"ni predecir este circuito de antemano. Verificable en "
+                f"[blockstream.info/block/{block_hash[:12]}…](https://blockstream.info/block/{block_hash})."
+            )
+        else:
+            st.info(
+                f"Semilla manual `{payload['seed_used']}` — solo para desarrollo, "
+                "no auditable públicamente. Usa 'Hash de blockchain' en la barra "
+                "lateral para el modo auditable."
+            )
+
+        # -----------------------------------------------------------------
+        # Paso 1 — circuito generado
+        # -----------------------------------------------------------------
+        st.subheader("1. Circuito RCS generado")
+
+        _COLOR_MODE_LABELS = {
+            "Normal": "normal",
+            "Resaltar solo CNOT (ver el patrón ajedrez)": "highlight_cnot",
+            "Resaltar todo menos CNOT": "highlight_rotations",
+        }
+        color_mode_label = st.radio(
+            "Colores del diagrama", options=list(_COLOR_MODE_LABELS), horizontal=True
+        )
+        color_mode = _COLOR_MODE_LABELS[color_mode_label]
+
+        col_circuit, col_meta = st.columns([3, 1])
+
+        with col_circuit:
+            try:
+                circuit_image_payload = _cached_circuit_image(
+                    num_qubits, depth, payload["seed_used"], color_mode
+                )
+                circuit_png = base64.b64decode(circuit_image_payload["circuit_png_b64"])
+                st.image(circuit_png, width='stretch')
+            except Exception as exc:  # noqa: BLE001
+                st.error(f"Fallo al dibujar el circuito: {exc}")
+
+        with col_meta:
+            st.metric("Qubits", num_qubits)
+            st.metric("Capas", depth)
+            st.metric("Puertas totales", payload["num_gates"])
+
+        # -----------------------------------------------------------------
+        # Paso 2 — resultados de la ejecución
+        # -----------------------------------------------------------------
+        st.subheader("2. Resultados de la ejecución")
+
+        counts = payload["counts"]
+        top_counts = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)[:20]
+        bar_fig = go.Figure(
+            go.Bar(
+                x=[bs for bs, _ in top_counts],
+                y=[c for _, c in top_counts],
+                marker_color="#6C5CE7",
             )
         )
-        line_fig.add_hline(y=1.0, line_dash="dash", line_color="gray", annotation_text="ideal = 1.0")
-        line_fig.update_layout(
-            xaxis_title="Profundidad (nº de capas)",
-            yaxis_title="XEB score",
-            height=350,
+        bar_fig.update_layout(
+            title=f"Bitstrings más frecuentes (top 20 de {len(counts)} distintos observados)",
+            xaxis_title="Bitstring medido",
+            yaxis_title="Nº de veces observado",
+            # Sin esto, Plotly interpreta bitstrings como "0000"/"1101"
+            # como NÚMEROS decimales y los coloca en una escala continua
+            # 0-1111, dejando huecos enormes donde no cae ningún
+            # bitstring exacto. 'category' fuerza a tratar cada uno como
+            # una etiqueta de texto independiente, en el orden en que
+            # aparecen (ya ordenado por frecuencia).
+            xaxis_type="category",
+            xaxis_tickangle=-45,
+            height=400,
+            margin=dict(t=50, b=100),
         )
-        st.plotly_chart(line_fig, width='stretch')
+        st.plotly_chart(bar_fig, width='stretch')
+        st.caption(
+            f"Total de shots: {shots}. Bitstrings distintos observados: "
+            f"{len(counts)} de {2**num_qubits} posibles."
+        )
+
+        # -----------------------------------------------------------------
+        # Paso 3 — XEB score
+        # -----------------------------------------------------------------
+        st.subheader("3. Calidad de la aleatoriedad — XEB score")
+
+        xeb_score = payload["xeb_score"]
+        col_score, col_interp = st.columns([1, 2])
+        with col_score:
+            st.metric(
+                "XEB fidelity",
+                f"{xeb_score:.3f}",
+                delta=f"{xeb_score - 1:.3f} vs. ideal (1.0)",
+                delta_color="off",
+            )
+
+        with col_interp:
+            if xeb_score > 1.3:
+                st.warning(
+                    "Score notablemente por encima de 1: el circuito probablemente "
+                    "aún no está lo bastante 'mezclado'. Prueba a subir la "
+                    "profundidad (ver sección de abajo)."
+                )
+            elif xeb_score < 0.3:
+                st.error(
+                    "Score cercano a 0: la salida es prácticamente indistinguible "
+                    "de ruido uniforme — no serviría como fuente de semilla."
+                )
+            else:
+                st.success(
+                    "Score razonablemente cercano a 1: buena evidencia de calidad "
+                    "de muestreo cuántico."
+                )
+
+        with st.expander(
+            "📐 ¿Qué es exactamente el XEB score? (fórmula y comparación con Google)", icon="📐"
+        ):
+            st.markdown("**La fórmula (linear XEB fidelity):**")
+            st.latex(r"F_{XEB} = 2^n \cdot \langle p_{ideal}(x) \rangle - 1")
+            st.markdown(
+                """
+                - **n** = número de qubits (2ⁿ = total de bitstrings posibles).
+                - **p_ideal(x)** = probabilidad que el simulador *perfecto, sin
+                  ruido* le asigna a un bitstring `x` — se calcula con
+                  `Statevector`, simulando el circuito exactamente (sin medir de
+                  verdad, solo las amplitudes).
+                - **⟨p_ideal(x)⟩** = el promedio de esa probabilidad ideal,
+                  evaluado sobre los bitstrings que *realmente salieron* al medir
+                  el experimento.
+
+                **Por qué 0 = ruido y 1 = perfecto:** si el experimento es puro
+                ruido, las muestras caen uniformemente entre los 2ⁿ bitstrings
+                posibles y el promedio de p_ideal(x) converge a 1/2ⁿ — metido en
+                la fórmula da 2ⁿ·(1/2ⁿ)−1 = **0**. Si el experimento reproduce
+                fielmente la física del circuito, tiendes a caer más veces en los
+                bitstrings que la teoría dice que son más probables, y el
+                promedio converge a 2/2ⁿ (estadística de Porter-Thomas) — da
+                2ⁿ·(2/2ⁿ)−1 = **1**.
+
+                ---
+
+                **¿Es la fórmula "completa"? No exactamente — es la variante
+                *lineal*.** El concepto de cross-entropy benchmarking nace de la
+                entropía cruzada clásica entre dos distribuciones de probabilidad:
+                """
+            )
+            st.latex(r"H(P, Q) = -\sum_x P(x) \log Q(x)")
+            st.markdown(
+                """
+                La formulación original (Boixo et al., *"Characterizing quantum
+                supremacy in near-term devices"*, 2018) compara la distribución
+                observada, la ideal y la uniforme usando **logaritmos** — a veces
+                llamada *log-XEB*. La fórmula que usa este proyecto sustituye el
+                logaritmo por una relación lineal, precisamente porque es más
+                barata de calcular y tiene menor varianza estadística en la
+                práctica — bajo las condiciones típicas del experimento (la misma
+                estadística de Porter-Thomas de arriba), ambas versiones
+                convergen al mismo resultado esperado. No es una simplificación
+                "de andar por casa": es la misma variante lineal que usó Google
+                en Sycamore, por las mismas razones prácticas.
+
+                ---
+
+                **¿Es lo que usó Google?** Sí — es la misma métrica del
+                experimento de "supremacía cuántica" de Google con su procesador
+                **Sycamore**, 53 qubits (Arute et al., *Nature* 2019). Dos
+                diferencias importantes con lo que hace este proyecto:
+
+                - **Propósito distinto.** Google buscaba demostrar que ningún
+                  superordenador clásico podía replicar el muestreo de su
+                  circuito en tiempo razonable ("supremacía computacional" — con
+                  la consiguiente polémica de IBM sobre si de verdad era
+                  irreplicable). Aquí usamos la misma métrica con un objetivo más
+                  modesto: evidencia de que el ruido observado no se pudo fingir
+                  barato — la base de una fuente de aleatoriedad auditable. **No**
+                  buscamos demostrar ventaja computacional, y tampoco es
+                  "certificación criptográfica completa": es evidencia de calidad
+                  de muestreo, ni más ni menos.
+                - **Escala distinta, a propósito.** Google necesitaba que su
+                  circuito fuera imposible de simular exactamente — con 53
+                  qubits ni siquiera calculaban el vector de estado completo.
+                  Aquí nos quedamos en 15-25 qubits *a propósito*, porque
+                  necesitamos poder simular la distribución ideal nosotros
+                  mismos para calcular el XEB exacto, sin depender de
+                  infraestructura de supercomputación — el acceso a hardware
+                  cuántico real durante un hackathon es limitado y compartido con
+                  otros equipos, así que todo el desarrollo debe poder validarse
+                  en simulador.
+                """
+            )
+
+        # -----------------------------------------------------------------
+        # Paso 4 — por qué importa la profundidad
+        # -----------------------------------------------------------------
+        with st.expander(
+            "¿Por qué importa la profundidad? (barrido de profundidad)", icon="📈"
+        ):
+            st.markdown(
+                "Un circuito necesita suficientes capas de entrelazamiento para que "
+                "su distribución de salida se parezca a la de un estado realmente "
+                "aleatorio (estadística de Porter-Thomas). Con pocas capas, el XEB "
+                "score de un circuito **ideal** (sin ruido) sale sistemáticamente "
+                "por encima de 1, no por casualidad estadística — es un efecto de "
+                "\"mezclado\" insuficiente, no un error de cálculo. Pruébalo tú "
+                "mismo con el botón de abajo."
+            )
+            sweep_clicked = st.button("Ejecutar barrido de profundidad (mismo nº de qubits)")
+            if sweep_clicked:
+                depths_to_try = [4, 8, 12, 16, 20, 24, 30]
+                with st.spinner("Ejecutando un circuito ideal para cada profundidad..."):
+                    try:
+                        sweep_payload = run_depth_sweep_isolated(
+                            num_qubits=min(num_qubits, 12),
+                            depths=depths_to_try,
+                            shots=shots,
+                            seed=int(seed),
+                        )
+                    except Exception as exc:  # noqa: BLE001
+                        st.error(f"Fallo al ejecutar el barrido: {exc}")
+                        sweep_payload = None
+                if sweep_payload is not None:
+                    st.session_state["sweep"] = sweep_payload
+
+            sweep = st.session_state.get("sweep")
+            if sweep:
+                line_fig = go.Figure()
+                line_fig.add_trace(
+                    go.Scatter(
+                        x=sweep["depths"], y=sweep["scores"], mode="lines+markers", name="XEB score"
+                    )
+                )
+                line_fig.add_hline(
+                    y=1.0, line_dash="dash", line_color="gray", annotation_text="ideal = 1.0"
+                )
+                line_fig.update_layout(
+                    xaxis_title="Profundidad (nº de capas)",
+                    yaxis_title="XEB score",
+                    height=350,
+                )
+                st.plotly_chart(line_fig, width='stretch')
