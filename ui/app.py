@@ -635,6 +635,89 @@ with st.container(border=True):
         # -----------------------------------------------------------
         st.subheader("3. Consumir una semilla y generar ruido")
 
+        with st.expander("🔁 ¿Qué es HMAC_DRBG y cómo expande la semilla?", icon="🔁"):
+            st.markdown(
+                """
+                **Qué es un DRBG.** Un *Deterministic Random Bit
+                Generator* toma una semilla de entropía real — aquí, los
+                512 bits certificados en el Bloque 2 — y la expande en un
+                flujo de bits mucho más largo que es determinista (la
+                misma semilla siempre da el mismo flujo) pero
+                computacionalmente indistinguible de aleatorio genuino
+                para cualquiera que no conozca la semilla. Es la misma
+                idea que "sembrar" un generador de números aleatorios de
+                software normal, con garantías criptográficas mucho más
+                fuertes detrás.
+
+                **Por qué HMAC.** `HMAC_DRBG` es uno de los tres
+                algoritmos estandarizados en NIST SP 800-90A (junto a
+                `Hash_DRBG` y `CTR_DRBG`). Usa HMAC — la misma primitiva
+                que securiza tokens JWT y APIs — como motor interno, algo
+                corto, muy bien especificado y que no exige reimplementar
+                nada más allá de HMAC-SHA-256 (ya en la librería estándar
+                de Python).
+
+                **El mecanismo, paso a paso.** El DRBG mantiene un estado
+                interno de dos valores de 256 bits, `K` (clave) y `V`
+                (valor):
+                """
+            )
+            st.code(
+                "Update(seed_material):\n"
+                "    K = HMAC(K, V || 0x00 || seed_material)\n"
+                "    V = HMAC(K, V)\n"
+                "    si seed_material no es nulo:\n"
+                "        K = HMAC(K, V || 0x01 || seed_material)\n"
+                "        V = HMAC(K, V)\n"
+                "\n"
+                "Instantiate(semilla):  # al certificar/cargar la semilla\n"
+                "    K, V = 0x00...00, 0x01...01\n"
+                "    Update(semilla)\n"
+                "\n"
+                "Generate(n bytes):  # cada vez que se pide ruido\n"
+                "    salida = \"\"\n"
+                "    mientras len(salida) < n:\n"
+                "        V = HMAC(K, V)\n"
+                "        salida += V\n"
+                "    Update(nulo)  # revuelve el estado, nunca repite\n"
+                "    devolver salida[:n]",
+                language="text",
+            )
+            st.markdown(
+                """
+                Cada llamada a `Generate` primero "exprime" el estado
+                repitiendo `V = HMAC(K, V)` hasta juntar los bytes
+                pedidos, y al final vuelve a mezclar el estado (`Update`
+                sin nueva entropía) — así la siguiente llamada nunca
+                repite lo que ya salió, aunque la semilla original sea la
+                misma.
+
+                **Propiedades de seguridad relevantes:**
+                - **Determinista y reproducible**: la misma semilla
+                  siempre da el mismo flujo — cualquiera puede verificar
+                  que el ruido usado en un experimento salió realmente de
+                  una semilla certificada concreta.
+                - **Resistencia a "backtracking"**: aunque alguien
+                  capturase el estado (`K`, `V`) en un momento dado, no
+                  podría reconstruir el ruido generado en llamadas
+                  *anteriores* — cada `Generate` destruye la posibilidad
+                  de recuperar el pasado.
+                - Bajo la seguridad de HMAC-SHA-256 (nadie la ha roto
+                  hasta la fecha), el flujo de salida es
+                  computacionalmente indistinguible de aleatorio genuino
+                  para quien no conozca la semilla.
+
+                **La expansión en números.** De los 512 bits certificados
+                (64 bytes) que cuesta producir un circuito cuántico
+                completo, este DRBG puede generar terabytes de ruido
+                determinista sin volver a tocar el hardware — es
+                exactamente el "puente de volumen" que necesitará el
+                Bloque 3: DP-SGD consume ruido nuevo en cada paso de
+                descenso de gradiente, miles o millones de pasos por
+                entrenamiento.
+                """
+            )
+
         unconsumed = [m for m in seeds_meta if not m["consumed"]]
         if not unconsumed:
             st.caption("Todas las semillas de la reserva ya están gastadas.")
