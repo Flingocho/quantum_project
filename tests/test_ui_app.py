@@ -41,8 +41,8 @@ def test_generate_and_run_circuit_no_crash():
     # 2 de la esfera de Bloch (siempre visible) + 3 del circuito (qubits,
     # capas, puertas) + 1 del XEB score.
     assert len(at.get("metric")) == 6
-    # esfera de Bloch + diagrama del circuito generado.
-    assert len(at.image) == 2
+    # esfera de Bloch + diagrama del circuito generado + grid del dataset.
+    assert len(at.image) == 3
 
 
 def test_public_seed_source_no_crash():
@@ -87,7 +87,8 @@ def test_circuit_color_modes_no_crash():
         assert not at.exception
         color_radio = next(r for r in at.radio if "Resaltar" in str(r.options))
 
-    assert len(at.image) == 2
+    # esfera de Bloch + diagrama del circuito + grid del dataset.
+    assert len(at.image) == 3
 
 
 def test_bloch_sphere_no_crash():
@@ -97,13 +98,14 @@ def test_bloch_sphere_no_crash():
     at = AppTest.from_file(APP_PATH)
     at.run(timeout=60)
     assert not at.exception
-    assert len(at.image) == 1
+    # esfera de Bloch + grid del dataset (Bloque 3, siempre visible).
+    assert len(at.image) == 2
     assert [m.value for m in at.metric] == ["1.000", "0.000"]
 
     apply_button = next(b for b in at.button if "Aplicar" in b.label)
     apply_button.click().run(timeout=60)
     assert not at.exception
-    assert len(at.image) == 1
+    assert len(at.image) == 2
     assert [m.value for m in at.metric] == ["0.500", "0.500"]
 
     # encadenar una segunda rotación no debe romper nada
@@ -114,7 +116,7 @@ def test_bloch_sphere_no_crash():
     reset_button = next(b for b in at.button if "Reiniciar" in b.label)
     reset_button.click().run(timeout=30)
     assert not at.exception
-    assert len(at.image) == 1
+    assert len(at.image) == 2
     assert [m.value for m in at.metric] == ["1.000", "0.000"]
 
 

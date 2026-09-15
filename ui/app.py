@@ -11,9 +11,9 @@ desde la raíz del proyecto (con el venv activado).
 Todo el trabajo de Qiskit ocurre en un subproceso aparte (ver
 `rcs_xeb/cli_worker.py` y `rcs_xeb/runner.py`) — este archivo nunca
 importa ni ejecuta código de Qiskit directamente, solo muestra los datos
-planos (JSON + imagen) que el subproceso devuelve. `seed_management/` no
-usa Qiskit en absoluto (ver AGENTS.md), así que sí se importa y se llama
-directamente aquí, sin pasar por un subproceso.
+planos (JSON + imagen) que el subproceso devuelve. `seed_management/` y
+`dp_smoothing/` no usan Qiskit en absoluto (ver AGENTS.md), así que sí
+se importan y se llaman directamente aquí, sin pasar por un subproceso.
 
 Estructura: cada bloque de la tesis (RCS+XEB, DRBG/semillas, DP-SGD +
 smoothing) vive en su propio `st.container(border=True)`, para que se
@@ -48,6 +48,21 @@ from seed_management.store import (  # noqa: E402
     SeedAlreadyConsumedError,
     SeedStore,
 )
+
+
+@st.cache_data(show_spinner="Cargando el dataset de identidades...")
+def _cached_dataset_grid_png() -> bytes:
+    import io
+
+    from PIL import Image
+
+    from dp_smoothing.dataset import build_identity_grid, load_all_faces
+
+    images, labels = load_all_faces()
+    grid = build_identity_grid(images, labels)
+    buf = io.BytesIO()
+    Image.fromarray(grid).save(buf, format="PNG")
+    return buf.getvalue()
 
 
 @st.cache_data(show_spinner="Calculando el estado del qubit...")
@@ -778,3 +793,46 @@ with st.container(border=True):
                 "razonablemente uniforme entre 0 y 255 — sin picos "
                 "marcados ni huecos sistemáticos."
             )
+
+# =======================================================================
+# BLOQUE 3 — Randomized Smoothing: el ataque y la defensa
+# =======================================================================
+with st.container(border=True):
+    st.header("Bloque 3 — Randomized Smoothing: el ataque y la defensa")
+    st.caption(
+        "Un clasificador de identidades al que se engaña con una "
+        "perturbación adversaria dirigida — y que randomized smoothing "
+        "defiende, consumiendo el ruido certificado del Bloque 2."
+    )
+
+    with st.expander("¿Qué estoy viendo en esta sección?", icon="💡"):
+        st.markdown(
+            """
+            Este bloque cierra el pipeline: usa el ruido generado en el
+            Bloque 2 para defender un modelo de reconocimiento facial
+            frente a un ataque adversario. Se construye en varios pasos:
+
+            0. **El dataset**: la "base de datos de accesos autorizados"
+               del escenario — 40 identidades, sin ninguna persona
+               pública real (ver D9 en las decisiones del proyecto).
+            1. **El modelo base**: un clasificador que reconoce esas 40
+               identidades a partir de una foto.
+            2. **El ataque**: una perturbación dirigida (mismo mecanismo
+               que las gafas adversarias de Sharif et al., sin la parte
+               física) que hace que el modelo confunda a una persona con
+               otra.
+            3. **La defensa**: randomized smoothing con el ruido
+               certificado del Bloque 2, que neutraliza esa perturbación.
+
+            De momento solo está el paso 0 — se irá completando.
+            """
+        )
+
+    st.subheader("0. El dataset — AT&T/ORL Faces")
+    st.caption(
+        "40 identidades (columnas), 10 fotos cada una (filas) — "
+        "recogidas con consentimiento explícito, dominio público para "
+        "investigación."
+    )
+    dataset_grid_png = _cached_dataset_grid_png()
+    st.image(dataset_grid_png, width='stretch')
