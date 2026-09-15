@@ -4,3 +4,8 @@ __pycache__/
 .env
 *.egg-info/
 .pytest_cache/
+
+# Reserva cifrada de semillas certificadas y su clave maestra local de
+# desarrollo — nunca deben versionarse (ver seed_management/store.py).
+seed_management/.seed_store/
+seed_management/.seed_store_key
