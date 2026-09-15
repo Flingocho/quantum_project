@@ -1,7 +1,8 @@
 """Interfaz visual del pipeline de randomness certificada.
 
 Bloque 1 (RCS + XEB): genera un circuito, lo ejecuta y evalúa su calidad
-de muestreo, todo en simulador (ver ARCHITECTURE.md). Se ejecuta con:
+de muestreo. Bloque 2 (DRBG + semillas): certifica una semilla a partir
+de un resultado del Bloque 1 y la expande en ruido. Se ejecuta con:
 
     streamlit run ui/app.py
 
@@ -10,12 +11,14 @@ desde la raíz del proyecto (con el venv activado).
 Todo el trabajo de Qiskit ocurre en un subproceso aparte (ver
 `rcs_xeb/cli_worker.py` y `rcs_xeb/runner.py`) — este archivo nunca
 importa ni ejecuta código de Qiskit directamente, solo muestra los datos
-planos (JSON + imagen) que el subproceso devuelve.
+planos (JSON + imagen) que el subproceso devuelve. `seed_management/` no
+usa Qiskit en absoluto (ver AGENTS.md), así que sí se importa y se llama
+directamente aquí, sin pasar por un subproceso.
 
 Estructura: cada bloque de la tesis (RCS+XEB, DRBG/semillas, DP-SGD +
 smoothing) vive en su propio `st.container(border=True)`, para que se
 vean como secciones independientes apiladas en la misma página a medida
-que se van implementando. Por ahora solo existe el Bloque 1.
+que se van implementando.
 """
 
 from __future__ import annotations
@@ -35,6 +38,15 @@ from rcs_xeb.runner import (  # noqa: E402
     run_circuit_image_isolated,
     run_depth_sweep_isolated,
     run_experiment_isolated,
+)
+from seed_management.drbg import HmacDrbg  # noqa: E402
+from seed_management.extraction import (  # noqa: E402
+    SeedExtractionError,
+    extract_certified_seed,
+)
+from seed_management.store import (  # noqa: E402
+    SeedAlreadyConsumedError,
+    SeedStore,
 )
 
 
@@ -486,3 +498,189 @@ with st.container(border=True):
                     height=350,
                 )
                 st.plotly_chart(line_fig, width='stretch')
+
+# =======================================================================
+# BLOQUE 2 — DRBG (HMAC_DRBG) + gestión de semillas
+# =======================================================================
+with st.container(border=True):
+    st.header("Bloque 2 — DRBG (HMAC_DRBG) + gestión de semillas")
+    st.caption(
+        "Convierte el resultado certificado del Bloque 1 en una semilla "
+        "reutilizable, y la expande en el volumen de ruido que "
+        "necesitarán los módulos de IA, sin volver a tocar el circuito "
+        "cuántico por cada bit."
+    )
+
+    with st.expander("¿Qué estoy viendo en esta sección?", icon="💡"):
+        st.markdown(
+            """
+            El Bloque 1 da un puñado de bits genuinamente aleatorios,
+            pero carísimos de producir — cada bit nuevo exigiría ejecutar
+            otro circuito cuántico. Aquí se resuelve ese problema:
+
+            1. **Certificar una semilla**: se toman los bitstrings
+               observados en el Bloque 1 y, si su XEB score pasa el
+               control de calidad, se convierten en 512 bits de
+               entropía — la "semilla certificada". No confundir con la
+               *semilla del circuito* del Bloque 1 (esa decide qué
+               circuito se ejecuta; esta otra es el resultado de
+               ejecutarlo).
+            2. **Reserva cifrada**: esa semilla se guarda cifrada en
+               disco junto con su metadata — nunca en texto plano.
+            3. **Consumir y expandir**: al gastar una semilla (una sola
+               vez, nunca se reutiliza) se siembra un DRBG (generador
+               determinista de bits) que la expande en el volumen de
+               ruido que haga falta.
+            """
+        )
+
+    payload = st.session_state.get("payload")
+    if payload is None:
+        st.info(
+            "Genera y ejecuta un circuito en el Bloque 1 primero — este "
+            "bloque certifica una semilla a partir de ese resultado."
+        )
+    else:
+        num_qubits, depth, shots, seed = st.session_state["payload_params"]
+
+        # -------------------------------------------------------------
+        # Paso 1 — certificar una semilla
+        # -------------------------------------------------------------
+        st.subheader("1. Certificar una semilla desde el resultado del Bloque 1")
+
+        xeb_score = payload["xeb_score"]
+        in_range = 0.5 <= xeb_score <= 1.5
+        col_status, col_button = st.columns([2, 1])
+        with col_status:
+            if in_range:
+                st.caption(
+                    f"XEB score del último resultado: **{xeb_score:.3f}** — "
+                    "dentro del rango aceptable [0.5, 1.5], se puede certificar."
+                )
+            else:
+                st.caption(
+                    f"XEB score del último resultado: **{xeb_score:.3f}** — "
+                    "**fuera** del rango aceptable [0.5, 1.5], no se puede "
+                    "certificar (prueba a subir la profundidad en el Bloque 1)."
+                )
+        with col_button:
+            certify_clicked = st.button(
+                "🔒 Certificar semilla", width='stretch', disabled=not in_range
+            )
+
+        if certify_clicked:
+            try:
+                certified = extract_certified_seed(
+                    counts=payload["counts"],
+                    xeb_score=xeb_score,
+                    num_qubits=num_qubits,
+                    depth=depth,
+                    backend_name="aer_simulator",
+                    circuit_seed_source=payload["seed_source"],
+                )
+                SeedStore().save(certified)
+                st.success(
+                    f"Semilla certificada y guardada en la reserva (cifrada) "
+                    f"— id `{certified.id[:8]}…`, {certified.num_bits} bits."
+                )
+            except SeedExtractionError as exc:
+                st.error(f"No se pudo certificar: {exc}")
+
+        # -------------------------------------------------------------
+        # Paso 2 — reserva de semillas
+        # -------------------------------------------------------------
+        st.subheader("2. Reserva de semillas (cifrada en disco)")
+
+        # Mensaje "flash": el consumo de una semilla fuerza un st.rerun()
+        # para que la tabla de abajo refleje el nuevo estado al instante
+        # (sin este truco, la tabla ya se habría dibujado con el estado
+        # viejo antes de que el botón de consumir llegara a ejecutarse).
+        if "consume_result_msg" in st.session_state:
+            st.success(st.session_state.pop("consume_result_msg"))
+
+        store = SeedStore()
+        seeds_meta = sorted(
+            store.list_metadata(), key=lambda m: m["created_at"], reverse=True
+        )
+
+        if not seeds_meta:
+            st.info("Todavía no hay semillas en la reserva.")
+        else:
+            st.dataframe(
+                [
+                    {
+                        "id": m["id"][:8] + "…",
+                        "bits": m["num_bits"],
+                        "XEB score": round(m["xeb_score"], 3),
+                        "qubits": m["num_qubits"],
+                        "capas": m["depth"],
+                        "creada": m["created_at"][:19],
+                        "gastada": "✅" if m["consumed"] else "—",
+                    }
+                    for m in seeds_meta
+                ],
+                width='stretch',
+                hide_index=True,
+            )
+
+            # -----------------------------------------------------------
+            # Paso 3 — consumir una semilla y expandirla con el DRBG
+            # -----------------------------------------------------------
+            st.subheader("3. Consumir una semilla y generar ruido")
+
+            unconsumed = [m for m in seeds_meta if not m["consumed"]]
+            if not unconsumed:
+                st.caption("Todas las semillas de la reserva ya están gastadas.")
+            else:
+                options = {f"{m['id'][:8]}… (XEB {m['xeb_score']:.3f})": m["id"] for m in unconsumed}
+                selected_label = st.selectbox(
+                    "Elige una semilla no consumida", options=list(options)
+                )
+                num_noise_bytes = st.select_slider(
+                    "Bytes de ruido a generar", options=[64, 256, 1024, 4096], value=256
+                )
+                consume_clicked = st.button("⚡ Consumir y generar ruido")
+
+                if consume_clicked:
+                    seed_id = options[selected_label]
+                    try:
+                        bits = store.consume(seed_id)
+                        drbg = HmacDrbg(entropy=bits)
+                        noise = drbg.generate(num_noise_bytes)
+                        st.session_state["last_noise"] = noise
+                        st.session_state["consume_result_msg"] = (
+                            f"Semilla `{seed_id[:8]}…` consumida (marcada como "
+                            f"gastada, no se puede volver a usar). Generados "
+                            f"{len(noise) * 8} bits de ruido."
+                        )
+                        st.rerun()
+                    except SeedAlreadyConsumedError:
+                        st.error(
+                            "Esa semilla ya se había consumido en otra "
+                            "ejecución — nunca se reutiliza."
+                        )
+
+                noise = st.session_state.get("last_noise")
+                if noise:
+                    st.code(noise[:64].hex(), language=None)
+                    st.caption(
+                        f"Primeros {min(64, len(noise))} bytes en hexadecimal "
+                        f"(de {len(noise)} generados)."
+                    )
+
+                    byte_fig = go.Figure(
+                        go.Histogram(x=list(noise), nbinsx=32, marker_color="#6C5CE7")
+                    )
+                    byte_fig.update_layout(
+                        title="Distribución de los valores de byte (0-255) generados",
+                        xaxis_title="Valor del byte",
+                        yaxis_title="Frecuencia",
+                        height=300,
+                        margin=dict(t=40, b=40),
+                    )
+                    st.plotly_chart(byte_fig, width='stretch')
+                    st.caption(
+                        "Una fuente de ruido sana debería repartirse de forma "
+                        "razonablemente uniforme entre 0 y 255 — sin picos "
+                        "marcados ni huecos sistemáticos."
+                    )

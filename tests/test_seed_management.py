@@ -112,6 +112,7 @@ def test_store_save_and_list_metadata_excludes_bits(store):
     store.save(seed)
     [meta] = store.list_metadata()
     assert meta["id"] == seed.id
+    assert meta["num_bits"] == 512
     assert "bits" not in meta
 
 

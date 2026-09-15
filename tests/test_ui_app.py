@@ -11,6 +11,7 @@ regresión reaparece.
 
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 APP_PATH = str(Path(__file__).resolve().parent.parent / "ui" / "app.py")
@@ -102,3 +103,38 @@ def test_bloch_sphere_no_crash():
     assert not at.exception
     assert len(at.image) == 1
     assert [m.value for m in at.metric] == ["1.000", "0.000"]
+
+
+def test_block2_certify_and_consume_seed_no_crash(tmp_path, monkeypatch):
+    # Redirige el store cifrado a un directorio temporal — nunca debe
+    # escribir en la reserva real de desarrollo durante un test.
+    import seed_management.store as store_module
+
+    monkeypatch.setattr(store_module, "_DEFAULT_STORE_DIR", tmp_path / "seed_store")
+    monkeypatch.setattr(store_module, "_DEFAULT_KEY_FILE", tmp_path / "seed_store_key")
+
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+
+    # depth=20 para que el XEB del circuito ideal converja cerca de 1.0
+    # y quede dentro del rango certificable [0.5, 1.5] de forma fiable.
+    depth_slider = next(s for s in at.sidebar.slider if "Profundidad" in s.label)
+    depth_slider.set_value(20).run(timeout=30)
+    at.sidebar.button[0].click().run(timeout=60)
+    assert not at.exception
+
+    certify_button = next(b for b in at.button if "Certificar" in b.label)
+    assert not certify_button.disabled, "XEB score debería estar dentro de rango con depth=20"
+    certify_button.click().run(timeout=30)
+    assert not at.exception
+    assert any("certificada y guardada" in s.value for s in at.success)
+
+    consume_button = next(b for b in at.button if "Consumir" in b.label)
+    consume_button.click().run(timeout=30)
+    assert not at.exception
+    assert any("consumida" in s.value for s in at.success)
+
+    # la única semilla ya se gastó: no debe quedar ningún botón para
+    # consumir, y debe verse el aviso de reserva agotada.
+    assert not any("Consumir" in b.label for b in at.button)
+    assert any("ya están gastadas" in c.value for c in at.caption)

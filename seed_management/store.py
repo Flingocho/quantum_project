@@ -34,7 +34,7 @@ class SeedAlreadyConsumedError(SeedStoreError):
     pass
 
 
-def load_master_key(key_file: Path = _DEFAULT_KEY_FILE) -> bytes:
+def load_master_key(key_file: Path | None = None) -> bytes:
     """Clave Fernet para cifrar la reserva. Prioridad:
 
     1. Variable de entorno `SEED_STORE_KEY` (recomendado en producción —
@@ -46,6 +46,7 @@ def load_master_key(key_file: Path = _DEFAULT_KEY_FILE) -> bytes:
     if env_key:
         return env_key.encode("ascii")
 
+    key_file = key_file if key_file is not None else _DEFAULT_KEY_FILE
     if key_file.exists():
         return key_file.read_bytes()
 
@@ -57,8 +58,11 @@ def load_master_key(key_file: Path = _DEFAULT_KEY_FILE) -> bytes:
 
 
 class SeedStore:
-    def __init__(self, storage_dir: Path = _DEFAULT_STORE_DIR, fernet_key: bytes | None = None):
-        self._dir = storage_dir
+    def __init__(self, storage_dir: Path | None = None, fernet_key: bytes | None = None):
+        # Resuelto en el cuerpo (no como default de argumento) para que
+        # los tests puedan redirigir _DEFAULT_STORE_DIR con monkeypatch
+        # sin que quede "congelado" en la firma desde el import.
+        self._dir = storage_dir if storage_dir is not None else _DEFAULT_STORE_DIR
         self._dir.mkdir(parents=True, exist_ok=True)
         self._fernet = Fernet(fernet_key or load_master_key())
 
@@ -109,6 +113,7 @@ class SeedStore:
         for path in sorted(self._dir.glob("*.enc")):
             seed = self._read(path.stem)
             meta = seed.to_dict()
+            meta["num_bits"] = seed.num_bits
             del meta["bits"]
             result.append(meta)
         return result
