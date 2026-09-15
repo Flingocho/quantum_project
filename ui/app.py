@@ -98,20 +98,44 @@ def _face_tensor_to_png(image_1x1xHxW) -> bytes:
     return buf.getvalue()
 
 
-def _diff_tensor_to_png(before, after, amplify: float = 8.0) -> bytes:
-    """Visualiza el patrón de ruido añadido: |after - before|, amplificado
-    para que se vea (la perturbación real es demasiado pequeña para
-    apreciarla directamente, incluso cuando ya basta para engañar al
-    modelo)."""
+def _render_centered_panel(title: str, png_bytes: bytes, caption: str, width: int = 260) -> None:
+    """Título + imagen + caption, todo centrado horizontalmente — st.image
+    por sí solo se alinea a la izquierda de su columna, desalineado del
+    texto centrado."""
+    b64 = base64.b64encode(png_bytes).decode("ascii")
+    st.markdown(
+        f"""
+        <div style="text-align:center">
+            <div style="font-weight:600; margin-bottom:0.3em">{title}</div>
+            <img src="data:image/png;base64,{b64}" width="{width}"
+                 style="border-radius:4px" />
+            <div style="font-size:0.85em; opacity:0.7; margin-top:0.3em">{caption}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _diff_tensor_to_png(before, after) -> bytes:
+    """Visualiza el patrón de ruido añadido: |after - before|, normalizado
+    al máximo real de esa imagen (la perturbación real es demasiado
+    pequeña para apreciarla directamente, incluso cuando ya basta para
+    engañar al modelo) y coloreado con un colormap perceptual — una
+    imagen en gris oscuro se pierde visualmente sobre el tema oscuro de
+    la interfaz, colores vivos se ven bien sobre cualquier fondo.
+    """
     import io
 
+    import matplotlib
     import numpy as np
     from PIL import Image
 
-    diff = (after - before)[0, 0].detach().numpy()
-    arr = (np.abs(diff) * 255 * amplify).clip(0, 255).astype(np.uint8)
+    diff = np.abs((after - before)[0, 0].detach().numpy())
+    peak = diff.max()
+    normalized = diff / peak if peak > 0 else diff
+    colored = (matplotlib.colormaps["inferno"](normalized)[:, :, :3] * 255).astype(np.uint8)
     buf = io.BytesIO()
-    Image.fromarray(arr).save(buf, format="PNG")
+    Image.fromarray(colored).save(buf, format="PNG")
     return buf.getvalue()
 
 
@@ -970,6 +994,7 @@ with st.container(border=True):
         max_value=0.15,
         value=0.02,
         step=0.005,
+        format="%.3f",
         help=(
             "Cuánto puede cambiar como máximo cada píxel respecto a la foto "
             "original. Verificado empíricamente: por debajo de ~0.01 el "
@@ -1011,21 +1036,29 @@ with st.container(border=True):
 
         col_orig, col_noise, col_attacked, col_target = st.columns(4)
         with col_orig:
-            st.markdown("**Antes (original)**")
-            st.image(_face_tensor_to_png(picked_image), width=140)
-            st.caption(f"Predicción: Identidad #{picked_pred} ({picked_confidence:.1%})")
+            _render_centered_panel(
+                "Antes (original)",
+                _face_tensor_to_png(picked_image),
+                f"Predicción: Identidad #{picked_pred} ({picked_confidence:.1%})",
+            )
         with col_noise:
-            st.markdown("**Patrón de ruido** (×8)")
-            st.image(_diff_tensor_to_png(picked_image, attacked_state), width=140)
-            st.caption(f"|después − antes|, acotado a epsilon={shown_epsilon:.3f}")
+            _render_centered_panel(
+                "Patrón de ruido",
+                _diff_tensor_to_png(picked_image, attacked_state),
+                f"|después − antes|, normalizado (real ≤ epsilon={shown_epsilon:.3f})",
+            )
         with col_attacked:
-            st.markdown("**Después (infectada)**")
-            st.image(_face_tensor_to_png(attacked_state), width=140)
-            st.caption(f"Predicción: Identidad #{attacked_pred} ({attacked_confidence:.1%})")
+            _render_centered_panel(
+                "Después (infectada)",
+                _face_tensor_to_png(attacked_state),
+                f"Predicción: Identidad #{attacked_pred} ({attacked_confidence:.1%})",
+            )
         with col_target:
-            st.markdown(f"**Identidad objetivo #{shown_target}**")
-            st.image(_face_tensor_to_png(target_ref_image), width=140)
-            st.caption("Foto real de la identidad que el ataque persigue")
+            _render_centered_panel(
+                f"Identidad objetivo #{shown_target}",
+                _face_tensor_to_png(target_ref_image),
+                "Foto real de la identidad que el ataque persigue",
+            )
 
         if attacked_pred == shown_target:
             st.error(
