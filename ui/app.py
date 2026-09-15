@@ -31,6 +31,13 @@ from rcs_xeb.runner import (  # noqa: E402
     run_experiment_isolated,
 )
 
+
+@st.cache_data(show_spinner="Calculando el estado del qubit...")
+def _cached_bloch_payload(steps_key: tuple[tuple[str, float], ...]) -> dict:
+    steps = [{"axis": axis, "angle": angle} for axis, angle in steps_key]
+    return run_bloch_isolated(steps)
+
+
 st.set_page_config(
     page_title="Randomness certificada — Bloque 1",
     page_icon="🔬",
@@ -109,12 +116,18 @@ with st.expander("🔵 Esfera de Bloch — qué le hace cada rotación a un qubi
     else:
         st.caption("Estado inicial |0⟩ (polo norte) — sin rotaciones aplicadas todavía.")
 
-    with st.spinner("Calculando el estado del qubit..."):
-        try:
-            bloch_payload = run_bloch_isolated(bloch_steps_state)
-        except Exception as exc:  # noqa: BLE001
-            st.error(f"Fallo al calcular el estado: {exc}")
-            bloch_payload = None
+    # Cacheado por el valor de los pasos: sin esto, cualquier interacción
+    # con CUALQUIER control de la página (no solo los de esta sección)
+    # dispara un rerun completo de Streamlit que recalculaba este estado
+    # de cero cada vez, y el spinner aparecía/desaparecía constantemente
+    # empujando el contenido de abajo. `show_spinner` aquí solo se activa
+    # cuando de verdad hay un cálculo nuevo (cache miss), no en cada rerun.
+    steps_key = tuple((s["axis"], s["angle"]) for s in bloch_steps_state)
+    try:
+        bloch_payload = _cached_bloch_payload(steps_key)
+    except Exception as exc:  # noqa: BLE001
+        st.error(f"Fallo al calcular el estado: {exc}")
+        bloch_payload = None
 
     if bloch_payload is not None:
         col_sphere, col_amps, _col_spacer = st.columns([1, 1, 2])
