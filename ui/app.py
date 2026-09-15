@@ -330,6 +330,28 @@ with st.expander("📐 ¿Qué es exactamente el XEB score? (fórmula y comparaci
 
         ---
 
+        **¿Es la fórmula "completa"? No exactamente — es la variante
+        *lineal*.** El concepto de cross-entropy benchmarking nace de la
+        entropía cruzada clásica entre dos distribuciones de probabilidad:
+        """
+    )
+    st.latex(r"H(P, Q) = -\sum_x P(x) \log Q(x)")
+    st.markdown(
+        """
+        La formulación original (Boixo et al., *"Characterizing quantum
+        supremacy in near-term devices"*, 2018) compara la distribución
+        observada, la ideal y la uniforme usando **logaritmos** — a veces
+        llamada *log-XEB*. La fórmula que usa este proyecto sustituye el
+        logaritmo por una relación lineal, precisamente porque es más
+        barata de calcular y tiene menor varianza estadística en la
+        práctica — bajo las condiciones típicas del experimento (la misma
+        estadística de Porter-Thomas de arriba), ambas versiones
+        convergen al mismo resultado esperado. No es una simplificación
+        "de andar por casa": es la misma variante lineal que usó Google
+        en Sycamore, por las mismas razones prácticas.
+
+        ---
+
         **¿Es lo que usó Google?** Sí — es la misma métrica del
         experimento de "supremacía cuántica" de Google con su procesador
         **Sycamore**, 53 qubits (Arute et al., *Nature* 2019). Dos
