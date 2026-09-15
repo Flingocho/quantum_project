@@ -68,7 +68,27 @@ with st.sidebar:
     shots = st.select_slider(
         "Shots (nº de ejecuciones)", options=[500, 1000, 2000, 4000, 8000], value=4000
     )
-    seed = st.number_input("Semilla aleatoria", min_value=0, value=42, step=1)
+
+    st.subheader("¿Qué circuito se ejecuta?")
+    seed_source_label = st.radio(
+        "Fuente de la semilla que decide el circuito",
+        options=["Manual (desarrollo)", "Hash de blockchain (auditable)"],
+        help=(
+            "La semilla decide qué rotaciones y qué entrelazamiento tiene "
+            "el circuito. 'Manual' es solo para desarrollo/reproducibilidad. "
+            "'Hash de blockchain' deriva la semilla del último bloque de "
+            "Bitcoin minado — nadie pudo elegirlo ni predecirlo de "
+            "antemano, y cualquiera puede verificarlo (ver D11 en "
+            "DECISIONS.md y el patrón VRS de ARCHITECTURE.md)."
+        ),
+    )
+    seed_source = "public" if seed_source_label.startswith("Hash") else "manual"
+
+    if seed_source == "manual":
+        seed = st.number_input("Semilla aleatoria", min_value=0, value=42, step=1)
+    else:
+        seed = 0
+        st.caption("Se consultará el último bloque de Bitcoin al pulsar ejecutar.")
 
     st.caption(
         "Con 15-20 capas el circuito aún puede no estar del todo "
@@ -78,10 +98,20 @@ with st.sidebar:
     run_clicked = st.button("▶️ Generar y ejecutar circuito", type="primary", width='stretch')
 
 if run_clicked:
-    with st.spinner("Generando circuito, ejecutando en el simulador y calculando XEB..."):
+    spinner_msg = (
+        "Consultando el último bloque de Bitcoin, generando circuito, "
+        "ejecutando en el simulador y calculando XEB..."
+        if seed_source == "public"
+        else "Generando circuito, ejecutando en el simulador y calculando XEB..."
+    )
+    with st.spinner(spinner_msg):
         try:
             payload = run_experiment_isolated(
-                num_qubits=num_qubits, depth=depth, shots=shots, seed=int(seed)
+                num_qubits=num_qubits,
+                depth=depth,
+                shots=shots,
+                seed=int(seed),
+                seed_source=seed_source,
             )
         except Exception as exc:  # noqa: BLE001 - se muestra al usuario tal cual
             st.error(f"Fallo al ejecutar el experimento: {exc}")
@@ -96,6 +126,25 @@ if payload is None:
     st.stop()
 
 num_qubits, depth, shots, seed = st.session_state["payload_params"]
+
+# ---------------------------------------------------------------------
+# Procedencia de la semilla que decidió el circuito
+# ---------------------------------------------------------------------
+if payload.get("seed_source") == "public":
+    block_hash = payload["public_block_hash"]
+    block_height = payload["public_block_height"]
+    st.success(
+        f"🔗 Circuito derivado del bloque de Bitcoin **#{block_height}** "
+        f"(hash `{block_hash[:16]}…{block_hash[-8:]}`) — nadie pudo elegir "
+        f"ni predecir este circuito de antemano. Verificable en "
+        f"[blockstream.info/block/{block_hash[:12]}…](https://blockstream.info/block/{block_hash})."
+    )
+else:
+    st.info(
+        f"Semilla manual `{payload['seed_used']}` — solo para desarrollo, "
+        "no auditable públicamente. Usa 'Hash de blockchain' en la barra "
+        "lateral para el modo auditable."
+    )
 
 # ---------------------------------------------------------------------
 # Paso 1 — circuito generado

@@ -57,11 +57,22 @@ def run_experiment_isolated(
     depth: int,
     shots: int,
     seed: int | None = None,
+    seed_source: str = "manual",
 ) -> dict:
     """Genera un circuito, lo ejecuta y calcula su XEB score en un
     subproceso aparte. Devuelve un dict con `counts`, `xeb_score`,
-    `num_gates` y `circuit_png_b64` (PNG del diagrama del circuito, ya
-    codificado en base64 — listo para mostrar con `st.image`).
+    `num_gates`, `circuit_png_b64` (PNG del diagrama del circuito, ya
+    codificado en base64 — listo para mostrar con `st.image`), y
+    `seed_used`/`seed_source` (y, si `seed_source="public"`,
+    `public_block_height`/`public_block_hash`).
+
+    `seed_source`:
+    - `"manual"` (por defecto): usa el entero `seed` dado, sin más — solo
+      para reproducibilidad en desarrollo.
+    - `"public"`: ignora `seed` y deriva la semilla del hash del último
+      bloque de Bitcoin minado (ver `public_seed.py` y D11 en
+      DECISIONS.md) — nadie pudo elegir ni predecir qué circuito
+      resultaría de antemano, y es verificable por cualquiera.
     """
     return _call_worker(
         {
@@ -70,6 +81,7 @@ def run_experiment_isolated(
             "depth": depth,
             "shots": shots,
             "seed": seed,
+            "seed_source": seed_source,
         }
     )
 

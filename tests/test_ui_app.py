@@ -27,6 +27,19 @@ def test_generate_and_run_circuit_no_crash():
     assert len(at.get("metric")) == 4
 
 
+def test_public_seed_source_no_crash():
+    # Requiere conexión a internet (consulta el hash de blockchain real).
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+
+    radio = at.sidebar.radio[0]
+    radio.set_value("Hash de blockchain (auditable)").run(timeout=60)
+    at.sidebar.button[0].click().run(timeout=60)
+
+    assert not at.exception
+    assert "blockstream.info" in "".join(a.value for a in at.success)
+
+
 def test_depth_sweep_no_crash():
     at = AppTest.from_file(APP_PATH)
     at.run(timeout=60)

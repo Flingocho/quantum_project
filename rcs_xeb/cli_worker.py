@@ -14,10 +14,16 @@ devuelve solo datos planos (JSON) por stdout — nunca un objeto de Qiskit.
 Protocolo: JSON por stdin, JSON por stdout, una sola línea.
 
     {"mode": "experiment", "num_qubits": 8, "depth": 16, "shots": 4000,
-     "seed": 42}
+     "seed_source": "manual", "seed": 42}
     ->
     {"counts": {...}, "xeb_score": 1.02, "num_gates": 136,
-     "circuit_png_b64": "..."}
+     "circuit_png_b64": "...", "seed_used": 42, "seed_source": "manual"}
+
+    {"mode": "experiment", "num_qubits": 8, "depth": 16, "shots": 4000,
+     "seed_source": "public"}
+    ->
+    {..., "seed_used": 2385931042, "seed_source": "public",
+     "public_block_height": 967113, "public_block_hash": "0000...961"}
 
     {"mode": "sweep", "num_qubits": 8, "depths": [4, 8, 12], "shots": 4000,
      "seed": 42}
@@ -42,6 +48,19 @@ def _run_experiment_payload(params: dict) -> dict:
 
     from .experiment import run_experiment
 
+    seed_source = params.get("seed_source", "manual")
+    extra: dict = {"seed_source": seed_source}
+
+    if seed_source == "public":
+        from .public_seed import get_public_seed
+
+        public_seed = get_public_seed()
+        seed = public_seed.seed
+        extra["public_block_height"] = public_seed.block_height
+        extra["public_block_hash"] = public_seed.block_hash
+    else:
+        seed = params.get("seed")
+
     backend = AerSimulator()
     [result] = run_experiment(
         num_qubits=params["num_qubits"],
@@ -49,7 +68,7 @@ def _run_experiment_payload(params: dict) -> dict:
         num_instances=1,
         shots=params["shots"],
         backend=backend,
-        seed=params.get("seed"),
+        seed=seed,
     )
 
     fig = result.circuit.draw(output="mpl", style="iqp", fold=-1)
@@ -61,6 +80,8 @@ def _run_experiment_payload(params: dict) -> dict:
         "xeb_score": result.xeb_score,
         "num_gates": len(result.circuit.data),
         "circuit_png_b64": base64.b64encode(buf.getvalue()).decode("ascii"),
+        "seed_used": seed,
+        **extra,
     }
 
 
