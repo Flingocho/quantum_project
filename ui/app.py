@@ -262,6 +262,13 @@ bar_fig.update_layout(
     title=f"Bitstrings más frecuentes (top 20 de {len(counts)} distintos observados)",
     xaxis_title="Bitstring medido",
     yaxis_title="Nº de veces observado",
+    # Sin esto, Plotly interpreta bitstrings como "0000"/"1101" como
+    # NÚMEROS decimales y los coloca en una escala continua 0-1111,
+    # dejando huecos enormes donde no cae ningún bitstring exacto.
+    # 'category' fuerza a tratar cada uno como una etiqueta de texto
+    # independiente, en el orden en que aparecen (ya ordenado por
+    # frecuencia).
+    xaxis_type="category",
     xaxis_tickangle=-45,
     height=400,
     margin=dict(t=50, b=100),
