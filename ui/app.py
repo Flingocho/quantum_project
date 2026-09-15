@@ -49,6 +49,7 @@ from seed_management.store import (  # noqa: E402
     SeedAlreadyConsumedError,
     SeedStore,
 )
+from dp_smoothing.smoothing import randomized_smoothing_predict  # noqa: E402
 
 
 @st.cache_data(show_spinner="Cargando el dataset de identidades...")
@@ -1097,3 +1098,163 @@ with st.container(border=True):
                 f"El ataque no alcanzó la identidad objetivo (#{shown_target}) esta "
                 f"vez — quedó en #{attacked_pred}. Prueba a subir epsilon."
             )
+
+        # -------------------------------------------------------------
+        # Paso 3 — la defensa: randomized smoothing
+        # -------------------------------------------------------------
+        st.subheader("3. La defensa — randomized smoothing")
+        st.markdown(
+            "Defendemos la foto infectada votando entre muchas copias con "
+            "ruido Gaussiano añadido. Ese ruido **no es genérico**: sale del "
+            "DRBG del Bloque 2, sembrado con una semilla certificada real de "
+            "la reserva — el cierre del círculo completo del proyecto."
+        )
+
+        if "dp_noise_result_msg" in st.session_state:
+            st.success(st.session_state.pop("dp_noise_result_msg"))
+
+        defense_store = SeedStore()
+        defense_seeds_meta = sorted(
+            defense_store.list_metadata(), key=lambda m: m["created_at"], reverse=True
+        )
+        defense_unconsumed = [m for m in defense_seeds_meta if not m["consumed"]]
+
+        if not defense_unconsumed:
+            st.info(
+                "No hay semillas disponibles en la reserva del Bloque 2 para "
+                "generar el ruido de defensa. Sube al Bloque 2 y certifica "
+                "una semilla primero."
+            )
+        else:
+            defense_options = {
+                f"{m['id'][:8]}… (XEB {m['xeb_score']:.3f})": m["id"] for m in defense_unconsumed
+            }
+            defense_selected_label = st.selectbox(
+                "Semilla certificada a consumir para generar el ruido de defensa",
+                options=list(defense_options),
+            )
+            col_sigma, col_samples = st.columns(2)
+            with col_sigma:
+                defense_sigma = st.slider(
+                    "Sigma del ruido Gaussiano",
+                    min_value=0.01,
+                    max_value=0.10,
+                    value=0.045,
+                    step=0.005,
+                    format="%.3f",
+                    help=(
+                        "Verificado empíricamente con epsilon=0.02 de ataque: "
+                        "por debajo de ~0.04 el ataque sigue funcionando pese al "
+                        "ruido; por encima de ~0.06 el ruido ya rompe también la "
+                        "clasificación de fotos limpias, sin haber ataque de por "
+                        "medio. La ventana útil es estrecha."
+                    ),
+                )
+            with col_samples:
+                defense_num_samples = st.select_slider(
+                    "Copias a votar", options=[50, 100, 200, 300], value=200
+                )
+
+            defend_clicked = st.button("🛡️ Defender con randomized smoothing", type="primary")
+
+            if defend_clicked:
+                defense_seed_id = defense_options[defense_selected_label]
+                defense_seed_meta = next(
+                    m for m in defense_unconsumed if m["id"] == defense_seed_id
+                )
+                with st.spinner(
+                    f"Consumiendo la semilla `{defense_seed_id[:8]}…` y votando "
+                    f"entre {defense_num_samples} copias ruidosas..."
+                ):
+                    defense_bits = defense_store.consume(defense_seed_id)
+                    defense_drbg = HmacDrbg(entropy=defense_bits)
+                    smoothing_result = randomized_smoothing_predict(
+                        dp_model,
+                        attacked_state,
+                        defense_drbg.generate,
+                        sigma=defense_sigma,
+                        num_samples=defense_num_samples,
+                        num_examples=1,
+                    )
+                st.session_state["dp_smoothing_result"] = smoothing_result
+                st.session_state["dp_smoothing_seed_meta"] = defense_seed_meta
+                st.session_state["dp_smoothing_params"] = (
+                    picked_idx,
+                    defense_seed_id,
+                    defense_sigma,
+                    defense_num_samples,
+                )
+                st.session_state["dp_noise_result_msg"] = (
+                    f"Semilla `{defense_seed_id[:8]}…` consumida (marcada como "
+                    "gastada) para generar el ruido de defensa."
+                )
+                st.rerun()
+
+        smoothing_result = st.session_state.get("dp_smoothing_result")
+        smoothing_seed_meta = st.session_state.get("dp_smoothing_seed_meta")
+        smoothing_params = st.session_state.get("dp_smoothing_params")
+        if (
+            smoothing_result is not None
+            and smoothing_params is not None
+            and smoothing_params[0] == picked_idx
+        ):
+            _, used_seed_id, used_sigma, used_num_samples = smoothing_params
+
+            st.info(
+                f"🔑 Semilla certificada usada: `{used_seed_id[:8]}…` "
+                f"(XEB score {smoothing_seed_meta['xeb_score']:.3f}, certificada "
+                f"el {smoothing_seed_meta['created_at'][:19]}) — sembró el DRBG "
+                f"del Bloque 2 que generó el ruido de las "
+                f"{used_num_samples} copias."
+            )
+
+            col_noisy_example, col_votes = st.columns([1, 2])
+            with col_noisy_example:
+                _render_centered_panel(
+                    "Copia ruidosa (ejemplo)",
+                    _face_tensor_to_png(smoothing_result.example_noisy_images[0]),
+                    f"sigma={used_sigma:.3f}",
+                )
+            with col_votes:
+                sorted_votes = sorted(
+                    smoothing_result.votes_per_label.items(), key=lambda kv: -kv[1]
+                )[:8]
+                votes_fig = go.Figure(
+                    go.Bar(
+                        x=[f"#{label}" for label, _ in sorted_votes],
+                        y=[count for _, count in sorted_votes],
+                        marker_color=[
+                            "#2ECC71" if label == smoothing_result.winning_label else "#6C5CE7"
+                            for label, _ in sorted_votes
+                        ],
+                    )
+                )
+                votes_fig.update_layout(
+                    title=f"Votos por identidad (de {smoothing_result.num_samples} copias)",
+                    xaxis_title="Identidad",
+                    yaxis_title="Votos",
+                    height=280,
+                    margin=dict(t=40, b=40),
+                )
+                st.plotly_chart(votes_fig, width='stretch')
+
+            if smoothing_result.winning_label == picked_identity:
+                st.success(
+                    f"🛡️ Defensa exitosa: el voto mayoritario "
+                    f"({smoothing_result.winning_votes}/{smoothing_result.num_samples}) "
+                    f"vuelve a ser **Identidad #{picked_identity}** — la correcta — "
+                    "pese a que la foto seguía infectada."
+                )
+            elif smoothing_result.winning_label == shown_target:
+                st.error(
+                    f"El ataque sigue funcionando pese al ruido: el voto "
+                    f"mayoritario sigue siendo la identidad objetivo del "
+                    f"atacante (#{shown_target}). Prueba a subir sigma."
+                )
+            else:
+                st.warning(
+                    f"El ruido rompe el ataque, pero el voto mayoritario "
+                    f"(#{smoothing_result.winning_label}) tampoco es la "
+                    "identidad correcta — prueba a bajar sigma (puede que el "
+                    "ruido ya esté degradando la clasificación por sí solo)."
+                )

@@ -226,3 +226,40 @@ def test_block3_model_prediction_and_attack_no_crash():
     style_radio = next(r for r in at.radio if "ruido" in r.label)
     style_radio.set_value("Con color (inferno)").run(timeout=30)
     assert not at.exception
+
+
+def test_block3_full_pipeline_certify_attack_defend_no_crash(isolated_seed_store):
+    # El flujo completo que cierra el círculo del proyecto: certificar
+    # una semilla real (Bloque 2), atacar una foto (Bloque 3 paso 2), y
+    # defenderla con randomized smoothing consumiendo esa semilla
+    # (Bloque 3 paso 3).
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=90)
+
+    depth_slider = next(s for s in at.sidebar.slider if "Profundidad" in s.label)
+    depth_slider.set_value(20).run(timeout=30)
+    at.sidebar.button[0].click().run(timeout=60)
+    assert not at.exception
+
+    certify_button = next(b for b in at.button if "Certificar" in b.label)
+    assert not certify_button.disabled
+    certify_button.click().run(timeout=30)
+    assert not at.exception
+    assert any("certificada y guardada" in s.value for s in at.success)
+
+    attack_button = next(b for b in at.button if "Infectar" in b.label)
+    attack_button.click().run(timeout=90)
+    assert not at.exception
+
+    defend_button = next(b for b in at.button if "Defender" in b.label)
+    assert not defend_button.disabled, "debería haber una semilla certificada disponible"
+    defend_button.click().run(timeout=90)
+    assert not at.exception
+    assert any("Semilla certificada usada" in i.value for i in at.info)
+    # tres desenlaces posibles del voto de smoothing, cada uno en su
+    # propio tipo de mensaje — basta con que aparezca alguno.
+    assert (
+        any("Defensa exitosa" in s.value for s in at.success)
+        or any("El ataque sigue funcionando" in e.value for e in at.error)
+        or any("tampoco es la" in w.value for w in at.warning)
+    )

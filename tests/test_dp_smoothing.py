@@ -6,13 +6,16 @@ baja), no reproducir la precisión completa (eso ya se verificó
 manualmente: 99.17% en test — ver PROGRESS.md).
 """
 
+import numpy as np
 import pytest
 import torch
 
 from dp_smoothing.attack import pgd_targeted_attack
 from dp_smoothing.dataset import IMAGE_SIZE, load_faces, preprocess_for_embedding
 from dp_smoothing.model import EMBEDDING_DIM, FaceIdentityClassifier
+from dp_smoothing.smoothing import bytes_to_gaussian_noise, randomized_smoothing_predict
 from dp_smoothing.train import evaluate_accuracy, train_classifier
+from seed_management.drbg import HmacDrbg
 
 
 @pytest.fixture(scope="module")
@@ -142,3 +145,65 @@ def test_pgd_attack_does_not_modify_model_weights(trained_model, small_data):
     pgd_targeted_attack(trained_model, image, target_label=target_label, steps=10)
 
     assert torch.equal(weights_before, trained_model.classifier.weight)
+
+
+# ---------------------------------------------------------------------
+# smoothing.py
+# ---------------------------------------------------------------------
+
+
+def test_bytes_to_gaussian_noise_shape_and_statistics():
+    rng = np.random.default_rng(0)
+    random_bytes = rng.bytes(64 * 64 * 8)
+    noise = bytes_to_gaussian_noise(random_bytes, (64, 64), sigma=0.25)
+
+    assert noise.shape == (64, 64)
+    assert abs(noise.mean()) < 0.02  # esperado ~0
+    assert abs(noise.std() - 0.25) < 0.02  # esperado ~sigma
+
+
+def test_bytes_to_gaussian_noise_raises_if_not_enough_bytes():
+    with pytest.raises(ValueError):
+        bytes_to_gaussian_noise(b"too short", (64, 64), sigma=0.1)
+
+
+def _make_drbg() -> HmacDrbg:
+    return HmacDrbg(entropy=b"\x42" * 64)
+
+
+def test_randomized_smoothing_votes_sum_to_num_samples(trained_model, small_data):
+    X_train, _, _, _ = small_data
+    image = X_train[:1]
+    drbg = _make_drbg()
+
+    result = randomized_smoothing_predict(
+        trained_model, image, drbg.generate, sigma=0.02, num_samples=20
+    )
+    assert sum(result.votes_per_label.values()) == 20
+    assert result.votes_per_label[result.winning_label] == result.winning_votes
+    assert result.winning_votes == max(result.votes_per_label.values())
+
+
+def test_randomized_smoothing_is_deterministic_given_same_drbg_state(trained_model, small_data):
+    X_train, _, _, _ = small_data
+    image = X_train[:1]
+
+    result_a = randomized_smoothing_predict(
+        trained_model, image, _make_drbg().generate, sigma=0.02, num_samples=20
+    )
+    result_b = randomized_smoothing_predict(
+        trained_model, image, _make_drbg().generate, sigma=0.02, num_samples=20
+    )
+    assert result_a.votes_per_label == result_b.votes_per_label
+
+
+def test_randomized_smoothing_returns_requested_examples(trained_model, small_data):
+    X_train, _, _, _ = small_data
+    image = X_train[:1]
+    drbg = _make_drbg()
+
+    result = randomized_smoothing_predict(
+        trained_model, image, drbg.generate, sigma=0.02, num_samples=10, num_examples=3
+    )
+    assert len(result.example_noisy_images) == 3
+    assert all(ex.shape == image.shape for ex in result.example_noisy_images)
