@@ -9,3 +9,6 @@ __pycache__/
 # desarrollo — nunca deben versionarse (ver seed_management/store.py).
 seed_management/.seed_store/
 seed_management/.seed_store_key
+
+# Estado interno del harness de Claude Code, no del proyecto.
+.claude/

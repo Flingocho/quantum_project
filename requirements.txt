@@ -1,7 +1,8 @@
+# Bloque 1/2 — cuántica (RCS+XEB) + gestión de semillas (DRBG)
 qiskit>=1.2
 qiskit-aer>=0.15
 qiskit-ibm-runtime>=0.29
-numpy>=1.26
+numpy>=2.0
 pytest>=8.0
 streamlit>=1.38
 plotly>=5.24
@@ -9,3 +10,10 @@ matplotlib>=3.9
 pylatexenc>=2.10
 requests>=2.32
 cryptography>=43.0
+
+# Bloque 3 — modelo de reconocimiento facial (randomized smoothing).
+# torch/torchvision y facenet-pytorch NO se instalan con `pip install -r`
+# a secas — ver "Instalación de las dependencias de ML" en
+# modules/dp_smoothing.md para el procedimiento exacto (orden de
+# instalación e índice de PyPI que importan de verdad aquí).
+scikit-learn>=1.5
