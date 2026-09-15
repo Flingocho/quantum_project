@@ -98,6 +98,23 @@ def _face_tensor_to_png(image_1x1xHxW) -> bytes:
     return buf.getvalue()
 
 
+def _diff_tensor_to_png(before, after, amplify: float = 8.0) -> bytes:
+    """Visualiza el patrón de ruido añadido: |after - before|, amplificado
+    para que se vea (la perturbación real es demasiado pequeña para
+    apreciarla directamente, incluso cuando ya basta para engañar al
+    modelo)."""
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    diff = (after - before)[0, 0].detach().numpy()
+    arr = (np.abs(diff) * 255 * amplify).clip(0, 255).astype(np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(arr).save(buf, format="PNG")
+    return buf.getvalue()
+
+
 @st.cache_data(show_spinner="Calculando el estado del qubit...")
 def _cached_bloch_payload(steps_key: tuple[tuple[str, float], ...]) -> dict:
     steps = [{"axis": axis, "angle": angle} for axis, angle in steps_key]
@@ -949,13 +966,17 @@ with st.container(border=True):
     )
     attack_epsilon = st.slider(
         "Magnitud máxima de la perturbación (epsilon)",
-        min_value=0.05,
-        max_value=0.30,
-        value=0.15,
-        step=0.01,
+        min_value=0.01,
+        max_value=0.15,
+        value=0.02,
+        step=0.005,
         help=(
             "Cuánto puede cambiar como máximo cada píxel respecto a la foto "
-            "original. Más alto = ataque más fuerte pero más visible."
+            "original. Verificado empíricamente: por debajo de ~0.01 el "
+            "ataque falla a menudo; a partir de ~0.02 ya tiene éxito casi "
+            "siempre y sigue siendo prácticamente imperceptible a simple "
+            "vista — valores más altos solo hacen la perturbación más "
+            "visible sin ganar mucha más fiabilidad."
         ),
     )
     attack_clicked = st.button("🦠 Infectar la foto", type="primary")
@@ -985,15 +1006,26 @@ with st.container(border=True):
             attacked_pred = attacked_logits.argmax(dim=1).item()
             attacked_confidence = attacked_probs[0, attacked_pred].item()
 
-        col_orig, col_attacked = st.columns(2)
+        target_ref_idx = (dp_labels == shown_target).nonzero(as_tuple=True)[0][0].item()
+        target_ref_image = dp_images[target_ref_idx : target_ref_idx + 1]
+
+        col_orig, col_noise, col_attacked, col_target = st.columns(4)
         with col_orig:
             st.markdown("**Antes (original)**")
-            st.image(_face_tensor_to_png(picked_image), width=160)
+            st.image(_face_tensor_to_png(picked_image), width=140)
             st.caption(f"Predicción: Identidad #{picked_pred} ({picked_confidence:.1%})")
+        with col_noise:
+            st.markdown("**Patrón de ruido** (×8)")
+            st.image(_diff_tensor_to_png(picked_image, attacked_state), width=140)
+            st.caption(f"|después − antes|, acotado a epsilon={shown_epsilon:.3f}")
         with col_attacked:
             st.markdown("**Después (infectada)**")
-            st.image(_face_tensor_to_png(attacked_state), width=160)
+            st.image(_face_tensor_to_png(attacked_state), width=140)
             st.caption(f"Predicción: Identidad #{attacked_pred} ({attacked_confidence:.1%})")
+        with col_target:
+            st.markdown(f"**Identidad objetivo #{shown_target}**")
+            st.image(_face_tensor_to_png(target_ref_image), width=140)
+            st.caption("Foto real de la identidad que el ataque persigue")
 
         if attacked_pred == shown_target:
             st.error(
