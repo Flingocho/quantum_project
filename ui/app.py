@@ -1233,6 +1233,10 @@ with st.container(border=True):
                     title=f"Votos por identidad (de {smoothing_result.num_samples} copias)",
                     xaxis_title="Identidad",
                     yaxis_title="Votos",
+                    # Sin esto, Plotly interpreta "#0"/"#21" como números y
+                    # las coloca en una escala continua con huecos enormes
+                    # — mismo bug que el histograma del Bloque 1.
+                    xaxis_type="category",
                     height=280,
                     margin=dict(t=40, b=40),
                 )
