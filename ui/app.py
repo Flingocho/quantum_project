@@ -302,45 +302,6 @@ st.caption(
     f"{len(counts)} de {2**num_qubits} posibles."
 )
 
-st.markdown(
-    "**Cómo leer un bitstring:** cada posición es un qubit — pero "
-    f"Qiskit los escribe con el qubit `{num_qubits - 1}` a la "
-    "**izquierda** y el qubit `0` a la **derecha** (al revés de lo que "
-    "uno esperaría). Aquí tienes el bitstring más frecuente reordenado "
-    "de forma legible, qubit 0 primero:"
-)
-
-most_common_bitstring, most_common_count = top_counts[0]
-# Qiskit: qubit (num_qubits-1) a la izquierda, qubit 0 a la derecha.
-# Invertimos para leer qubit 0 primero, de izquierda a derecha.
-bits_by_qubit = most_common_bitstring[::-1]
-
-qubit_fig = go.Figure(
-    go.Heatmap(
-        z=[[int(b) for b in bits_by_qubit]],
-        x=[f"q{i}" for i in range(num_qubits)],
-        y=[""],
-        colorscale=[[0, "#e8e8e8"], [1, "#6C5CE7"]],
-        showscale=False,
-        text=[[b for b in bits_by_qubit]],
-        texttemplate="%{text}",
-        textfont={"size": 14},
-        xgap=3,
-    )
-)
-qubit_fig.update_layout(
-    height=110,
-    margin=dict(t=30, b=10, l=10, r=10),
-    xaxis=dict(side="top"),
-    yaxis=dict(showticklabels=False),
-)
-st.plotly_chart(qubit_fig, width='stretch')
-st.caption(
-    f"Bitstring `{most_common_bitstring}` (visto {most_common_count} "
-    f"veces) — así lo escribe Qiskit tal cual, con q{num_qubits - 1} a "
-    "la izquierda."
-)
-
 # ---------------------------------------------------------------------
 # Paso 3 — XEB score
 # ---------------------------------------------------------------------
