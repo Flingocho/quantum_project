@@ -304,6 +304,55 @@ with col_interp:
             "de muestreo cuántico."
         )
 
+with st.expander("📐 ¿Qué es exactamente el XEB score? (fórmula y comparación con Google)", icon="📐"):
+    st.markdown("**La fórmula (linear XEB fidelity):**")
+    st.latex(r"F_{XEB} = 2^n \cdot \langle p_{ideal}(x) \rangle - 1")
+    st.markdown(
+        """
+        - **n** = número de qubits (2ⁿ = total de bitstrings posibles).
+        - **p_ideal(x)** = probabilidad que el simulador *perfecto, sin
+          ruido* le asigna a un bitstring `x` — se calcula con
+          `Statevector`, simulando el circuito exactamente (sin medir de
+          verdad, solo las amplitudes).
+        - **⟨p_ideal(x)⟩** = el promedio de esa probabilidad ideal,
+          evaluado sobre los bitstrings que *realmente salieron* al medir
+          el experimento.
+
+        **Por qué 0 = ruido y 1 = perfecto:** si el experimento es puro
+        ruido, las muestras caen uniformemente entre los 2ⁿ bitstrings
+        posibles y el promedio de p_ideal(x) converge a 1/2ⁿ — metido en
+        la fórmula da 2ⁿ·(1/2ⁿ)−1 = **0**. Si el experimento reproduce
+        fielmente la física del circuito, tiendes a caer más veces en los
+        bitstrings que la teoría dice que son más probables, y el
+        promedio converge a 2/2ⁿ (estadística de Porter-Thomas) — da
+        2ⁿ·(2/2ⁿ)−1 = **1**.
+
+        ---
+
+        **¿Es lo que usó Google?** Sí — es la misma métrica del
+        experimento de "supremacía cuántica" de Google con su procesador
+        **Sycamore**, 53 qubits (Arute et al., *Nature* 2019). Dos
+        diferencias importantes con lo que hace este proyecto:
+
+        - **Propósito distinto.** Google buscaba demostrar que ningún
+          superordenador clásico podía replicar el muestreo de su
+          circuito en tiempo razonable ("supremacía computacional" — con
+          la consiguiente polémica de IBM sobre si de verdad era
+          irreplicable). Aquí usamos la misma métrica con un objetivo más
+          modesto: evidencia de que el ruido observado no se pudo fingir
+          barato — la base de una fuente de aleatoriedad auditable, no
+          una demostración de ventaja computacional (ver D4 en
+          `DECISIONS.md`).
+        - **Escala distinta, a propósito.** Google necesitaba que su
+          circuito fuera imposible de simular exactamente — con 53
+          qubits ni siquiera calculaban el vector de estado completo.
+          Aquí nos quedamos en 15-25 qubits *a propósito*, porque
+          necesitamos poder simular la distribución ideal nosotros
+          mismos para calcular el XEB exacto, sin depender de
+          infraestructura de supercomputación (D4/D6).
+        """
+    )
+
 # ---------------------------------------------------------------------
 # Paso 4 — por qué importa la profundidad
 # ---------------------------------------------------------------------
