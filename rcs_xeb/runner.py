@@ -61,10 +61,11 @@ def run_experiment_isolated(
 ) -> dict:
     """Genera un circuito, lo ejecuta y calcula su XEB score en un
     subproceso aparte. Devuelve un dict con `counts`, `xeb_score`,
-    `num_gates`, `circuit_png_b64` (PNG del diagrama del circuito, ya
-    codificado en base64 — listo para mostrar con `st.image`), y
-    `seed_used`/`seed_source` (y, si `seed_source="public"`,
-    `public_block_height`/`public_block_hash`).
+    `num_gates` y `seed_used`/`seed_source` (y, si `seed_source="public"`,
+    `public_block_height`/`public_block_hash`). No incluye la imagen del
+    circuito — pídela por separado con `run_circuit_image_isolated`
+    (usando el `seed_used` de este resultado) para poder cambiar el color
+    del diagrama sin repetir la simulación.
 
     `seed_source`:
     - `"manual"` (por defecto): usa el entero `seed` dado, sin más — solo
@@ -82,6 +83,34 @@ def run_experiment_isolated(
             "shots": shots,
             "seed": seed,
             "seed_source": seed_source,
+        }
+    )
+
+
+def run_circuit_image_isolated(
+    num_qubits: int, depth: int, seed: int, color_mode: str = "normal"
+) -> dict:
+    """Redibuja el diagrama de un circuito ya generado (misma seed, por
+    tanto idéntico) con otro `color_mode`, sin volver a ejecutarlo en el
+    simulador — para cambiar solo el filtro de color de forma barata.
+
+    `color_mode`:
+    - `"normal"`: colores por defecto de Qiskit (tema `iqp`).
+    - `"highlight_cnot"`: apaga (gris) las rotaciones rx/ry/rz, deja las
+      CNOT con su color — para ver claramente el patrón de entrelazamiento
+      en "ajedrez".
+    - `"highlight_rotations"`: apaga las CNOT, deja las rotaciones con su
+      color.
+
+    Devuelve un dict con `circuit_png_b64`.
+    """
+    return _call_worker(
+        {
+            "mode": "circuit_image",
+            "num_qubits": num_qubits,
+            "depth": depth,
+            "seed": seed,
+            "color_mode": color_mode,
         }
     )
 

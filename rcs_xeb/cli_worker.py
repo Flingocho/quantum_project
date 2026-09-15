@@ -11,13 +11,16 @@ como subproceso aparte (`python -m rcs_xeb.cli_worker`), hace todo el
 trabajo (generar circuito, ejecutar, calcular XEB, dibujar el diagrama) y
 devuelve solo datos planos (JSON) por stdout — nunca un objeto de Qiskit.
 
-Protocolo: JSON por stdin, JSON por stdout, una sola línea.
+Protocolo: JSON por stdin, JSON por stdout, una sola línea. El modo
+"experiment" no dibuja el circuito (usar "circuit_image" aparte con el
+seed_used devuelto) — así se puede cambiar el color del diagrama sin
+repetir la simulación, que es la parte cara.
 
     {"mode": "experiment", "num_qubits": 8, "depth": 16, "shots": 4000,
      "seed_source": "manual", "seed": 42}
     ->
     {"counts": {...}, "xeb_score": 1.02, "num_gates": 136,
-     "circuit_png_b64": "...", "seed_used": 42, "seed_source": "manual"}
+     "seed_used": 42, "seed_source": "manual"}
 
     {"mode": "experiment", "num_qubits": 8, "depth": 16, "shots": 4000,
      "seed_source": "public"}
@@ -34,6 +37,11 @@ Protocolo: JSON por stdin, JSON por stdout, una sola línea.
     ->
     {"bloch_png_b64": "...", "amplitude_0": "0.707+0.000j",
      "amplitude_1": "0.000-0.707j", "prob_0": 0.5, "prob_1": 0.5}
+
+    {"mode": "circuit_image", "num_qubits": 8, "depth": 16, "seed": 42,
+     "color_mode": "highlight_cnot"}
+    ->
+    {"circuit_png_b64": "..."}
 """
 
 from __future__ import annotations
@@ -43,12 +51,36 @@ import io
 import json
 import sys
 
+# Puertas de rotación de un qubit y de entrelazamiento que genera
+# circuits.generate_rcs_circuit — usadas para construir los estilos de
+# "resaltado" del diagrama (ver _build_circuit_style).
+_ROTATION_GATE_NAMES = ("rx", "ry", "rz")
+_ENTANGLING_GATE_NAMES = ("cx",)
+_DIMMED_COLOR = ["#D9D9D9", "#999999"]  # [facecolor, fontcolor]
+
+
+def _build_circuit_style(color_mode: str) -> str | dict:
+    """Estilo para `QuantumCircuit.draw`. 'normal' usa el tema por
+    defecto sin tocar nada; los otros dos apagan (gris) un grupo de
+    puertas para que el otro grupo resalte — por ejemplo, apagar las
+    rotaciones deja ver claramente el patrón de entrelazamiento en
+    "ajedrez" que forman las CNOT.
+    """
+    if color_mode == "normal":
+        return "iqp"
+    if color_mode == "highlight_cnot":
+        dimmed = _ROTATION_GATE_NAMES
+    elif color_mode == "highlight_rotations":
+        dimmed = _ENTANGLING_GATE_NAMES
+    else:
+        raise ValueError(f"color_mode desconocido: {color_mode!r}")
+    return {"displaycolor": {gate: _DIMMED_COLOR for gate in dimmed}}
+
 
 def _run_experiment_payload(params: dict) -> dict:
-    import matplotlib
-
-    matplotlib.use("Agg")
-
+    # No dibuja el circuito: la interfaz pide la imagen por separado con
+    # el modo "circuit_image" (así puede cambiar solo el color sin volver
+    # a ejecutar el experimento completo).
     from qiskit_aer import AerSimulator
 
     from .experiment import run_experiment
@@ -76,15 +108,10 @@ def _run_experiment_payload(params: dict) -> dict:
         seed=seed,
     )
 
-    fig = result.circuit.draw(output="mpl", style="iqp", fold=-1)
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=130, bbox_inches="tight")
-
     return {
         "counts": result.counts,
         "xeb_score": result.xeb_score,
         "num_gates": len(result.circuit.data),
-        "circuit_png_b64": base64.b64encode(buf.getvalue()).decode("ascii"),
         "seed_used": seed,
         **extra,
     }
@@ -143,6 +170,28 @@ def _run_bloch_payload(params: dict) -> dict:
     }
 
 
+def _run_circuit_image_payload(params: dict) -> dict:
+    # Reconstruye el circuito (determinista, misma seed) sin volver a
+    # ejecutarlo en el simulador — cambiar solo el color del diagrama no
+    # necesita repetir la parte cara (simular + calcular XEB).
+    import matplotlib
+
+    matplotlib.use("Agg")
+
+    from .circuits import generate_rcs_circuit
+
+    qc = generate_rcs_circuit(
+        num_qubits=params["num_qubits"], depth=params["depth"], seed=params.get("seed")
+    )
+
+    style = _build_circuit_style(params.get("color_mode", "normal"))
+    fig = qc.draw(output="mpl", style=style, fold=-1)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=130, bbox_inches="tight")
+
+    return {"circuit_png_b64": base64.b64encode(buf.getvalue()).decode("ascii")}
+
+
 def main() -> None:
     params = json.loads(sys.stdin.read())
     mode = params.get("mode")
@@ -153,6 +202,8 @@ def main() -> None:
             payload = _run_sweep_payload(params)
         elif mode == "bloch":
             payload = _run_bloch_payload(params)
+        elif mode == "circuit_image":
+            payload = _run_circuit_image_payload(params)
         else:
             raise ValueError(f"mode desconocido: {mode!r}")
     except Exception as exc:  # noqa: BLE001 - se reporta al proceso padre

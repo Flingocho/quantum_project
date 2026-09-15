@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from rcs_xeb.runner import (  # noqa: E402
     run_bloch_isolated,
+    run_circuit_image_isolated,
     run_depth_sweep_isolated,
     run_experiment_isolated,
 )
@@ -36,6 +37,11 @@ from rcs_xeb.runner import (  # noqa: E402
 def _cached_bloch_payload(steps_key: tuple[tuple[str, float], ...]) -> dict:
     steps = [{"axis": axis, "angle": angle} for axis, angle in steps_key]
     return run_bloch_isolated(steps)
+
+
+@st.cache_data(show_spinner="Redibujando el circuito...")
+def _cached_circuit_image(num_qubits: int, depth: int, seed: int, color_mode: str) -> dict:
+    return run_circuit_image_isolated(num_qubits, depth, seed, color_mode)
 
 
 st.set_page_config(
@@ -233,11 +239,28 @@ else:
 # Paso 1 — circuito generado
 # ---------------------------------------------------------------------
 st.header("1. Circuito RCS generado")
+
+_COLOR_MODE_LABELS = {
+    "Normal": "normal",
+    "Resaltar solo CNOT (ver el patrón ajedrez)": "highlight_cnot",
+    "Resaltar todo menos CNOT": "highlight_rotations",
+}
+color_mode_label = st.radio(
+    "Colores del diagrama", options=list(_COLOR_MODE_LABELS), horizontal=True
+)
+color_mode = _COLOR_MODE_LABELS[color_mode_label]
+
 col_circuit, col_meta = st.columns([3, 1])
 
 with col_circuit:
-    circuit_png = base64.b64decode(payload["circuit_png_b64"])
-    st.image(circuit_png, width='stretch')
+    try:
+        circuit_image_payload = _cached_circuit_image(
+            num_qubits, depth, payload["seed_used"], color_mode
+        )
+        circuit_png = base64.b64decode(circuit_image_payload["circuit_png_b64"])
+        st.image(circuit_png, width='stretch')
+    except Exception as exc:  # noqa: BLE001
+        st.error(f"Fallo al dibujar el circuito: {exc}")
 
 with col_meta:
     st.metric("Qubits", num_qubits)

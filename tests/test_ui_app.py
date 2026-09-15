@@ -58,6 +58,25 @@ def test_depth_sweep_no_crash():
     assert len(at.get("plotly_chart")) == 3
 
 
+def test_circuit_color_modes_no_crash():
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+    at.sidebar.button[0].click().run(timeout=120)
+    assert not at.exception
+
+    color_radio = next(r for r in at.radio if "Resaltar" in str(r.options))
+    for label in (
+        "Resaltar solo CNOT (ver el patrón ajedrez)",
+        "Resaltar todo menos CNOT",
+        "Normal",
+    ):
+        color_radio.set_value(label).run(timeout=30)
+        assert not at.exception
+        color_radio = next(r for r in at.radio if "Resaltar" in str(r.options))
+
+    assert len(at.image) == 2
+
+
 def test_bloch_sphere_no_crash():
     # No depende de haber generado un circuito del Bloque 1 primero: la
     # sección de Bloch debe mostrar la esfera (estado |0⟩) desde la carga
