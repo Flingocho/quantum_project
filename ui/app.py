@@ -98,17 +98,25 @@ def _face_tensor_to_png(image_1x1xHxW) -> bytes:
     return buf.getvalue()
 
 
-def _render_centered_panel(title: str, png_bytes: bytes, caption: str, width: int = 260) -> None:
+def _render_centered_panel(title: str, png_bytes: bytes, caption: str) -> None:
     """Título + imagen + caption, todo centrado horizontalmente — st.image
     por sí solo se alinea a la izquierda de su columna, desalineado del
-    texto centrado."""
+    texto centrado.
+
+    La imagen usa width:100% (no un ancho en px fijo): Streamlit aplica
+    `max-width:100%` a las imágenes dentro de un bloque markdown, así que
+    un `width` HTML fijo mayor que el contenedor real de la columna
+    queda recortado sin avisar — parece que "no hace nada" aunque se
+    suba el valor. Ocupar el 100% del contenedor (hasta un máximo
+    generoso) sí aprovecha el espacio real disponible en cada columna.
+    """
     b64 = base64.b64encode(png_bytes).decode("ascii")
     st.markdown(
         f"""
         <div style="text-align:center">
             <div style="font-weight:600; margin-bottom:0.3em">{title}</div>
-            <img src="data:image/png;base64,{b64}" width="{width}"
-                 style="border-radius:4px" />
+            <img src="data:image/png;base64,{b64}"
+                 style="width:100%; max-width:320px; border-radius:4px" />
             <div style="font-size:0.85em; opacity:0.7; margin-top:0.3em">{caption}</div>
         </div>
         """,
