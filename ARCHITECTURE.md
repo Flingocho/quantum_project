@@ -94,7 +94,7 @@ tratarse como material criptográfico:
   predecir todo el ruido futuro derivado de ella — rompiendo la garantía
   central del proyecto por la puerta de atrás.
 
-## Bloque 3a — Entrenamiento: DP-SGD
+## Bloque 3a — Entrenamiento: DP-SGD (mención, no implementado — ver D13)
 
 - Técnica: differentially private stochastic gradient descent — se
   inyecta ruido calibrado (Gaussiano) en los gradientes durante el
@@ -106,6 +106,13 @@ tratarse como material criptográfico:
 - Nota honesta a mantener en el pitch: el ε de privacidad no mejora
   numéricamente por usar randomness certificada frente a un buen CSPRNG; lo
   que mejora es la auditabilidad frente a manipulación del generador.
+- **Alcance para el hackathon (D13)**: se queda en diseño/mención, no se
+  implementa. Sustituir el generador de ruido interno de una librería de
+  DP-SGD (Opacus/TF Privacy) por nuestro DRBG es una integración incierta
+  con el tiempo disponible, y mezclarla con smoothing en el pitch diluye
+  el storytelling (mismo vector de ataque — biometría — pero momento de
+  aplicación distinto: entrenamiento vs. inferencia). Se menciona como
+  extensión natural del mismo pipeline, sin demo funcionando.
 
 ## Bloque 3b — Inferencia: Randomized Smoothing
 
