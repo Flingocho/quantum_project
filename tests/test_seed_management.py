@@ -146,3 +146,26 @@ def test_store_wrong_key_cannot_decrypt(store):
     wrong_store = SeedStore(storage_dir=store._dir, fernet_key=Fernet.generate_key())
     with pytest.raises(Exception):  # noqa: B017 - SeedStoreError envuelve InvalidToken
         wrong_store.consume(seed.id)
+
+
+def test_store_delete_removes_seed(store):
+    seed = _make_seed()
+    store.save(seed)
+    assert len(store.list_metadata()) == 1
+
+    store.delete(seed.id)
+    assert store.list_metadata() == []
+
+
+def test_store_delete_works_on_consumed_seed(store):
+    seed = _make_seed()
+    store.save(seed)
+    store.consume(seed.id)
+
+    store.delete(seed.id)
+    assert store.list_metadata() == []
+
+
+def test_store_delete_unknown_id_raises(store):
+    with pytest.raises(SeedNotFoundError):
+        store.delete("does-not-exist")

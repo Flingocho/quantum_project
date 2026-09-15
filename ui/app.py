@@ -534,20 +534,20 @@ with st.container(border=True):
             """
         )
 
+    # -------------------------------------------------------------
+    # Paso 1 — certificar una semilla (requiere un resultado del Bloque 1)
+    # -------------------------------------------------------------
+    st.subheader("1. Certificar una semilla desde el resultado del Bloque 1")
+
     payload = st.session_state.get("payload")
     if payload is None:
         st.info(
-            "Genera y ejecuta un circuito en el Bloque 1 primero — este "
-            "bloque certifica una semilla a partir de ese resultado."
+            "Genera y ejecuta un circuito en el Bloque 1 para poder "
+            "certificar una semilla a partir de ese resultado. La "
+            "reserva de abajo funciona igualmente sin eso."
         )
     else:
         num_qubits, depth, shots, seed = st.session_state["payload_params"]
-
-        # -------------------------------------------------------------
-        # Paso 1 — certificar una semilla
-        # -------------------------------------------------------------
-        st.subheader("1. Certificar una semilla desde el resultado del Bloque 1")
-
         xeb_score = payload["xeb_score"]
         in_range = 0.5 <= xeb_score <= 1.5
         col_status, col_button = st.columns([2, 1])
@@ -586,101 +586,112 @@ with st.container(border=True):
             except SeedExtractionError as exc:
                 st.error(f"No se pudo certificar: {exc}")
 
-        # -------------------------------------------------------------
-        # Paso 2 — reserva de semillas
-        # -------------------------------------------------------------
-        st.subheader("2. Reserva de semillas (cifrada en disco)")
+    # -------------------------------------------------------------
+    # Paso 2 — reserva de semillas (siempre visible, no depende de
+    # haber generado nada nuevo en el Bloque 1 en esta sesión).
+    # -------------------------------------------------------------
+    st.subheader("2. Reserva de semillas (cifrada en disco)")
 
-        # Mensaje "flash": el consumo de una semilla fuerza un st.rerun()
-        # para que la tabla de abajo refleje el nuevo estado al instante
-        # (sin este truco, la tabla ya se habría dibujado con el estado
-        # viejo antes de que el botón de consumir llegara a ejecutarse).
-        if "consume_result_msg" in st.session_state:
-            st.success(st.session_state.pop("consume_result_msg"))
+    # Mensajes "flash": consumir/borrar fuerza un st.rerun() para que la
+    # tabla de abajo refleje el nuevo estado al instante (sin este
+    # truco, la tabla ya se habría dibujado con el estado viejo antes de
+    # que el botón pulsado llegara a ejecutarse).
+    if "consume_result_msg" in st.session_state:
+        st.success(st.session_state.pop("consume_result_msg"))
+    if "delete_result_msg" in st.session_state:
+        st.info(st.session_state.pop("delete_result_msg"))
 
-        store = SeedStore()
-        seeds_meta = sorted(
-            store.list_metadata(), key=lambda m: m["created_at"], reverse=True
-        )
+    store = SeedStore()
+    seeds_meta = sorted(store.list_metadata(), key=lambda m: m["created_at"], reverse=True)
 
-        if not seeds_meta:
-            st.info("Todavía no hay semillas en la reserva.")
+    if not seeds_meta:
+        st.info("Todavía no hay semillas en la reserva.")
+    else:
+        _ROW_WIDTHS = [2, 1, 1, 1, 1, 2, 1.3, 0.8]
+        header_cols = st.columns(_ROW_WIDTHS)
+        for label, col in zip(
+            ["ID", "Bits", "XEB", "Qubits", "Capas", "Creada", "Estado", ""], header_cols
+        ):
+            col.markdown(f"**{label}**")
+
+        for m in seeds_meta:
+            row = st.columns(_ROW_WIDTHS)
+            row[0].text(m["id"][:8] + "…")
+            row[1].text(str(m["num_bits"]))
+            row[2].text(f"{m['xeb_score']:.3f}")
+            row[3].text(str(m["num_qubits"]))
+            row[4].text(str(m["depth"]))
+            row[5].text(m["created_at"][:19])
+            row[6].text("✅ gastada" if m["consumed"] else "🟢 disponible")
+            if row[7].button("🗑️", key=f"delete_{m['id']}", help="Borrar esta semilla permanentemente"):
+                store.delete(m["id"])
+                st.session_state["delete_result_msg"] = (
+                    f"Semilla `{m['id'][:8]}…` borrada de la reserva."
+                )
+                st.rerun()
+
+        # -----------------------------------------------------------
+        # Paso 3 — consumir una semilla y expandirla con el DRBG
+        # -----------------------------------------------------------
+        st.subheader("3. Consumir una semilla y generar ruido")
+
+        unconsumed = [m for m in seeds_meta if not m["consumed"]]
+        if not unconsumed:
+            st.caption("Todas las semillas de la reserva ya están gastadas.")
         else:
-            st.dataframe(
-                [
-                    {
-                        "id": m["id"][:8] + "…",
-                        "bits": m["num_bits"],
-                        "XEB score": round(m["xeb_score"], 3),
-                        "qubits": m["num_qubits"],
-                        "capas": m["depth"],
-                        "creada": m["created_at"][:19],
-                        "gastada": "✅" if m["consumed"] else "—",
-                    }
-                    for m in seeds_meta
-                ],
-                width='stretch',
-                hide_index=True,
+            options = {f"{m['id'][:8]}… (XEB {m['xeb_score']:.3f})": m["id"] for m in unconsumed}
+            selected_label = st.selectbox(
+                "Elige una semilla no consumida", options=list(options)
+            )
+            num_noise_bytes = st.select_slider(
+                "Bytes de ruido a generar", options=[64, 256, 1024, 4096], value=256
+            )
+            consume_clicked = st.button("⚡ Consumir y generar ruido")
+
+            if consume_clicked:
+                seed_id = options[selected_label]
+                try:
+                    bits = store.consume(seed_id)
+                    drbg = HmacDrbg(entropy=bits)
+                    noise = drbg.generate(num_noise_bytes)
+                    st.session_state["last_noise"] = noise
+                    st.session_state["consume_result_msg"] = (
+                        f"Semilla `{seed_id[:8]}…` consumida (marcada como "
+                        f"gastada, no se puede volver a usar). Generados "
+                        f"{len(noise) * 8} bits de ruido."
+                    )
+                    st.rerun()
+                except SeedAlreadyConsumedError:
+                    st.error(
+                        "Esa semilla ya se había consumido en otra "
+                        "ejecución — nunca se reutiliza."
+                    )
+
+        # El último ruido generado se muestra siempre que exista, incluso
+        # si la semilla consumida era la última disponible (en ese caso
+        # cae en la rama `if not unconsumed` de arriba, que no debe
+        # impedir ver el resultado que se acaba de generar).
+        noise = st.session_state.get("last_noise")
+        if noise:
+            st.code(noise[:64].hex(), language=None)
+            st.caption(
+                f"Primeros {min(64, len(noise))} bytes en hexadecimal "
+                f"(de {len(noise)} generados)."
             )
 
-            # -----------------------------------------------------------
-            # Paso 3 — consumir una semilla y expandirla con el DRBG
-            # -----------------------------------------------------------
-            st.subheader("3. Consumir una semilla y generar ruido")
-
-            unconsumed = [m for m in seeds_meta if not m["consumed"]]
-            if not unconsumed:
-                st.caption("Todas las semillas de la reserva ya están gastadas.")
-            else:
-                options = {f"{m['id'][:8]}… (XEB {m['xeb_score']:.3f})": m["id"] for m in unconsumed}
-                selected_label = st.selectbox(
-                    "Elige una semilla no consumida", options=list(options)
-                )
-                num_noise_bytes = st.select_slider(
-                    "Bytes de ruido a generar", options=[64, 256, 1024, 4096], value=256
-                )
-                consume_clicked = st.button("⚡ Consumir y generar ruido")
-
-                if consume_clicked:
-                    seed_id = options[selected_label]
-                    try:
-                        bits = store.consume(seed_id)
-                        drbg = HmacDrbg(entropy=bits)
-                        noise = drbg.generate(num_noise_bytes)
-                        st.session_state["last_noise"] = noise
-                        st.session_state["consume_result_msg"] = (
-                            f"Semilla `{seed_id[:8]}…` consumida (marcada como "
-                            f"gastada, no se puede volver a usar). Generados "
-                            f"{len(noise) * 8} bits de ruido."
-                        )
-                        st.rerun()
-                    except SeedAlreadyConsumedError:
-                        st.error(
-                            "Esa semilla ya se había consumido en otra "
-                            "ejecución — nunca se reutiliza."
-                        )
-
-                noise = st.session_state.get("last_noise")
-                if noise:
-                    st.code(noise[:64].hex(), language=None)
-                    st.caption(
-                        f"Primeros {min(64, len(noise))} bytes en hexadecimal "
-                        f"(de {len(noise)} generados)."
-                    )
-
-                    byte_fig = go.Figure(
-                        go.Histogram(x=list(noise), nbinsx=32, marker_color="#6C5CE7")
-                    )
-                    byte_fig.update_layout(
-                        title="Distribución de los valores de byte (0-255) generados",
-                        xaxis_title="Valor del byte",
-                        yaxis_title="Frecuencia",
-                        height=300,
-                        margin=dict(t=40, b=40),
-                    )
-                    st.plotly_chart(byte_fig, width='stretch')
-                    st.caption(
-                        "Una fuente de ruido sana debería repartirse de forma "
-                        "razonablemente uniforme entre 0 y 255 — sin picos "
-                        "marcados ni huecos sistemáticos."
-                    )
+            byte_fig = go.Figure(
+                go.Histogram(x=list(noise), nbinsx=32, marker_color="#6C5CE7")
+            )
+            byte_fig.update_layout(
+                title="Distribución de los valores de byte (0-255) generados",
+                xaxis_title="Valor del byte",
+                yaxis_title="Frecuencia",
+                height=300,
+                margin=dict(t=40, b=40),
+            )
+            st.plotly_chart(byte_fig, width='stretch')
+            st.caption(
+                "Una fuente de ruido sana debería repartirse de forma "
+                "razonablemente uniforme entre 0 y 255 — sin picos "
+                "marcados ni huecos sistemáticos."
+            )

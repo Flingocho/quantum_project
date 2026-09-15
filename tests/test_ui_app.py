@@ -17,6 +17,19 @@ from streamlit.testing.v1 import AppTest
 APP_PATH = str(Path(__file__).resolve().parent.parent / "ui" / "app.py")
 
 
+@pytest.fixture
+def isolated_seed_store(tmp_path, monkeypatch):
+    """Redirige el store cifrado del Bloque 2 a un directorio temporal —
+    ningún test debe leer ni escribir en la reserva real de desarrollo.
+    Devuelve el directorio, por si un test quiere pre-poblarlo.
+    """
+    import seed_management.store as store_module
+
+    monkeypatch.setattr(store_module, "_DEFAULT_STORE_DIR", tmp_path / "seed_store")
+    monkeypatch.setattr(store_module, "_DEFAULT_KEY_FILE", tmp_path / "seed_store_key")
+    return tmp_path
+
+
 def test_generate_and_run_circuit_no_crash():
     at = AppTest.from_file(APP_PATH)
     at.run(timeout=60)
@@ -105,14 +118,7 @@ def test_bloch_sphere_no_crash():
     assert [m.value for m in at.metric] == ["1.000", "0.000"]
 
 
-def test_block2_certify_and_consume_seed_no_crash(tmp_path, monkeypatch):
-    # Redirige el store cifrado a un directorio temporal — nunca debe
-    # escribir en la reserva real de desarrollo durante un test.
-    import seed_management.store as store_module
-
-    monkeypatch.setattr(store_module, "_DEFAULT_STORE_DIR", tmp_path / "seed_store")
-    monkeypatch.setattr(store_module, "_DEFAULT_KEY_FILE", tmp_path / "seed_store_key")
-
+def test_block2_certify_and_consume_seed_no_crash(isolated_seed_store):
     at = AppTest.from_file(APP_PATH)
     at.run(timeout=60)
 
@@ -138,3 +144,51 @@ def test_block2_certify_and_consume_seed_no_crash(tmp_path, monkeypatch):
     # consumir, y debe verse el aviso de reserva agotada.
     assert not any("Consumir" in b.label for b in at.button)
     assert any("ya están gastadas" in c.value for c in at.caption)
+
+    # el ruido generado en ese último consumo debe seguir visible aunque
+    # la reserva haya quedado vacía (regresión: la sección de mostrar el
+    # ruido vivía dentro de la rama "hay semillas disponibles", así que
+    # desaparecía justo al consumir la última).
+    assert len(at.code) > 0
+    assert len(at.get("plotly_chart")) >= 1
+
+
+def test_block2_reserve_visible_without_generating_new_circuit(isolated_seed_store):
+    # Pre-poblar la reserva directamente (simulando una semilla guardada
+    # en una sesión anterior), sin pasar por el Bloque 1 en absoluto.
+    from seed_management.extraction import extract_certified_seed
+    from seed_management.store import SeedStore
+
+    seed = extract_certified_seed(
+        {"0101": 500, "1010": 480}, 1.02, 4, 20, "aer_simulator", "manual"
+    )
+    SeedStore().save(seed)
+
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+    assert not at.exception
+
+    # la reserva y el botón de consumir deben estar disponibles aunque
+    # no se haya generado ningún circuito en esta sesión.
+    assert any("delete_" in str(b.key) for b in at.button if b.key)
+    assert any("Consumir" in b.label for b in at.button)
+    assert any("Genera y ejecuta un circuito" in i.value for i in at.info)
+
+
+def test_block2_delete_seed_no_crash(isolated_seed_store):
+    from seed_management.extraction import extract_certified_seed
+    from seed_management.store import SeedStore
+
+    seed = extract_certified_seed(
+        {"0101": 500, "1010": 480}, 1.02, 4, 20, "aer_simulator", "manual"
+    )
+    SeedStore().save(seed)
+
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+
+    delete_button = next(b for b in at.button if b.key and "delete_" in str(b.key))
+    delete_button.click().run(timeout=30)
+    assert not at.exception
+    assert any("borrada de la reserva" in i.value for i in at.info)
+    assert not any(b.key and "delete_" in str(b.key) for b in at.button)

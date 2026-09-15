@@ -104,6 +104,16 @@ class SeedStore:
         self.save(seed)
         return bits
 
+    def delete(self, seed_id: str) -> None:
+        """Borra una semilla de la reserva permanentemente (consumida o
+        no) — gestión manual explícita, no forma parte del flujo normal
+        de consumo de una sola vez.
+        """
+        path = self._path(seed_id)
+        if not path.exists():
+            raise SeedNotFoundError(seed_id)
+        path.unlink()
+
     def list_metadata(self) -> list[dict]:
         """Metadata de todas las semillas en la reserva (sin los bits en
         sí) — para mostrar en la interfaz sin exponer material
