@@ -9,6 +9,7 @@ manualmente: 99.17% en test — ver PROGRESS.md).
 import pytest
 import torch
 
+from dp_smoothing.attack import pgd_targeted_attack
 from dp_smoothing.dataset import IMAGE_SIZE, load_faces, preprocess_for_embedding
 from dp_smoothing.model import EMBEDDING_DIM, FaceIdentityClassifier
 from dp_smoothing.train import evaluate_accuracy, train_classifier
@@ -26,6 +27,16 @@ def small_data():
 @pytest.fixture(scope="module")
 def model():
     return FaceIdentityClassifier(num_identities=40)
+
+
+@pytest.fixture(scope="module")
+def trained_model(small_data):
+    # Entrenado de verdad (no solo inicializado) para que el ataque PGD
+    # tenga un modelo realista sobre el que actuar.
+    X_train, _, y_train, _ = small_data
+    m = FaceIdentityClassifier(num_identities=40)
+    train_classifier(m, X_train, y_train, epochs=100, lr=1e-2)
+    return m
 
 
 def test_load_faces_shapes():
@@ -80,3 +91,54 @@ def test_evaluate_accuracy_range(model, small_data):
     X_train, _, y_train, _ = small_data
     acc = evaluate_accuracy(model, X_train, y_train)
     assert 0.0 <= acc <= 1.0
+
+
+def test_pgd_attack_changes_prediction_to_target(trained_model, small_data):
+    X_train, _, y_train, _ = small_data
+    image = X_train[:1]
+    true_label = y_train[0].item()
+    target_label = 1 - true_label  # la otra de las 2 clases del subset
+
+    attacked = pgd_targeted_attack(
+        trained_model, image, target_label=target_label, epsilon=0.2, alpha=0.02, steps=50
+    )
+    with torch.no_grad():
+        pred = trained_model(attacked).argmax(dim=1).item()
+    assert pred == target_label
+
+
+def test_pgd_attack_perturbation_bounded_by_epsilon(trained_model, small_data):
+    X_train, _, y_train, _ = small_data
+    image = X_train[:1]
+    target_label = 1 - y_train[0].item()
+    epsilon = 0.1
+
+    attacked = pgd_targeted_attack(
+        trained_model, image, target_label=target_label, epsilon=epsilon, alpha=0.01, steps=20
+    )
+    diff = (attacked - image).abs()
+    assert diff.max().item() <= epsilon + 1e-6
+
+
+def test_pgd_attack_output_stays_valid_image_range(trained_model, small_data):
+    X_train, _, y_train, _ = small_data
+    image = X_train[:1]
+    target_label = 1 - y_train[0].item()
+
+    attacked = pgd_targeted_attack(
+        trained_model, image, target_label=target_label, epsilon=0.3, alpha=0.02, steps=20
+    )
+    assert attacked.min() >= 0.0
+    assert attacked.max() <= 1.0
+    assert attacked.shape == image.shape
+
+
+def test_pgd_attack_does_not_modify_model_weights(trained_model, small_data):
+    X_train, _, y_train, _ = small_data
+    image = X_train[:1]
+    target_label = 1 - y_train[0].item()
+    weights_before = trained_model.classifier.weight.clone()
+
+    pgd_targeted_attack(trained_model, image, target_label=target_label, steps=10)
+
+    assert torch.equal(weights_before, trained_model.classifier.weight)

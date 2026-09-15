@@ -30,6 +30,7 @@ from pathlib import Path
 
 import plotly.graph_objects as go
 import streamlit as st
+import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -51,17 +52,49 @@ from seed_management.store import (  # noqa: E402
 
 
 @st.cache_data(show_spinner="Cargando el dataset de identidades...")
+def _cached_faces_dataset() -> tuple:
+    from dp_smoothing.dataset import load_all_faces
+
+    return load_all_faces()
+
+
+@st.cache_data(show_spinner=False)
 def _cached_dataset_grid_png() -> bytes:
     import io
 
     from PIL import Image
 
-    from dp_smoothing.dataset import build_identity_grid, load_all_faces
+    from dp_smoothing.dataset import build_identity_grid
 
-    images, labels = load_all_faces()
+    images, labels = _cached_faces_dataset()
     grid = build_identity_grid(images, labels)
     buf = io.BytesIO()
     Image.fromarray(grid).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+@st.cache_resource(show_spinner="Entrenando el modelo de reconocimiento facial...")
+def _cached_trained_model():
+    from dp_smoothing.dataset import load_faces
+    from dp_smoothing.model import FaceIdentityClassifier
+    from dp_smoothing.train import evaluate_accuracy, train_classifier
+
+    X_train, X_test, y_train, y_test = load_faces()
+    model = FaceIdentityClassifier()
+    train_classifier(model, X_train, y_train, epochs=200, lr=1e-2)
+    test_accuracy = evaluate_accuracy(model, X_test, y_test)
+    return model, test_accuracy
+
+
+def _face_tensor_to_png(image_1x1xHxW) -> bytes:
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    arr = (image_1x1xHxW[0, 0].detach().numpy() * 255).clip(0, 255).astype(np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(arr).save(buf, format="PNG")
     return buf.getvalue()
 
 
@@ -824,7 +857,8 @@ with st.container(border=True):
             3. **La defensa**: randomized smoothing con el ruido
                certificado del Bloque 2, que neutraliza esa perturbación.
 
-            De momento solo está el paso 0 — se irá completando.
+            El dataset y el escenario son deliberadamente ilustrativos —
+            ninguna identidad es una persona pública real (ver D9).
             """
         )
 
@@ -836,3 +870,140 @@ with st.container(border=True):
     )
     dataset_grid_png = _cached_dataset_grid_png()
     st.image(dataset_grid_png, width='stretch')
+
+    # -------------------------------------------------------------
+    # Paso 1 — el modelo base
+    # -------------------------------------------------------------
+    st.subheader("1. El modelo base")
+    st.caption(
+        "Extractor de embeddings preentrenado (FaceNet, congelado) + una "
+        "capa de clasificación pequeña entrenada sobre las 40 "
+        "identidades — la 'base de datos de accesos autorizados'."
+    )
+
+    dp_model, dp_test_accuracy = _cached_trained_model()
+    st.metric("Precisión en el conjunto de test", f"{dp_test_accuracy:.1%}")
+
+    dp_images, dp_labels = _cached_faces_dataset()
+
+    st.markdown("**Elige una foto para clasificar:**")
+    col_pick_id, col_pick_sample = st.columns(2)
+    with col_pick_id:
+        picked_identity = st.selectbox(
+            "Identidad",
+            options=list(range(40)),
+            format_func=lambda i: f"Identidad #{i}",
+            key="dp_picked_identity",
+        )
+    with col_pick_sample:
+        picked_sample = st.selectbox(
+            "Foto de esa identidad",
+            options=list(range(10)),
+            format_func=lambda i: f"Foto {i + 1} de 10",
+            key="dp_picked_sample",
+        )
+
+    picked_indices = (dp_labels == picked_identity).nonzero(as_tuple=True)[0]
+    picked_idx = picked_indices[picked_sample].item()
+    picked_image = dp_images[picked_idx : picked_idx + 1]
+
+    with torch.no_grad():
+        picked_logits = dp_model(picked_image)
+        picked_probs = torch.softmax(picked_logits, dim=1)
+        picked_pred = picked_logits.argmax(dim=1).item()
+        picked_confidence = picked_probs[0, picked_pred].item()
+
+    col_picked_img, col_picked_pred = st.columns([1, 2])
+    with col_picked_img:
+        st.image(_face_tensor_to_png(picked_image), width=160)
+    with col_picked_pred:
+        st.metric("Predicción del modelo", f"Identidad #{picked_pred}")
+        st.caption(f"Confianza: {picked_confidence:.1%}")
+        if picked_pred == picked_identity:
+            st.success("✅ Clasificación correcta — el modelo reconoce a esta identidad.")
+        else:
+            st.error("❌ El modelo ya se equivoca sin ningún ataque.")
+
+    # -------------------------------------------------------------
+    # Paso 2 — el ataque: infectando la foto
+    # -------------------------------------------------------------
+    st.subheader("2. El ataque — infectando la foto")
+    st.markdown(
+        "Vamos a perturbar la foto seleccionada para que el modelo la "
+        "confunda con **otra identidad concreta** — sin cambiar visualmente "
+        "quién es la persona a simple vista. El mecanismo es "
+        "**PGD dirigido** (*Projected Gradient Descent*): en cada paso se "
+        "calcula el gradiente de la pérdida del modelo respecto a la "
+        "imagen (usando la identidad *objetivo* como si fuera la "
+        "correcta) y se mueve la imagen un poquito en esa dirección — "
+        "repitiendo muchas veces, acotando siempre cuánto puede cambiar "
+        "cada píxel. Es el mismo mecanismo que las gafas adversarias de "
+        "Sharif et al., sin la parte física de imprimir nada."
+    )
+
+    other_identities = [i for i in range(40) if i != picked_identity]
+    target_identity = st.selectbox(
+        "Identidad objetivo del ataque",
+        options=other_identities,
+        format_func=lambda i: f"Identidad #{i}",
+    )
+    attack_epsilon = st.slider(
+        "Magnitud máxima de la perturbación (epsilon)",
+        min_value=0.05,
+        max_value=0.30,
+        value=0.15,
+        step=0.01,
+        help=(
+            "Cuánto puede cambiar como máximo cada píxel respecto a la foto "
+            "original. Más alto = ataque más fuerte pero más visible."
+        ),
+    )
+    attack_clicked = st.button("🦠 Infectar la foto", type="primary")
+
+    if attack_clicked:
+        from dp_smoothing.attack import pgd_targeted_attack
+
+        with st.spinner("Generando la perturbación adversaria..."):
+            attacked_image = pgd_targeted_attack(
+                dp_model,
+                picked_image,
+                target_label=target_identity,
+                epsilon=attack_epsilon,
+                alpha=attack_epsilon / 10,
+                steps=50,
+            )
+        st.session_state["dp_attacked_image"] = attacked_image
+        st.session_state["dp_attacked_params"] = (picked_idx, target_identity, attack_epsilon)
+
+    attacked_state = st.session_state.get("dp_attacked_image")
+    attacked_params = st.session_state.get("dp_attacked_params")
+    if attacked_state is not None and attacked_params is not None and attacked_params[0] == picked_idx:
+        _, shown_target, shown_epsilon = attacked_params
+        with torch.no_grad():
+            attacked_logits = dp_model(attacked_state)
+            attacked_probs = torch.softmax(attacked_logits, dim=1)
+            attacked_pred = attacked_logits.argmax(dim=1).item()
+            attacked_confidence = attacked_probs[0, attacked_pred].item()
+
+        col_orig, col_attacked = st.columns(2)
+        with col_orig:
+            st.markdown("**Antes (original)**")
+            st.image(_face_tensor_to_png(picked_image), width=160)
+            st.caption(f"Predicción: Identidad #{picked_pred} ({picked_confidence:.1%})")
+        with col_attacked:
+            st.markdown("**Después (infectada)**")
+            st.image(_face_tensor_to_png(attacked_state), width=160)
+            st.caption(f"Predicción: Identidad #{attacked_pred} ({attacked_confidence:.1%})")
+
+        if attacked_pred == shown_target:
+            st.error(
+                f"🦠 Ataque exitoso: la misma cara ahora se clasifica como "
+                f"**Identidad #{attacked_pred}** en vez de "
+                f"**Identidad #{picked_identity}** — con epsilon={shown_epsilon:.2f}, "
+                "un cambio que a simple vista sigue siendo la misma persona."
+            )
+        else:
+            st.warning(
+                f"El ataque no alcanzó la identidad objetivo (#{shown_target}) esta "
+                f"vez — quedó en #{attacked_pred}. Prueba a subir epsilon."
+            )

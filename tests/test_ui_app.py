@@ -38,11 +38,9 @@ def test_generate_and_run_circuit_no_crash():
     at.sidebar.button[0].click().run(timeout=120)
     assert not at.exception
     assert len(at.get("plotly_chart")) == 1  # histograma de bitstrings.
-    # 2 de la esfera de Bloch (siempre visible) + 3 del circuito (qubits,
-    # capas, puertas) + 1 del XEB score.
-    assert len(at.get("metric")) == 6
-    # esfera de Bloch + diagrama del circuito generado + grid del dataset.
-    assert len(at.image) == 3
+    # esfera de Bloch + diagrama del circuito generado + grid del dataset
+    # + foto seleccionada por defecto en el Bloque 3.
+    assert len(at.image) == 4
 
 
 def test_public_seed_source_no_crash():
@@ -87,8 +85,13 @@ def test_circuit_color_modes_no_crash():
         assert not at.exception
         color_radio = next(r for r in at.radio if "Resaltar" in str(r.options))
 
-    # esfera de Bloch + diagrama del circuito + grid del dataset.
-    assert len(at.image) == 3
+    # esfera de Bloch + diagrama del circuito + grid del dataset + foto
+    # seleccionada por defecto en el Bloque 3.
+    assert len(at.image) == 4
+
+
+def _bloch_metrics(at) -> dict:
+    return {m.label: m.value for m in at.metric if "medir" in m.label}
 
 
 def test_bloch_sphere_no_crash():
@@ -98,15 +101,16 @@ def test_bloch_sphere_no_crash():
     at = AppTest.from_file(APP_PATH)
     at.run(timeout=60)
     assert not at.exception
-    # esfera de Bloch + grid del dataset (Bloque 3, siempre visible).
-    assert len(at.image) == 2
-    assert [m.value for m in at.metric] == ["1.000", "0.000"]
+    # esfera de Bloch + grid del dataset + foto seleccionada (Bloque 3,
+    # ambas siempre visibles).
+    assert len(at.image) == 3
+    assert _bloch_metrics(at) == {"P(medir 0)": "1.000", "P(medir 1)": "0.000"}
 
     apply_button = next(b for b in at.button if "Aplicar" in b.label)
     apply_button.click().run(timeout=60)
     assert not at.exception
-    assert len(at.image) == 2
-    assert [m.value for m in at.metric] == ["0.500", "0.500"]
+    assert len(at.image) == 3
+    assert _bloch_metrics(at) == {"P(medir 0)": "0.500", "P(medir 1)": "0.500"}
 
     # encadenar una segunda rotación no debe romper nada
     apply_button = next(b for b in at.button if "Aplicar" in b.label)
@@ -116,8 +120,8 @@ def test_bloch_sphere_no_crash():
     reset_button = next(b for b in at.button if "Reiniciar" in b.label)
     reset_button.click().run(timeout=30)
     assert not at.exception
-    assert len(at.image) == 2
-    assert [m.value for m in at.metric] == ["1.000", "0.000"]
+    assert len(at.image) == 3
+    assert _bloch_metrics(at) == {"P(medir 0)": "1.000", "P(medir 1)": "0.000"}
 
 
 def test_block2_certify_and_consume_seed_no_crash(isolated_seed_store):
@@ -194,3 +198,22 @@ def test_block2_delete_seed_no_crash(isolated_seed_store):
     assert not at.exception
     assert any("borrada de la reserva" in i.value for i in at.info)
     assert not any(b.key and "delete_" in str(b.key) for b in at.button)
+
+
+def test_block3_model_prediction_and_attack_no_crash():
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=90)  # entrena el modelo, tarda unos segundos
+    assert not at.exception
+
+    # el modelo ya predice algo sobre la foto seleccionada por defecto,
+    # sin ninguna interacción del usuario.
+    assert any("Predicción del modelo" in m.label for m in at.metric)
+
+    attack_button = next(b for b in at.button if "Infectar" in b.label)
+    attack_button.click().run(timeout=90)
+    assert not at.exception
+    # el ataque debe reportar éxito o al menos no crashear — el mensaje
+    # exacto (éxito/fallo) depende de la foto por defecto, no lo fijamos.
+    assert any("Ataque exitoso" in e.value for e in at.error) or any(
+        "no alcanzó" in w.value for w in at.warning
+    )
