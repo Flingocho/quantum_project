@@ -106,31 +106,26 @@ with st.expander("🔵 Esfera de Bloch — qué le hace cada rotación a un qubi
             f"{s['axis']}({round(s['angle'] * 180 / math.pi)}°)" for s in bloch_steps_state
         )
         st.caption(f"Secuencia aplicada desde |0⟩: {steps_readable}")
-
-        with st.spinner("Calculando el estado del qubit..."):
-            try:
-                bloch_payload = run_bloch_isolated(bloch_steps_state)
-            except Exception as exc:  # noqa: BLE001
-                st.error(f"Fallo al calcular el estado: {exc}")
-                bloch_payload = None
-
-        if bloch_payload is not None:
-            col_sphere, col_amps = st.columns([2, 1])
-            with col_sphere:
-                bloch_png = base64.b64decode(bloch_payload["bloch_png_b64"])
-                st.image(bloch_png, width='stretch')
-            with col_amps:
-                st.metric("P(medir 0)", f"{bloch_payload['prob_0']:.3f}")
-                st.metric("P(medir 1)", f"{bloch_payload['prob_1']:.3f}")
-                st.caption(f"amplitud|0⟩ = {bloch_payload['amplitude_0']}")
-                st.caption(f"amplitud|1⟩ = {bloch_payload['amplitude_1']}")
     else:
-        st.info(
-            "El qubit empieza en |0⟩ (polo norte). Elige un eje y un "
-            "ángulo, y pulsa **Aplicar rotación** — puedes encadenar "
-            "varias para ver cómo se acumulan, igual que en el circuito "
-            "real."
-        )
+        st.caption("Estado inicial |0⟩ (polo norte) — sin rotaciones aplicadas todavía.")
+
+    with st.spinner("Calculando el estado del qubit..."):
+        try:
+            bloch_payload = run_bloch_isolated(bloch_steps_state)
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"Fallo al calcular el estado: {exc}")
+            bloch_payload = None
+
+    if bloch_payload is not None:
+        col_sphere, col_amps, _col_spacer = st.columns([1, 1, 2])
+        with col_sphere:
+            bloch_png = base64.b64decode(bloch_payload["bloch_png_b64"])
+            st.image(bloch_png, width=260)
+        with col_amps:
+            st.metric("P(medir 0)", f"{bloch_payload['prob_0']:.3f}")
+            st.metric("P(medir 1)", f"{bloch_payload['prob_1']:.3f}")
+            st.caption(f"amplitud|0⟩ = {bloch_payload['amplitude_0']}")
+            st.caption(f"amplitud|1⟩ = {bloch_payload['amplitude_1']}")
 
 # ---------------------------------------------------------------------
 # Controles

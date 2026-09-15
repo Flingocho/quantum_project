@@ -130,7 +130,7 @@ def _run_bloch_payload(params: dict) -> dict:
     sv = Statevector.from_instruction(qc)
     amp0, amp1 = sv.data
 
-    fig = plot_bloch_multivector(sv, title="Estado del qubit")
+    fig = plot_bloch_multivector(sv, title="Estado del qubit", figsize=(3.2, 3.2))
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=130, bbox_inches="tight")
 
