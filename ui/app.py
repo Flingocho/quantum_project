@@ -107,7 +107,7 @@ with st.sidebar:
 # BLOQUE 1 — Random Circuit Sampling (RCS) + Cross-Entropy Benchmarking
 # =======================================================================
 with st.container(border=True):
-    st.header("Bloque 1 — RCS + XEB")
+    st.header("Bloque 1 — Random Circuit Sampling (RCS) + Cross-Entropy Benchmarking (XEB)")
     st.caption(
         "Random Circuit Sampling + Cross-Entropy Benchmarking. Todo "
         "corriendo en simulador; el backend es intercambiable por "
