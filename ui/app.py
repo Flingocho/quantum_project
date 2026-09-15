@@ -160,8 +160,9 @@ with st.sidebar:
             "el circuito. 'Manual' es solo para desarrollo/reproducibilidad. "
             "'Hash de blockchain' deriva la semilla del último bloque de "
             "Bitcoin minado — nadie pudo elegirlo ni predecirlo de "
-            "antemano, y cualquiera puede verificarlo (ver D11 en "
-            "DECISIONS.md y el patrón VRS de ARCHITECTURE.md)."
+            "antemano (el coste del proof-of-work lo garantiza), y "
+            "cualquiera puede recalcular el mismo hash y verificar que el "
+            "circuito no se eligió a conveniencia."
         ),
     )
     seed_source = "public" if seed_source_label.startswith("Hash") else "manual"
@@ -340,16 +341,20 @@ with st.expander("📐 ¿Qué es exactamente el XEB score? (fórmula y comparaci
           la consiguiente polémica de IBM sobre si de verdad era
           irreplicable). Aquí usamos la misma métrica con un objetivo más
           modesto: evidencia de que el ruido observado no se pudo fingir
-          barato — la base de una fuente de aleatoriedad auditable, no
-          una demostración de ventaja computacional (ver D4 en
-          `DECISIONS.md`).
+          barato — la base de una fuente de aleatoriedad auditable. **No**
+          buscamos demostrar ventaja computacional, y tampoco es
+          "certificación criptográfica completa": es evidencia de calidad
+          de muestreo, ni más ni menos.
         - **Escala distinta, a propósito.** Google necesitaba que su
           circuito fuera imposible de simular exactamente — con 53
           qubits ni siquiera calculaban el vector de estado completo.
           Aquí nos quedamos en 15-25 qubits *a propósito*, porque
           necesitamos poder simular la distribución ideal nosotros
           mismos para calcular el XEB exacto, sin depender de
-          infraestructura de supercomputación (D4/D6).
+          infraestructura de supercomputación — el acceso a hardware
+          cuántico real durante un hackathon es limitado y compartido con
+          otros equipos, así que todo el desarrollo debe poder validarse
+          en simulador.
         """
     )
 
@@ -362,8 +367,9 @@ with st.expander("¿Por qué importa la profundidad? (barrido de profundidad)", 
         "su distribución de salida se parezca a la de un estado realmente "
         "aleatorio (estadística de Porter-Thomas). Con pocas capas, el XEB "
         "score de un circuito **ideal** (sin ruido) sale sistemáticamente "
-        "por encima de 1, no por casualidad estadística (ver decisión D10 "
-        "en `DECISIONS.md`)."
+        "por encima de 1, no por casualidad estadística — es un efecto de "
+        "\"mezclado\" insuficiente, no un error de cálculo. Pruébalo tú "
+        "mismo con el botón de abajo."
     )
     sweep_clicked = st.button("Ejecutar barrido de profundidad (mismo nº de qubits)")
     if sweep_clicked:
