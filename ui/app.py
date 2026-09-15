@@ -123,26 +123,36 @@ def _render_centered_panel(title: str, png_bytes: bytes, caption: str) -> None:
     )
 
 
-def _diff_tensor_to_png(before, after) -> bytes:
+def _diff_tensor_to_png(before, after, colormap: bool = True) -> bytes:
     """Visualiza el patrón de ruido añadido: |after - before|, normalizado
     al máximo real de esa imagen (la perturbación real es demasiado
     pequeña para apreciarla directamente, incluso cuando ya basta para
-    engañar al modelo) y coloreado con un colormap perceptual — una
-    imagen en gris oscuro se pierde visualmente sobre el tema oscuro de
-    la interfaz, colores vivos se ven bien sobre cualquier fondo.
+    engañar al modelo).
+
+    `colormap=True` (por defecto): coloreado con un colormap perceptual
+    (inferno) — una imagen en gris oscuro se pierde visualmente sobre el
+    tema oscuro de la interfaz, colores vivos se ven bien sobre
+    cualquier fondo. `colormap=False`: escala de grises normal, para
+    quien prefiera ver el patrón "tal cual".
     """
     import io
 
-    import matplotlib
     import numpy as np
     from PIL import Image
 
     diff = np.abs((after - before)[0, 0].detach().numpy())
     peak = diff.max()
     normalized = diff / peak if peak > 0 else diff
-    colored = (matplotlib.colormaps["inferno"](normalized)[:, :, :3] * 255).astype(np.uint8)
+
+    if colormap:
+        import matplotlib
+
+        arr = (matplotlib.colormaps["inferno"](normalized)[:, :, :3] * 255).astype(np.uint8)
+    else:
+        arr = (normalized * 255).clip(0, 255).astype(np.uint8)
+
     buf = io.BytesIO()
-    Image.fromarray(colored).save(buf, format="PNG")
+    Image.fromarray(arr).save(buf, format="PNG")
     return buf.getvalue()
 
 
@@ -1041,6 +1051,14 @@ with st.container(border=True):
         target_ref_idx = (dp_labels == shown_target).nonzero(as_tuple=True)[0][0].item()
         target_ref_image = dp_images[target_ref_idx : target_ref_idx + 1]
 
+        noise_style = st.radio(
+            "Estilo del patrón de ruido (columna 2 de abajo)",
+            options=["Con color (inferno)", "Escala de grises"],
+            horizontal=True,
+            key="dp_noise_style",
+        )
+        noise_colormap = noise_style.startswith("Con color")
+
         col_orig, col_noise, col_attacked, col_target = st.columns(4)
         with col_orig:
             _render_centered_panel(
@@ -1051,7 +1069,7 @@ with st.container(border=True):
         with col_noise:
             _render_centered_panel(
                 "Patrón de ruido",
-                _diff_tensor_to_png(picked_image, attacked_state),
+                _diff_tensor_to_png(picked_image, attacked_state, colormap=noise_colormap),
                 f"|después − antes|, normalizado (real ≤ epsilon={shown_epsilon:.3f})",
             )
         with col_attacked:

@@ -217,3 +217,12 @@ def test_block3_model_prediction_and_attack_no_crash():
     assert any("Ataque exitoso" in e.value for e in at.error) or any(
         "no alcanzó" in w.value for w in at.warning
     )
+
+    # alternar el estilo del patrón de ruido (color vs escala de grises)
+    # no debe crashear ni requerir repetir el ataque.
+    style_radio = next(r for r in at.radio if "ruido" in r.label)
+    style_radio.set_value("Escala de grises").run(timeout=30)
+    assert not at.exception
+    style_radio = next(r for r in at.radio if "ruido" in r.label)
+    style_radio.set_value("Con color (inferno)").run(timeout=30)
+    assert not at.exception
