@@ -23,7 +23,8 @@ def test_generate_and_run_circuit_no_crash():
 
     at.sidebar.button[0].click().run(timeout=120)
     assert not at.exception
-    assert len(at.get("plotly_chart")) == 1
+    # histograma de bitstrings + heatmap qubit-por-qubit del más frecuente.
+    assert len(at.get("plotly_chart")) == 2
     # 2 de la esfera de Bloch (siempre visible) + 3 del circuito (qubits,
     # capas, puertas) + 1 del XEB score.
     assert len(at.get("metric")) == 6
@@ -53,7 +54,8 @@ def test_depth_sweep_no_crash():
     sweep_button.click().run(timeout=180)
 
     assert not at.exception
-    assert len(at.get("plotly_chart")) == 2
+    # histograma + heatmap qubit-por-qubit + línea del barrido de profundidad.
+    assert len(at.get("plotly_chart")) == 3
 
 
 def test_bloch_sphere_no_crash():
