@@ -1,0 +1,17 @@
+{
+  "source_identity": 0,
+  "target_identity": 5,
+  "epsilon": 0.02,
+  "sigma": 0.045,
+  "naive_attack": {
+    "predicted": 5,
+    "l2": 0.9361621737480164,
+    "elapsed_s": 3.7145096580006793
+  },
+  "eot_attack": {
+    "predicted": 5,
+    "l2": 1.0778980255126953,
+    "elapsed_s": 20.583088779001628,
+    "samples_per_step": 16
+  }
+}

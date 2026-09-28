@@ -1,9 +1,15 @@
 """Convierte el resultado de un experimento RCS+XEB del Bloque 1 en una
-semilla certificada (Bloque 2).
+semilla validada por XEB (Bloque 2).
+
+Se llama "validada por XEB", no "certificada": XEB es evidencia de
+fidelidad del muestreo, no una certificación criptográfica formal con
+cota de entropía demostrada (ver D4 en DECISIONS.md y el protocolo de
+certified randomness que este proyecto no implementa) — el nombre debe
+dejarlo claro, no solo la prosa que lo explica.
 
 Ver ARCHITECTURE.md Bloque 1: "los bitstrings que superan el umbral de
-fidelidad se convierten en la semilla certificada". Un circuito con XEB
-score fuera de rango no certifica nada — ni demasiado bajo (ruido, sin
+fidelidad se convierten en la semilla validada por XEB". Un circuito con
+XEB score fuera de rango no valida nada — ni demasiado bajo (ruido, sin
 señal cuántica real) ni demasiado alto (circuito insuficientemente
 "mezclado", ver D10 en DECISIONS.md y la nota de profundidad en
 modules/rcs_xeb.md).
@@ -14,18 +20,18 @@ from __future__ import annotations
 import hashlib
 import uuid
 
-from .seed_record import CertifiedSeed
+from .seed_record import XebValidatedSeed
 
 DEFAULT_MIN_XEB = 0.5
 DEFAULT_MAX_XEB = 1.5
 
 
 class SeedExtractionError(ValueError):
-    """El resultado no pasa el control de calidad — no se certifica una
+    """El resultado no pasa el control de calidad — no se valida una
     semilla a partir de él."""
 
 
-def extract_certified_seed(
+def extract_xeb_validated_seed(
     counts: dict[str, int],
     xeb_score: float,
     num_qubits: int,
@@ -34,8 +40,10 @@ def extract_certified_seed(
     circuit_seed_source: str,
     min_xeb: float = DEFAULT_MIN_XEB,
     max_xeb: float = DEFAULT_MAX_XEB,
-) -> CertifiedSeed:
-    """Extrae una `CertifiedSeed` de 512 bits (SHA-512) a partir de los
+    extra_entropy: bytes = b"",
+    extra_entropy_sources: list[str] | None = None,
+) -> XebValidatedSeed:
+    """Extrae una `XebValidatedSeed` de 512 bits (SHA-512) a partir de los
     bitstrings observados, si el XEB score está dentro del rango
     aceptable.
 
@@ -44,12 +52,24 @@ def extract_certified_seed(
     pasan por una función de extracción criptográfica (hash) antes de
     usarse como semilla, siguiendo el patrón estándar de "conditioning"
     de NIST SP 800-90B, en vez de usarlos directamente.
+
+    `extra_entropy`: bytes de una o más fuentes de entropía adicionales,
+    independientes de la medición cuántica, que se mezclan en el mismo
+    hash (D19 en DECISIONS.md — p.ej. una ronda de drand y/o el hash de
+    un bloque de Bitcoin). Combinar por hash fuentes independientes es
+    práctica estándar: el resultado es al menos tan impredecible como la
+    mejor de las fuentes, y un atacante necesitaría comprometerlas
+    todas, no solo una, para predecir la semilla final. Por defecto
+    vacío — no cambia el comportamiento de ninguna llamada existente.
+    `extra_entropy_sources`: etiquetas legibles de esas fuentes (p.ej.
+    `["drand:round=6505699"]`), guardadas como metadata en la semilla
+    resultante — nunca los bytes de entropía en sí.
     """
     if not (min_xeb <= xeb_score <= max_xeb):
         raise SeedExtractionError(
             f"XEB score {xeb_score:.3f} fuera del rango aceptable "
             f"[{min_xeb}, {max_xeb}] — el circuito no pasa el control de "
-            "calidad, no se certifica una semilla a partir de él."
+            "calidad, no se valida una semilla a partir de él."
         )
     if not counts:
         raise SeedExtractionError("No hay bitstrings observados que extraer.")
@@ -58,9 +78,9 @@ def extract_certified_seed(
     # observado) — cualquiera con los mismos counts recalcula el mismo
     # extractor de entropía, byte a byte.
     serialized = "|".join(f"{bs}:{c}" for bs, c in sorted(counts.items()))
-    digest = hashlib.sha512(serialized.encode("ascii")).digest()  # 64 bytes = 512 bits
+    digest = hashlib.sha512(serialized.encode("ascii") + extra_entropy).digest()  # 64 bytes = 512 bits
 
-    return CertifiedSeed(
+    return XebValidatedSeed(
         id=str(uuid.uuid4()),
         bits=digest,
         xeb_score=xeb_score,
@@ -68,4 +88,5 @@ def extract_certified_seed(
         depth=depth,
         backend_name=backend_name,
         circuit_seed_source=circuit_seed_source,
+        extra_entropy_sources=extra_entropy_sources or [],
     )

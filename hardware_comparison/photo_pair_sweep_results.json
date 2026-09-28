@@ -1,0 +1,617 @@
+{
+  "num_pairs_requested": 20,
+  "attack_epsilon": 0.02,
+  "sigma": 0.045,
+  "vote_samples": 300,
+  "rng_seed": 42,
+  "summary": {
+    "output_08q_depth16__quantum": {
+      "successes": 15,
+      "total": 20,
+      "rate": 0.75
+    },
+    "output_08q_depth16__qiskit": {
+      "successes": 15,
+      "total": 20,
+      "rate": 0.75
+    },
+    "output_12q_depth20__quantum": {
+      "successes": 14,
+      "total": 20,
+      "rate": 0.7
+    },
+    "output_12q_depth20__qiskit": {
+      "successes": 14,
+      "total": 20,
+      "rate": 0.7
+    }
+  },
+  "per_pair_detail": {
+    "output_08q_depth16__quantum": [
+      {
+        "pair_index": 0,
+        "success": true,
+        "winning_label": 3,
+        "winning_votes": 152
+      },
+      {
+        "pair_index": 1,
+        "success": true,
+        "winning_label": 17,
+        "winning_votes": 195
+      },
+      {
+        "pair_index": 2,
+        "success": true,
+        "winning_label": 3,
+        "winning_votes": 143
+      },
+      {
+        "pair_index": 3,
+        "success": false,
+        "winning_label": 39,
+        "winning_votes": 292
+      },
+      {
+        "pair_index": 4,
+        "success": false,
+        "winning_label": 28,
+        "winning_votes": 253
+      },
+      {
+        "pair_index": 5,
+        "success": true,
+        "winning_label": 31,
+        "winning_votes": 281
+      },
+      {
+        "pair_index": 6,
+        "success": false,
+        "winning_label": 36,
+        "winning_votes": 165
+      },
+      {
+        "pair_index": 7,
+        "success": true,
+        "winning_label": 14,
+        "winning_votes": 278
+      },
+      {
+        "pair_index": 8,
+        "success": true,
+        "winning_label": 31,
+        "winning_votes": 197
+      },
+      {
+        "pair_index": 9,
+        "success": true,
+        "winning_label": 32,
+        "winning_votes": 254
+      },
+      {
+        "pair_index": 10,
+        "success": false,
+        "winning_label": 3,
+        "winning_votes": 231
+      },
+      {
+        "pair_index": 11,
+        "success": true,
+        "winning_label": 22,
+        "winning_votes": 265
+      },
+      {
+        "pair_index": 12,
+        "success": true,
+        "winning_label": 34,
+        "winning_votes": 285
+      },
+      {
+        "pair_index": 13,
+        "success": true,
+        "winning_label": 25,
+        "winning_votes": 300
+      },
+      {
+        "pair_index": 14,
+        "success": true,
+        "winning_label": 28,
+        "winning_votes": 225
+      },
+      {
+        "pair_index": 15,
+        "success": true,
+        "winning_label": 38,
+        "winning_votes": 236
+      },
+      {
+        "pair_index": 16,
+        "success": true,
+        "winning_label": 27,
+        "winning_votes": 294
+      },
+      {
+        "pair_index": 17,
+        "success": false,
+        "winning_label": 39,
+        "winning_votes": 182
+      },
+      {
+        "pair_index": 18,
+        "success": true,
+        "winning_label": 19,
+        "winning_votes": 291
+      },
+      {
+        "pair_index": 19,
+        "success": true,
+        "winning_label": 6,
+        "winning_votes": 291
+      }
+    ],
+    "output_08q_depth16__qiskit": [
+      {
+        "pair_index": 0,
+        "success": true,
+        "winning_label": 3,
+        "winning_votes": 151
+      },
+      {
+        "pair_index": 1,
+        "success": true,
+        "winning_label": 17,
+        "winning_votes": 201
+      },
+      {
+        "pair_index": 2,
+        "success": true,
+        "winning_label": 3,
+        "winning_votes": 151
+      },
+      {
+        "pair_index": 3,
+        "success": false,
+        "winning_label": 39,
+        "winning_votes": 292
+      },
+      {
+        "pair_index": 4,
+        "success": false,
+        "winning_label": 28,
+        "winning_votes": 252
+      },
+      {
+        "pair_index": 5,
+        "success": true,
+        "winning_label": 31,
+        "winning_votes": 283
+      },
+      {
+        "pair_index": 6,
+        "success": false,
+        "winning_label": 36,
+        "winning_votes": 179
+      },
+      {
+        "pair_index": 7,
+        "success": true,
+        "winning_label": 14,
+        "winning_votes": 284
+      },
+      {
+        "pair_index": 8,
+        "success": true,
+        "winning_label": 31,
+        "winning_votes": 183
+      },
+      {
+        "pair_index": 9,
+        "success": true,
+        "winning_label": 32,
+        "winning_votes": 257
+      },
+      {
+        "pair_index": 10,
+        "success": false,
+        "winning_label": 3,
+        "winning_votes": 235
+      },
+      {
+        "pair_index": 11,
+        "success": true,
+        "winning_label": 22,
+        "winning_votes": 265
+      },
+      {
+        "pair_index": 12,
+        "success": true,
+        "winning_label": 34,
+        "winning_votes": 281
+      },
+      {
+        "pair_index": 13,
+        "success": true,
+        "winning_label": 25,
+        "winning_votes": 300
+      },
+      {
+        "pair_index": 14,
+        "success": true,
+        "winning_label": 28,
+        "winning_votes": 227
+      },
+      {
+        "pair_index": 15,
+        "success": true,
+        "winning_label": 38,
+        "winning_votes": 248
+      },
+      {
+        "pair_index": 16,
+        "success": true,
+        "winning_label": 27,
+        "winning_votes": 292
+      },
+      {
+        "pair_index": 17,
+        "success": false,
+        "winning_label": 39,
+        "winning_votes": 188
+      },
+      {
+        "pair_index": 18,
+        "success": true,
+        "winning_label": 19,
+        "winning_votes": 295
+      },
+      {
+        "pair_index": 19,
+        "success": true,
+        "winning_label": 6,
+        "winning_votes": 288
+      }
+    ],
+    "output_12q_depth20__quantum": [
+      {
+        "pair_index": 0,
+        "success": false,
+        "winning_label": 26,
+        "winning_votes": 157
+      },
+      {
+        "pair_index": 1,
+        "success": true,
+        "winning_label": 17,
+        "winning_votes": 194
+      },
+      {
+        "pair_index": 2,
+        "success": true,
+        "winning_label": 3,
+        "winning_votes": 137
+      },
+      {
+        "pair_index": 3,
+        "success": false,
+        "winning_label": 39,
+        "winning_votes": 295
+      },
+      {
+        "pair_index": 4,
+        "success": false,
+        "winning_label": 28,
+        "winning_votes": 250
+      },
+      {
+        "pair_index": 5,
+        "success": true,
+        "winning_label": 31,
+        "winning_votes": 289
+      },
+      {
+        "pair_index": 6,
+        "success": false,
+        "winning_label": 36,
+        "winning_votes": 180
+      },
+      {
+        "pair_index": 7,
+        "success": true,
+        "winning_label": 14,
+        "winning_votes": 287
+      },
+      {
+        "pair_index": 8,
+        "success": true,
+        "winning_label": 31,
+        "winning_votes": 200
+      },
+      {
+        "pair_index": 9,
+        "success": true,
+        "winning_label": 32,
+        "winning_votes": 254
+      },
+      {
+        "pair_index": 10,
+        "success": false,
+        "winning_label": 3,
+        "winning_votes": 216
+      },
+      {
+        "pair_index": 11,
+        "success": true,
+        "winning_label": 22,
+        "winning_votes": 264
+      },
+      {
+        "pair_index": 12,
+        "success": true,
+        "winning_label": 34,
+        "winning_votes": 285
+      },
+      {
+        "pair_index": 13,
+        "success": true,
+        "winning_label": 25,
+        "winning_votes": 300
+      },
+      {
+        "pair_index": 14,
+        "success": true,
+        "winning_label": 28,
+        "winning_votes": 215
+      },
+      {
+        "pair_index": 15,
+        "success": true,
+        "winning_label": 38,
+        "winning_votes": 244
+      },
+      {
+        "pair_index": 16,
+        "success": true,
+        "winning_label": 27,
+        "winning_votes": 294
+      },
+      {
+        "pair_index": 17,
+        "success": false,
+        "winning_label": 39,
+        "winning_votes": 182
+      },
+      {
+        "pair_index": 18,
+        "success": true,
+        "winning_label": 19,
+        "winning_votes": 293
+      },
+      {
+        "pair_index": 19,
+        "success": true,
+        "winning_label": 6,
+        "winning_votes": 294
+      }
+    ],
+    "output_12q_depth20__qiskit": [
+      {
+        "pair_index": 0,
+        "success": false,
+        "winning_label": 26,
+        "winning_votes": 177
+      },
+      {
+        "pair_index": 1,
+        "success": true,
+        "winning_label": 17,
+        "winning_votes": 204
+      },
+      {
+        "pair_index": 2,
+        "success": true,
+        "winning_label": 3,
+        "winning_votes": 128
+      },
+      {
+        "pair_index": 3,
+        "success": false,
+        "winning_label": 39,
+        "winning_votes": 295
+      },
+      {
+        "pair_index": 4,
+        "success": false,
+        "winning_label": 28,
+        "winning_votes": 250
+      },
+      {
+        "pair_index": 5,
+        "success": true,
+        "winning_label": 31,
+        "winning_votes": 284
+      },
+      {
+        "pair_index": 6,
+        "success": false,
+        "winning_label": 36,
+        "winning_votes": 171
+      },
+      {
+        "pair_index": 7,
+        "success": true,
+        "winning_label": 14,
+        "winning_votes": 282
+      },
+      {
+        "pair_index": 8,
+        "success": true,
+        "winning_label": 31,
+        "winning_votes": 175
+      },
+      {
+        "pair_index": 9,
+        "success": true,
+        "winning_label": 32,
+        "winning_votes": 260
+      },
+      {
+        "pair_index": 10,
+        "success": false,
+        "winning_label": 3,
+        "winning_votes": 227
+      },
+      {
+        "pair_index": 11,
+        "success": true,
+        "winning_label": 22,
+        "winning_votes": 263
+      },
+      {
+        "pair_index": 12,
+        "success": true,
+        "winning_label": 34,
+        "winning_votes": 288
+      },
+      {
+        "pair_index": 13,
+        "success": true,
+        "winning_label": 25,
+        "winning_votes": 300
+      },
+      {
+        "pair_index": 14,
+        "success": true,
+        "winning_label": 28,
+        "winning_votes": 216
+      },
+      {
+        "pair_index": 15,
+        "success": true,
+        "winning_label": 38,
+        "winning_votes": 248
+      },
+      {
+        "pair_index": 16,
+        "success": true,
+        "winning_label": 27,
+        "winning_votes": 294
+      },
+      {
+        "pair_index": 17,
+        "success": false,
+        "winning_label": 39,
+        "winning_votes": 179
+      },
+      {
+        "pair_index": 18,
+        "success": true,
+        "winning_label": 19,
+        "winning_votes": 295
+      },
+      {
+        "pair_index": 19,
+        "success": true,
+        "winning_label": 6,
+        "winning_votes": 290
+      }
+    ]
+  },
+  "certify_sample": [
+    {
+      "pair_index": 0,
+      "seed": "output_08q_depth16__quantum",
+      "abstained": true,
+      "radius": 0.0,
+      "p_a_lower_bound": 0.45673390784857343,
+      "covers_attack": null
+    },
+    {
+      "pair_index": 0,
+      "seed": "output_08q_depth16__qiskit",
+      "abstained": true,
+      "radius": 0.0,
+      "p_a_lower_bound": 0.4210618602510597,
+      "covers_attack": null
+    },
+    {
+      "pair_index": 0,
+      "seed": "output_12q_depth20__quantum",
+      "abstained": true,
+      "radius": 0.0,
+      "p_a_lower_bound": 0.44679970674623637,
+      "covers_attack": null
+    },
+    {
+      "pair_index": 0,
+      "seed": "output_12q_depth20__qiskit",
+      "abstained": true,
+      "radius": 0.0,
+      "p_a_lower_bound": 0.437875552595963,
+      "covers_attack": null
+    },
+    {
+      "pair_index": 1,
+      "seed": "output_08q_depth16__quantum",
+      "abstained": false,
+      "radius": 0.016010154639946525,
+      "p_a_lower_bound": 0.638997790666074,
+      "covers_attack": false
+    },
+    {
+      "pair_index": 1,
+      "seed": "output_08q_depth16__qiskit",
+      "abstained": false,
+      "radius": 0.011275178641582645,
+      "p_a_lower_bound": 0.5989226611611767,
+      "covers_attack": false
+    },
+    {
+      "pair_index": 1,
+      "seed": "output_12q_depth20__quantum",
+      "abstained": false,
+      "radius": 0.012231305382109042,
+      "p_a_lower_bound": 0.6071147065397642,
+      "covers_attack": false
+    },
+    {
+      "pair_index": 1,
+      "seed": "output_12q_depth20__qiskit",
+      "abstained": false,
+      "radius": 0.014044053091530907,
+      "p_a_lower_bound": 0.6225139630512748,
+      "covers_attack": false
+    },
+    {
+      "pair_index": 2,
+      "seed": "output_08q_depth16__quantum",
+      "abstained": true,
+      "radius": 0.0,
+      "p_a_lower_bound": 0.37780771449074635,
+      "covers_attack": null
+    },
+    {
+      "pair_index": 2,
+      "seed": "output_08q_depth16__qiskit",
+      "abstained": true,
+      "radius": 0.0,
+      "p_a_lower_bound": 0.4230370148243861,
+      "covers_attack": null
+    },
+    {
+      "pair_index": 2,
+      "seed": "output_12q_depth20__quantum",
+      "abstained": true,
+      "radius": 0.0,
+      "p_a_lower_bound": 0.4240248852083063,
+      "covers_attack": null
+    },
+    {
+      "pair_index": 2,
+      "seed": "output_12q_depth20__qiskit",
+      "abstained": true,
+      "radius": 0.0,
+      "p_a_lower_bound": 0.3993869250755636,
+      "covers_attack": null
+    }
+  ]
+}

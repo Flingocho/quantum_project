@@ -1,4 +1,4 @@
-"""Reserva cifrada de semillas certificadas, con consumo de una sola vez.
+"""Reserva cifrada de semillas validadas por XEB, con consumo de una sola vez.
 
 Reglas no negociables (ver AGENTS.md):
 - Cifrado en reposo de la reserva de semillas.
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from .seed_record import CertifiedSeed
+from .seed_record import XebValidatedSeed
 
 _DEFAULT_STORE_DIR = Path(__file__).resolve().parent / ".seed_store"
 _DEFAULT_KEY_FILE = Path(__file__).resolve().parent / ".seed_store_key"
@@ -69,11 +69,11 @@ class SeedStore:
     def _path(self, seed_id: str) -> Path:
         return self._dir / f"{seed_id}.enc"
 
-    def save(self, seed: CertifiedSeed) -> None:
+    def save(self, seed: XebValidatedSeed) -> None:
         payload = json.dumps(seed.to_dict()).encode("utf-8")
         self._path(seed.id).write_bytes(self._fernet.encrypt(payload))
 
-    def _read(self, seed_id: str) -> CertifiedSeed:
+    def _read(self, seed_id: str) -> XebValidatedSeed:
         path = self._path(seed_id)
         if not path.exists():
             raise SeedNotFoundError(seed_id)
@@ -84,7 +84,7 @@ class SeedStore:
                 f"No se pudo descifrar la semilla {seed_id} — clave maestra incorrecta "
                 "o archivo corrupto."
             ) from exc
-        return CertifiedSeed.from_dict(json.loads(payload))
+        return XebValidatedSeed.from_dict(json.loads(payload))
 
     def consume(self, seed_id: str) -> bytes:
         """Descifra la semilla, verifica que no esté ya gastada, la

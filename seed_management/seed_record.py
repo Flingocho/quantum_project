@@ -1,5 +1,5 @@
-"""Formato de la semilla certificada (el dato que produce el Bloque 1 y
-consume el Bloque 2).
+"""Formato de la semilla validada por XEB (el dato que produce el Bloque 1
+y consume el Bloque 2).
 
 No confundir con la "semilla del circuito" del Bloque 1 (el entero que
 decide qué rotaciones/entrelazamiento tiene el circuito, derivado del
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 
 @dataclass
-class CertifiedSeed:
+class XebValidatedSeed:
     id: str
     bits: bytes
     xeb_score: float
@@ -26,6 +26,12 @@ class CertifiedSeed:
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     consumed: bool = False
     consumed_at: str | None = None
+    extra_entropy_sources: list[str] = field(default_factory=list)  # p.ej.
+    # ["drand:round=6505699", "bitcoin:height=968999"] si la semilla
+    # combina la medición cuántica con otras fuentes públicas
+    # independientes (D19 en DECISIONS.md) — vacío si no se combinó
+    # nada, que es el caso por defecto y el de toda semilla anterior a
+    # D19.
 
     @property
     def num_bits(self) -> int:
@@ -37,7 +43,7 @@ class CertifiedSeed:
         return d
 
     @classmethod
-    def from_dict(cls, d: dict) -> CertifiedSeed:
+    def from_dict(cls, d: dict) -> XebValidatedSeed:
         d = dict(d)
         d["bits"] = bytes.fromhex(d["bits"])
         return cls(**d)

@@ -1,0 +1,19 @@
+{
+  "xeb_seed_id": "86c9704b-69db-457e-bfab-3619e3ec4f75",
+  "num_bits_seed": 512,
+  "xeb_score": 1.0470935007821485,
+  "num_qubits": 12,
+  "depth": 20,
+  "shots": 4000,
+  "backend_name": "aer_simulator",
+  "circuit_seed_source": "public",
+  "circuit_seed_value": 2385972430,
+  "public_seed": {
+    "block_height": 967282,
+    "block_hash": "0000000000000000000163bbb5f4f7761b2bb12a0f777540f7c3d07dec1c1171"
+  },
+  "drbg_output_bytes": 12500000,
+  "drbg_sequences": 100,
+  "bits_per_sequence": 1000000,
+  "generated_at": "2026-09-16T13:12:23Z"
+}

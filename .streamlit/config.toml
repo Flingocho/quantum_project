@@ -1,0 +1,64 @@
+# Tema visual de la demo: "laboratorio cuántico" — fondo azul-noche muy
+# oscuro (no negro puro, para dar profundidad), acento violeta (el mismo
+# #6C5CE7 que ya usan los gráficos de la app) y un cian frío para enlaces
+# y detalles, evocando trazas de un circuito. Tipografía IBM Plex — el
+# propio tipo de letra de IBM — para reforzar el contexto del hackathon
+# sin recurrir a ningún cliché de ciencia ficción.
+#
+# Fijamos un único tema oscuro (sin variante [theme.light]) a propósito:
+# es una demo de pitch, y así el aspecto no depende del modo claro/oscuro
+# del portátil o navegador con el que se proyecte.
+
+[server]
+headless = true
+
+[theme]
+base = "dark"
+
+primaryColor = "#6C5CE7"
+backgroundColor = "#0B0F19"
+secondaryBackgroundColor = "#141A29"
+textColor = "#E7E9F3"
+
+linkColor = "#22D3EE"
+linkUnderline = false
+codeTextColor = "#BFD7FF"
+codeBackgroundColor = "#0F1522"
+borderColor = "#232B3D"
+
+blueColor = "#22D3EE"
+violetColor = "#6C5CE7"
+greenColor = "#2ECC71"
+redColor = "#EF4444"
+orangeColor = "#F59E0B"
+yellowColor = "#EAB308"
+grayColor = "#8B93A7"
+
+chartCategoricalColors = [
+    "#6C5CE7", "#22D3EE", "#2ECC71", "#F59E0B",
+    "#EF4444", "#A78BFA", "#8B93A7",
+]
+chartSequentialColors = [
+    "#0E1029", "#1B1642", "#2B1F63", "#3D2A85", "#5136A8",
+    "#6548C4", "#7566DA", "#7B93E8", "#74C4EF", "#7FF0F0",
+]
+
+dataframeBorderColor = "#232B3D"
+dataframeHeaderBackgroundColor = "#141A29"
+
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+headingFont = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600;700&display=swap"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+
+baseRadius = "10px"
+buttonRadius = "8px"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#070A12"
+secondaryBackgroundColor = "#121828"
+textColor = "#E7E9F3"
+borderColor = "#232B3D"
+primaryColor = "#6C5CE7"
+codeBackgroundColor = "#0F1522"

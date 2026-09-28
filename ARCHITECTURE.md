@@ -25,7 +25,7 @@ DRBG sembrado (expande a volumen necesario)
   garantizada       certificada
 ```
 
-## Bloque 1 — Randomness certificada sobre hardware de IBM
+## Bloque 1 — Randomness auditable sobre hardware de IBM
 
 **Objetivo de investigación**: comprobar si el esquema de certificación vía
 Random Circuit Sampling (RCS), demostrado originalmente sobre iones
@@ -58,7 +58,7 @@ llamarse en el pitch para no sobre-prometer.
    instancias de circuito y shots en un solo envío).
 3. Calcular XEB fidelity comparando resultados reales vs. simulación ideal.
 4. Los bitstrings que superan el umbral de fidelidad se convierten en la
-   semilla certificada.
+   semilla validada por XEB.
 
 **Decisión de diseño clave**: el backend (simulador vs. QPU real) debe ser
 un parámetro intercambiable desde el primer commit, para poder desarrollar
@@ -72,7 +72,7 @@ alimentarse bit a bit desde una cola cloud de IBM — necesitan mucho ruido
 el experimento original de Quantinuum/JPMorganChase certificó del orden de
 71.000 bits en todo el protocolo).
 
-**Solución**: la semilla certificada (unos cientos de bits) resiembra
+**Solución**: la semilla validada por XEB (unos cientos de bits) resiembra
 periódicamente un **DRBG** (generador determinista de bits aleatorios, tipo
 NIST SP 800-90) que expande esa semilla al volumen necesario. Es el mismo
 patrón que usan los HSMs reales: fuente física lenta rellenando un pool de
@@ -80,7 +80,8 @@ entropía, consumo rápido y controlado desde ese pool.
 
 **Lo que se guarda en reserva es la semilla, no el ruido**: generar y
 guardar "mucho ruido cuántico" no es factible por el problema de escala de
-arriba. Lo correcto es generar y reservar **varias semillas certificadas**
+arriba. Lo correcto es generar y reservar **varias semillas validadas por
+XEB**
 (pocos cientos de bits cada una) y resembrar el DRBG cuando se agota una
 ventana de uso.
 
@@ -101,10 +102,10 @@ tratarse como material criptográfico:
   entrenamiento de un modelo de reconocimiento facial.
 - Garantía: ningún dato de entrenamiento individual (rostro) puede
   reconstruirse o inferirse a partir del modelo final.
-- Rol de la randomness certificada: fuente del ruido inyectado en cada paso
+- Rol de la randomness auditable: fuente del ruido inyectado en cada paso
   de descenso de gradiente, vía el DRBG del Bloque 2.
 - Nota honesta a mantener en el pitch: el ε de privacidad no mejora
-  numéricamente por usar randomness certificada frente a un buen CSPRNG; lo
+  numéricamente por usar randomness auditable frente a un buen CSPRNG; lo
   que mejora es la auditabilidad frente a manipulación del generador.
 - **Alcance para el hackathon (D13)**: se queda en diseño/mención, no se
   implementa. Sustituir el generador de ruido interno de una librería de
@@ -122,7 +123,7 @@ tratarse como material criptográfico:
 - Amenaza que mitiga: ataques adversarios físicos/digitales sobre el
   clasificador (ver casos de referencia en SYSTEM_OVERVIEW.md — gafas de
   Sharif et al., señal de stop de Eykholt et al.).
-- Rol de la randomness certificada: fuente del ruido añadido a cada copia
+- Rol de la randomness auditable: fuente del ruido añadido a cada copia
   de la imagen en inferencia, vía el DRBG del Bloque 2.
 - Límite explícito a comunicar: smoothing certifica robustez frente a
   *perturbaciones* de la imagen, NO frente a ataques de *spoofing* físico

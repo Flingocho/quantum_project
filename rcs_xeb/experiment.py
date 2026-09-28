@@ -7,6 +7,7 @@ enviar en modo batch vía Sampler para la corrida real.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 from qiskit.circuit import QuantumCircuit
 from qiskit.providers import BackendV2
@@ -22,6 +23,14 @@ class CircuitScore:
     circuit: QuantumCircuit
     counts: dict[str, int]
     xeb_score: float
+    job_id: str | None = None
+    submitted_at: str | None = None  # ISO-8601 UTC, capturado justo tras
+    # el envío del job (antes de esperar el resultado) — evidencia de
+    # que hubo una ejecución real contra ese backend en ese momento, no
+    # solo una simulación clásica local. Ver "Límite más importante" en
+    # project.md: sin esto, un XEB alto a 8-12 qubits es indistinguible
+    # de una muestra fabricada clásicamente a partir de la distribución
+    # ideal (que este mismo código sabe calcular en milisegundos).
 
 
 def run_experiment(
@@ -46,6 +55,13 @@ def run_experiment(
 
     sampler = SamplerV2(mode=backend)
     job = sampler.run(transpiled, shots=shots)
+    # Capturar id + timestamp AQUÍ, inmediatamente tras el envío y antes
+    # de bloquear en job.result() — es el momento más temprano posible
+    # en el que se puede registrar "esto se envió, a esta hora, con este
+    # identificador", útil tanto para simulador (id local) como para
+    # hardware real (id de Qiskit Runtime, verificable después).
+    job_id = job.job_id()
+    submitted_at = datetime.now(timezone.utc).isoformat()
     result = job.result()
 
     scores = []
@@ -53,6 +69,9 @@ def run_experiment(
         counts = pub_result.data.c.get_counts()
         ideal_probs = ideal_probabilities(original)
         score = xeb_fidelity(counts, ideal_probs, num_qubits)
-        scores.append(CircuitScore(circuit=original, counts=counts, xeb_score=score))
+        scores.append(CircuitScore(
+            circuit=original, counts=counts, xeb_score=score,
+            job_id=job_id, submitted_at=submitted_at,
+        ))
 
     return scores

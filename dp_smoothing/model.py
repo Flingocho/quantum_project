@@ -21,11 +21,37 @@ EMBEDDING_DIM = 512
 
 
 class FaceIdentityClassifier(nn.Module):
-    def __init__(self, num_identities: int = NUM_IDENTITIES):
+    def __init__(
+        self,
+        num_identities: int = NUM_IDENTITIES,
+        unfreeze_tail: bool = False,
+        unfreeze_full: bool = False,
+    ):
+        """`unfreeze_tail=True` reactiva `requires_grad` en `block8` +
+        `last_linear` + `last_bn` del extractor (el último bloque
+        Inception-ResNet completo y la proyección final a 512-d) para
+        poder afinarlos con aumentación de ruido — ver
+        `robust_training.py`. El resto del extractor (rasgos faciales
+        genéricos de bajo/medio nivel) se queda congelado igual que con
+        `False` (el comportamiento por defecto no cambia en absoluto).
+
+        `unfreeze_full=True` reactiva `requires_grad` en TODO el
+        extractor (tiene prioridad sobre `unfreeze_tail` si ambos son
+        `True`) — más capacidad de adaptación, mucho más riesgo de
+        sobreajuste/olvido catastrófico con un dataset tan pequeño; ver
+        el barrido en `modules/dp_smoothing.md` para cuándo hace falta.
+        """
         super().__init__()
         self.embedder = InceptionResnetV1(pretrained="vggface2")
         for param in self.embedder.parameters():
             param.requires_grad = False
+        if unfreeze_full:
+            for param in self.embedder.parameters():
+                param.requires_grad = True
+        elif unfreeze_tail:
+            for module in (self.embedder.block8, self.embedder.last_linear, self.embedder.last_bn):
+                for param in module.parameters():
+                    param.requires_grad = True
         # Un nn.Module recién construido empieza en modo training=True
         # por defecto en PyTorch, incluso antes de llamar a .train()/
         # .eval() explícitamente — sin esto, el BatchNorm del extractor

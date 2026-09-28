@@ -5,10 +5,14 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# Reserva cifrada de semillas certificadas y su clave maestra local de
-# desarrollo — nunca deben versionarse (ver seed_management/store.py).
+# Reserva cifrada de semillas validadas por XEB y su clave maestra local
+# de desarrollo — nunca deben versionarse (ver seed_management/store.py).
 seed_management/.seed_store/
 seed_management/.seed_store_key
 
 # Estado interno del harness de Claude Code, no del proyecto.
 .claude/
+
+# Checkpoints del barrido de sigma de robust_training.py — pesados y
+# reproducibles desde el código + el dataset, no hace falta versionarlos.
+dp_smoothing/checkpoints/

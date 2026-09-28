@@ -38,9 +38,14 @@ def test_generate_and_run_circuit_no_crash():
     at.sidebar.button[0].click().run(timeout=120)
     assert not at.exception
     assert len(at.get("plotly_chart")) == 1  # histograma de bitstrings.
-    # esfera de Bloch + diagrama del circuito generado + grid del dataset
-    # + foto seleccionada por defecto en el Bloque 3.
-    assert len(at.image) == 4
+    # La Introducción es un carrusel de pasos (st.session_state
+    # ["intro_step"]): en el paso inicial (portada) no aporta ninguna
+    # imagen — las fotos de los 3 casos y los diagramas se generan como
+    # HTML (crossfade) o solo se montan al navegar a su paso. Quedan:
+    # teaser del caso de uso + diagrama de vectores de ataque (Resumen) +
+    # esfera de Bloch + diagrama del circuito generado + grid del
+    # dataset + foto seleccionada por defecto en el Bloque 3.
+    assert len(at.image) == 6
 
 
 def test_public_seed_source_no_crash():
@@ -85,9 +90,11 @@ def test_circuit_color_modes_no_crash():
         assert not at.exception
         color_radio = next(r for r in at.radio if "Resaltar" in str(r.options))
 
+    # Introducción en el paso inicial (0 imágenes, ver test de arriba) +
+    # teaser del caso de uso + diagrama de vectores de ataque (Resumen) +
     # esfera de Bloch + diagrama del circuito + grid del dataset + foto
     # seleccionada por defecto en el Bloque 3.
-    assert len(at.image) == 4
+    assert len(at.image) == 6
 
 
 def _bloch_metrics(at) -> dict:
@@ -101,15 +108,18 @@ def test_bloch_sphere_no_crash():
     at = AppTest.from_file(APP_PATH)
     at.run(timeout=60)
     assert not at.exception
-    # esfera de Bloch + grid del dataset + foto seleccionada (Bloque 3,
-    # ambas siempre visibles).
-    assert len(at.image) == 3
+    # Introducción en el paso inicial (0 imágenes) + teaser del caso de
+    # uso + diagrama de vectores de ataque (Resumen) + esfera de Bloch +
+    # grid del dataset + foto seleccionada (Bloque 3, todas siempre
+    # visibles) — sin diagrama de circuito porque no se ha generado
+    # ninguno en este test.
+    assert len(at.image) == 5
     assert _bloch_metrics(at) == {"P(medir 0)": "1.000", "P(medir 1)": "0.000"}
 
     apply_button = next(b for b in at.button if "Aplicar" in b.label)
     apply_button.click().run(timeout=60)
     assert not at.exception
-    assert len(at.image) == 3
+    assert len(at.image) == 5
     assert _bloch_metrics(at) == {"P(medir 0)": "0.500", "P(medir 1)": "0.500"}
 
     # encadenar una segunda rotación no debe romper nada
@@ -120,26 +130,80 @@ def test_bloch_sphere_no_crash():
     reset_button = next(b for b in at.button if "Reiniciar" in b.label)
     reset_button.click().run(timeout=30)
     assert not at.exception
-    assert len(at.image) == 3
+    assert len(at.image) == 5
     assert _bloch_metrics(at) == {"P(medir 0)": "1.000", "P(medir 1)": "0.000"}
 
 
-def test_block2_certify_and_consume_seed_no_crash(isolated_seed_store):
+def test_intro_step_navigation_and_reveals_no_crash():
+    # La Introducción es un carrusel de "slides" sobre
+    # st.session_state["intro_step"] (no un scroll vertical continuo):
+    # cada paso solo renderiza su propio contenido. La portada (paso 0)
+    # no tiene barra de navegación, solo el botón "Comenzar" — la barra
+    # Anterior/Siguiente (solo arriba, sin duplicado abajo) aparece a
+    # partir del paso 1. Los 3 casos interactivos (panda/señal/rostro)
+    # muestran la foto "pregunta" y, al pulsar el botón, funden esa foto
+    # en la respuesta con un crossfade CSS embebido en un st.markdown —
+    # no crean un st.image nuevo, así que el conteo de imágenes no
+    # cambia al revelar.
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=60)
+    assert not at.exception
+    assert not any(b.key == "intro_nav_prev_top" for b in at.button)
+
+    start_button = next(b for b in at.button if b.key == "intro_start_btn")
+    start_button.click().run(timeout=30)
+    assert not at.exception
+    assert at.session_state["intro_step"] == 1
+
+    reveal_btn_keys = ("intro_reveal_panda_btn", "intro_reveal_stop_btn", "intro_reveal_glasses_btn")
+    reveal_state_keys = ("intro_reveal_panda", "intro_reveal_stop", "intro_reveal_glasses")
+
+    # Caso 1 (panda) ya visible en el paso 1 — revelarlo antes de seguir.
+    reveal_button = next(b for b in at.button if b.key == reveal_btn_keys[0])
+    reveal_button.click().run(timeout=30)
+    assert not at.exception
+    assert at.session_state[reveal_state_keys[0]] is True
+
+    for step in range(2, 7):
+        next_top = next(b for b in at.button if b.key == "intro_nav_next_top")
+        next_top.click().run(timeout=30)
+        assert not at.exception
+        assert at.session_state["intro_step"] == step
+
+        if step <= 3:
+            reveal_button = next(b for b in at.button if b.key == reveal_btn_keys[step - 1])
+            reveal_button.click().run(timeout=30)
+            assert not at.exception
+            assert at.session_state[reveal_state_keys[step - 1]] is True
+
+    next_top = next(b for b in at.button if b.key == "intro_nav_next_top")
+    assert next_top.disabled  # último paso, no hay más "siguiente".
+    assert any(b.key == "intro_start_demo_btn" for b in at.button)  # CTA final del carrusel.
+
+    # volver atrás no debe deshacer los reveals ya fijados.
+    prev_top = next(b for b in at.button if b.key == "intro_nav_prev_top")
+    prev_top.click().run(timeout=30)
+    assert not at.exception
+    assert at.session_state["intro_step"] == 5
+    assert all(at.session_state[k] is True for k in reveal_state_keys)
+
+
+def test_block2_validate_and_consume_seed_no_crash(isolated_seed_store):
     at = AppTest.from_file(APP_PATH)
     at.run(timeout=60)
 
     # depth=20 para que el XEB del circuito ideal converja cerca de 1.0
-    # y quede dentro del rango certificable [0.5, 1.5] de forma fiable.
+    # y quede dentro del rango válido [0.5, 1.5] de forma fiable.
     depth_slider = next(s for s in at.sidebar.slider if "Profundidad" in s.label)
     depth_slider.set_value(20).run(timeout=30)
     at.sidebar.button[0].click().run(timeout=60)
     assert not at.exception
 
-    certify_button = next(b for b in at.button if "Certificar" in b.label)
-    assert not certify_button.disabled, "XEB score debería estar dentro de rango con depth=20"
-    certify_button.click().run(timeout=30)
+    validate_button = next(b for b in at.button if "Validar" in b.label)
+    assert not validate_button.disabled, "XEB score debería estar dentro de rango con depth=20"
+    validate_button.click().run(timeout=30)
     assert not at.exception
-    assert any("certificada y guardada" in s.value for s in at.success)
+    assert any("validada por XEB y guardada" in s.value for s in at.success)
 
     consume_button = next(b for b in at.button if "Consumir" in b.label)
     consume_button.click().run(timeout=30)
@@ -162,10 +226,10 @@ def test_block2_certify_and_consume_seed_no_crash(isolated_seed_store):
 def test_block2_reserve_visible_without_generating_new_circuit(isolated_seed_store):
     # Pre-poblar la reserva directamente (simulando una semilla guardada
     # en una sesión anterior), sin pasar por el Bloque 1 en absoluto.
-    from seed_management.extraction import extract_certified_seed
+    from seed_management.extraction import extract_xeb_validated_seed
     from seed_management.store import SeedStore
 
-    seed = extract_certified_seed(
+    seed = extract_xeb_validated_seed(
         {"0101": 500, "1010": 480}, 1.02, 4, 20, "aer_simulator", "manual"
     )
     SeedStore().save(seed)
@@ -182,10 +246,10 @@ def test_block2_reserve_visible_without_generating_new_circuit(isolated_seed_sto
 
 
 def test_block2_delete_seed_no_crash(isolated_seed_store):
-    from seed_management.extraction import extract_certified_seed
+    from seed_management.extraction import extract_xeb_validated_seed
     from seed_management.store import SeedStore
 
-    seed = extract_certified_seed(
+    seed = extract_xeb_validated_seed(
         {"0101": 500, "1010": 480}, 1.02, 4, 20, "aer_simulator", "manual"
     )
     SeedStore().save(seed)
@@ -228,8 +292,8 @@ def test_block3_model_prediction_and_attack_no_crash():
     assert not at.exception
 
 
-def test_block3_full_pipeline_certify_attack_defend_no_crash(isolated_seed_store):
-    # El flujo completo que cierra el círculo del proyecto: certificar
+def test_block3_full_pipeline_validate_attack_defend_no_crash(isolated_seed_store):
+    # El flujo completo que cierra el círculo del proyecto: validar
     # una semilla real (Bloque 2), atacar una foto (Bloque 3 paso 2), y
     # defenderla con randomized smoothing consumiendo esa semilla
     # (Bloque 3 paso 3).
@@ -241,25 +305,59 @@ def test_block3_full_pipeline_certify_attack_defend_no_crash(isolated_seed_store
     at.sidebar.button[0].click().run(timeout=60)
     assert not at.exception
 
-    certify_button = next(b for b in at.button if "Certificar" in b.label)
-    assert not certify_button.disabled
-    certify_button.click().run(timeout=30)
+    validate_button = next(b for b in at.button if "Validar" in b.label)
+    assert not validate_button.disabled
+    validate_button.click().run(timeout=30)
     assert not at.exception
-    assert any("certificada y guardada" in s.value for s in at.success)
+    assert any("validada por XEB y guardada" in s.value for s in at.success)
 
     attack_button = next(b for b in at.button if "Infectar" in b.label)
     attack_button.click().run(timeout=90)
     assert not at.exception
 
     defend_button = next(b for b in at.button if "Defender" in b.label)
-    assert not defend_button.disabled, "debería haber una semilla certificada disponible"
+    assert not defend_button.disabled, "debería haber una semilla validada por XEB disponible"
     defend_button.click().run(timeout=90)
     assert not at.exception
-    assert any("Semilla certificada usada" in i.value for i in at.info)
+    assert any("Semilla validada por XEB usada" in i.value for i in at.info)
     # tres desenlaces posibles del voto de smoothing, cada uno en su
     # propio tipo de mensaje — basta con que aparezca alguno.
     assert (
         any("Defensa exitosa" in s.value for s in at.success)
         or any("El ataque sigue funcionando" in e.value for e in at.error)
         or any("tampoco es la" in w.value for w in at.warning)
+    )
+
+
+def test_block3_certify_radius_button_no_crash(isolated_seed_store):
+    # Igual que el pipeline completo de arriba, pero pulsando además
+    # "Calcular radio certificado" (procedimiento CERTIFY completo, no
+    # solo el voto empírico de "Defender").
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=90)
+
+    depth_slider = next(s for s in at.sidebar.slider if "Profundidad" in s.label)
+    depth_slider.set_value(20).run(timeout=30)
+    at.sidebar.button[0].click().run(timeout=60)
+    assert not at.exception
+
+    validate_seed_button = next(b for b in at.button if "Validar" in b.label)
+    validate_seed_button.click().run(timeout=30)
+    assert not at.exception
+
+    attack_button = next(b for b in at.button if "Infectar" in b.label)
+    attack_button.click().run(timeout=90)
+    assert not at.exception
+
+    defend_button = next(b for b in at.button if "Defender" in b.label)
+    defend_button.click().run(timeout=90)
+    assert not at.exception
+
+    certify_radius_button = next(b for b in at.button if "Calcular radio certificado" in b.label)
+    certify_radius_button.click().run(timeout=60)
+    assert not at.exception
+    assert any("calcula un número" in i.value for i in at.info)
+    assert (
+        any("Radio certificado:" in s.value for s in at.success)
+        or any("ABSTAIN" in w.value for w in at.warning)
     )

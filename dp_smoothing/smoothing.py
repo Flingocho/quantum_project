@@ -1,7 +1,7 @@
 """Randomized smoothing (Cohen et al.): defiende una predicción votando
 entre muchas copias de la imagen con ruido Gaussiano añadido — el mismo
-ruido genuinamente aleatorio certificado en el Bloque 1 y expandido por
-el DRBG del Bloque 2, no un generador cualquiera.
+ruido genuinamente aleatorio validado por XEB en el Bloque 1 y expandido
+por el DRBG del Bloque 2, no un generador cualquiera.
 
 El ataque (attack.py) optimiza una perturbación muy fina, calibrada
 exactamente contra el gradiente del modelo en ese punto concreto. Ruido
@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from scipy.stats import beta, norm
 
 from .model import FaceIdentityClassifier
 
@@ -102,4 +103,107 @@ def randomized_smoothing_predict(
         num_samples=num_samples,
         votes_per_label=votes,
         example_noisy_images=examples,
+    )
+
+
+def _clopper_pearson_lower_bound(successes: int, trials: int, alpha: float) -> float:
+    """Cota inferior de confianza exacta (Clopper-Pearson) para una
+    proporción binomial, al nivel de confianza `1 - alpha`: con
+    probabilidad `1 - alpha`, la proporción real es al menos el valor
+    devuelto. Es el mismo método que usa la implementación de referencia
+    de Cohen et al. (2019) para `pABar` en CERTIFY — equivalente a
+    `statsmodels.stats.proportion.proportion_confint(successes, trials,
+    alpha=2*alpha, method="beta")[0]`, pero calculado directamente con
+    `scipy.stats.beta` para no añadir esa dependencia solo por esto.
+    """
+    if successes == 0:
+        return 0.0
+    return float(beta.ppf(alpha, successes, trials - successes + 1))
+
+
+@dataclass
+class CertificationResult:
+    predicted_label: int
+    abstained: bool
+    radius: float
+    p_a_lower_bound: float
+    n_a: int
+    n0: int
+    n: int
+    alpha: float
+
+
+def certify_radius(
+    model: FaceIdentityClassifier,
+    image: torch.Tensor,
+    drbg_generate,
+    sigma: float,
+    n0: int = 100,
+    n: int = 1000,
+    alpha: float = 0.001,
+) -> CertificationResult:
+    """Radio de robustez L2 **certificado** (Cohen et al. 2019, `CERTIFY`),
+    no el voto mayoritario empírico de `randomized_smoothing_predict`.
+
+    Dos tandas de muestras de la MISMA fuente de ruido (misma semilla
+    validada por XEB, expandida por el DRBG — D5 del proyecto: una semilla
+    puede alimentar tantas muestras como haga falta sin gastar una nueva):
+
+    1. `n0` muestras para escoger la clase más votada `cAHat` — evita
+       hacer trampa (chequear con la misma tanda que se usó para elegir
+       la hipótesis infla la confianza real).
+    2. `n` muestras (independientes de las de arriba) para estimar una
+       cota inferior de confianza `1 - alpha` sobre la probabilidad real
+       de que el modelo prediga `cAHat` bajo el ruido (`pABar`, vía
+       Clopper-Pearson exacto).
+
+    Si `pABar > 1/2`, el radio devuelto es `sigma * Phi^-1(pABar)`: el
+    modelo está garantizado a predecir `cAHat` en cualquier punto dentro
+    de esa bola L2 alrededor de la imagen, con probabilidad `1 - alpha`
+    sobre el muestreo. Si `pABar <= 1/2` no hay garantía posible con estas
+    `n` muestras — `abstained=True`, sin radio.
+
+    Nota honesta (ver D7/D15 en DECISIONS.md y modules/dp_smoothing.md):
+    esta garantía es sobre el radio de smoothing, no mejora por usar
+    randomness auditable frente a un buen CSPRNG — lo que aporta la
+    randomness auditable es la procedencia verificable del propio ruido
+    con el que se calcula este radio, no el número en sí. Además, el
+    ataque PGD de `attack.py` está acotado en norma L-infinito y este
+    radio está en norma L2 — no son directamente comparables sin
+    convertir entre normas.
+    """
+    selection = randomized_smoothing_predict(
+        model, image, drbg_generate, sigma=sigma, num_samples=n0, num_examples=0
+    )
+    c_a_hat = selection.winning_label
+
+    estimation = randomized_smoothing_predict(
+        model, image, drbg_generate, sigma=sigma, num_samples=n, num_examples=0
+    )
+    n_a = estimation.votes_per_label.get(c_a_hat, 0)
+
+    p_a_lower = _clopper_pearson_lower_bound(n_a, n, alpha)
+
+    if p_a_lower <= 0.5:
+        return CertificationResult(
+            predicted_label=c_a_hat,
+            abstained=True,
+            radius=0.0,
+            p_a_lower_bound=p_a_lower,
+            n_a=n_a,
+            n0=n0,
+            n=n,
+            alpha=alpha,
+        )
+
+    radius = sigma * float(norm.ppf(p_a_lower))
+    return CertificationResult(
+        predicted_label=c_a_hat,
+        abstained=False,
+        radius=radius,
+        p_a_lower_bound=p_a_lower,
+        n_a=n_a,
+        n0=n0,
+        n=n,
+        alpha=alpha,
     )

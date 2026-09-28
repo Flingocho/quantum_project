@@ -10,9 +10,9 @@ proof-of-work hace que nadie pueda elegir ese hash a su conveniencia, y
 es trivialmente verificable por cualquiera consultando cualquier
 explorador de bloques público.
 
-Esto decide *qué circuito se ejecuta*, no la semilla certificada final
-(esa sigue siendo el resultado de ejecutar el circuito y verificarlo con
-XEB — ver Bloque 2 en ARCHITECTURE.md).
+Esto decide *qué circuito se ejecuta*, no la semilla validada por XEB
+final (esa sigue siendo el resultado de ejecutar el circuito y
+verificarlo con XEB — ver Bloque 2 en ARCHITECTURE.md).
 """
 
 from __future__ import annotations
