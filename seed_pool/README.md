@@ -17,37 +17,58 @@ cola real en el momento de presentar. Es la aplicación práctica del
 propio diseño del proyecto (D5): validar semillas de antemano,
 guardarlas cifradas, consumir una a la vez.
 
-## Estado actual de la reserva (2026-09-28) — quinta corrida
+## Estado actual de la reserva (2026-09-28) — séptima corrida (dos lotes bajo D22)
 
 `generate_pool.py` combina, desde D19, cada semilla con una ronda de
 drand y con el hash de Bitcoin (`SHA-512(counts_cuánticos ‖
 ronda_de_drand ‖ hash_de_bitcoin)`), en el orden corregido por D20
 (circuito ejecutado antes de pedir drand — ver el razonamiento completo
-en la cabecera del script). Las cuatro corridas anteriores (ver
+en la cabecera del script). Desde D22, el backend ya no se elige por
+cola más corta ni a mano: se elige por código, transpilando el circuito
+contra cada candidato (`ibm_marrakesh`, `ibm_kingston`, `ibm_fez`) y
+comparando el error medio de los acopladores físicos concretos que el
+transpilador asignaría a ESE circuito en cada uno — no el promedio de
+todo el chip (ver `../DECISIONS.md`, D22, para por qué el promedio de
+chip es un mal predictor). Las seis corridas anteriores (ver
 "Historial" más abajo) tuvieron problemas distintos, cada uno corregido
-antes de seguir: la primera no tenía `job_id`/timestamp ni intentos
-fijos (D18); la tercera combinaba con drand pero en el orden vulnerable
-(D20); la cuarta, ya con el orden corregido, dio 0 validaciones. Esta
-quinta corrida es la que queda en la reserva.
+antes de seguir. Esta séptima corrida —dos lotes de 20 intentos fijos
+cada uno, lanzados consecutivamente el mismo día bajo la regla D22— es
+la que deja la reserva en su estado actual.
 
 | | |
 |---|---|
-| Intentos (fijos, comprometidos antes de empezar) | 4 |
-| Validadas | **3/4** |
-| Rango de XEB | 0.619 – 0.687 |
-| Backend | `ibm_marrakesh` (elegido a mano, no automáticamente — ver "Historial") |
+| Intentos (fijos, comprometidos antes de empezar) | 40 (dos lotes de 20) |
+| Validadas | **4/40 (10%)** — lote 1: 1/20, lote 2: 3/20 |
+| Rango de XEB (validadas) | 0.5717 – 0.6882 |
+| Rango de XEB (rechazadas) | 0.15 – 0.32 |
+| Backend | `ibm_marrakesh` (elegido por código vía D22 en las 40, no a mano) |
 | Fuentes combinadas por semilla | medición cuántica + ronda de drand + hash de Bitcoin, orden corregido (D20) |
+
+**Hallazgo de esta corrida, no buscado**: la regla D22 eligió
+`ibm_marrakesh` las 40 veces (mismo snapshot de calibración durante toda
+la ventana de ~22 minutos que duraron los dos lotes), pero el
+rendimiento real fue mucho peor que en cualquier corrida anterior de
+`ibm_marrakesh` en solitario (10/10, 7/8, 3/4). Ni siquiera una regla
+objetiva basada en calibración del layout físico específico garantiza
+buen rendimiento, porque el snapshot de calibración que publica IBM no
+se actualiza de forma continua — puede quedar desfasado frente al
+estado real del dispositivo durante varios minutos seguidos. Sigue
+siendo la mejor política verificable disponible (objetiva, fijada de
+antemano, aplicada por código), no una predicción fiable del
+rendimiento en el momento exacto de ejecutar. Detalle completo en D22
+(`../DECISIONS.md`).
 
 ## Cuota real — corregida (ver por qué más abajo)
 
-**75.0 segundos**, verificados con precisión contra la API de
+**195.0 segundos**, verificados con precisión contra la API de
 facturación de IBM (`job.metrics()['usage']['qpu_charge_time_seconds']`
-por cada `job_id`) sobre los 25 trabajos de las corridas segunda a
-quinta (todas ya con `job_id` registrado). Más una estimación de ~36s
+por cada `job_id`) sobre los 65 trabajos de las corridas segunda a
+séptima (todas ya con `job_id` registrado). Más una estimación de ~36s
 (mismo orden de magnitud, ~3s/trabajo) para los 12 trabajos de la
 primera corrida y de `hardware_comparison/`, anteriores a esa captura.
-**Total: del orden de 110s de los 600s disponibles (~18%)** — muy por
-debajo de las cifras citadas en versiones anteriores de este documento.
+**Total: del orden de 230s de los 600s disponibles (~38%)** — muy por
+debajo de las cifras citadas en versiones anteriores de este documento
+con el método de medición equivocado.
 
 **Por qué las cifras anteriores estaban mal**: este proyecto medía el
 tiempo transcurrido entre enviar un job y recibir su resultado
@@ -60,7 +81,7 @@ más cargada de lo normal ese momento), facturó exactamente **3
 segundos** reales. El error se detectó al revisar ese caso extremo, no
 se asumió que las cifras anteriores fueran correctas.
 
-## Historial completo — cinco corridas, cuatro problemas distintos corregidos
+## Historial completo — siete corridas, cinco problemas distintos corregidos
 
 **1ª corrida** (mañana): 10/10 validaron contra `ibm_marrakesh`, XEB
 0.793-0.891 — proceso original, sin `job_id`/timestamp ni intentos
@@ -88,14 +109,38 @@ nuevo — **0/8**. XEB 0.18-0.22 las ocho veces, peor incluso que la 2ª
 corrida contra el mismo backend. `ibm_kingston` falló **13 de 13**
 intentos en total ese día.
 
-**5ª corrida** (la que queda en la reserva): dado el historial de
-`ibm_kingston`, se dirigió deliberadamente el intento contra
-`ibm_marrakesh` — decisión declarada explícitamente, hecha antes de ver
-el resultado de cada intento, no una selección retrospectiva de
-backends (misma disciplina que la política de intentos fijos aplica a
-las semillas). 4 intentos fijos — **3/4** validaron, XEB 0.62-0.69.
+**5ª corrida**: dado el historial de `ibm_kingston`, se dirigió
+deliberadamente el intento contra `ibm_marrakesh` — decisión declarada
+explícitamente, hecha antes de ver el resultado de cada intento, pero
+tomada a mano después de ver el historial del propio día (selección
+post-hoc, el mismo patrón que la política de intentos fijos evita para
+las semillas individuales, no resuelto todavía para la elección de
+backend en este punto). 4 intentos fijos — **3/4** validaron, XEB
+0.62-0.69. Esta selección manual motivó D22: sustituir la elección a
+mano por una regla objetiva aplicada por código.
 
-`generation_log.json` conserva el registro completo de las cinco
+**6ª corrida** (primer lote bajo D22, ~15:31-15:39 UTC): backend
+elegido por código (calibración del layout físico específico del
+circuito) — eligió `ibm_marrakesh` las 20 veces, mismo snapshot de
+calibración en toda la ventana. Rendimiento real muy por debajo de lo
+esperado: XEB 0.15-0.27 en 19 de 20 intentos, un único éxito aislado
+(0.5717) — **1/20** validó, peor que cualquier corrida anterior de
+`ibm_marrakesh` en solitario.
+
+**7ª corrida** (segundo lote bajo D22, lanzado a continuación,
+~15:44-15:53 UTC, con las colas de los tres candidatos comprobadas como
+bajas antes de lanzar): mismo patrón — `ibm_marrakesh` elegido las 20
+veces por la regla D22, XEB 0.16-0.32 en 17 de 20 intentos, tres éxitos
+(0.607, 0.615, 0.688) — **3/20** validó. Combinando la 6ª y la 7ª: 4/40
+(10%) bajo la regla D22, con el mismo snapshot de calibración durante
+las 40 entradas — evidencia de que la calibración publicada por IBM
+puede estar desfasada frente al estado real del dispositivo durante
+varios minutos seguidos, un límite que ninguna regla basada solo en
+calibración (de chip entero o de layout específico) puede resolver por
+sí sola (ver D22 en `../DECISIONS.md`). Las 4 semillas validadas en
+estos dos lotes son las que quedan en la reserva.
+
+`generation_log.json` conserva el registro completo de las siete
 corridas (todos los rechazos incluidos) — nunca se recorta, aunque las
 semillas de corridas anteriores ya no estén en la reserva.
 
@@ -137,11 +182,14 @@ conexión tanto a IBM Quantum Platform como a la API pública de drand
 (`api.drand.sh`) — si drand no responde *después* de ejecutar el
 circuito (el orden correcto — ver D20), el intento se pierde pero queda
 igualmente registrado, no se genera una semilla combinada a medias en
-silencio. `pick_backend_name()` elige automáticamente el backend con
-menos cola — no mira su fidelidad reciente (ver la 4ª y 5ª corrida del
-historial); dirigir manualmente el backend, como en la 5ª corrida, es
-una intervención deliberada y declarada, no el comportamiento por
-defecto del script.
+silencio. El backend se elige por código, de entre
+`CANDIDATE_BACKENDS`, vía `pick_backend_by_layout_calibration()`
+(`rcs_xeb/backend.py`) — transpila el circuito contra cada candidato y
+elige el de menor error medio en los acopladores físicos concretos que
+usaría ESE circuito, no el promedio de todo el chip ni la cola más
+corta (D22). No es infalible: ver el hallazgo de la 6ª/7ª corrida —
+puede seguir eligiendo un backend cuyo rendimiento real, en ese
+momento, sea peor que lo que su calibración publicada sugiere.
 
 ## Cómo consumir una semilla de la reserva (manualmente, por ahora)
 

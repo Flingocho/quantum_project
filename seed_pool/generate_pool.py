@@ -74,7 +74,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from rcs_xeb.backend import get_real_backend
+from rcs_xeb.backend import get_real_backend, pick_backend_by_layout_calibration
+from rcs_xeb.circuits import generate_rcs_batch
 from rcs_xeb.experiment import run_experiment
 from rcs_xeb.public_seed import get_public_seed
 from seed_management.drand_beacon import DrandBeaconError, fetch_latest_drand_round
@@ -84,22 +85,15 @@ from seed_management.store import SeedStore
 NUM_QUBITS = 8
 DEPTH = 16
 SHOTS = 2000
-NUM_ATTEMPTS = 8  # fijo, pre-comprometido antes de lanzar — no se ajusta
+NUM_ATTEMPTS = 20  # fijo, pre-comprometido antes de lanzar — no se ajusta
 # según cuántos intentos certifiquen (ver "Política de intentos" arriba).
 
+# Los tres backends de 156 qubits (generación Heron) a los que da acceso
+# la cuenta — fijos aquí, no descubiertos dinámicamente, para que la
+# lista de candidatos en sí también esté decidida de antemano.
+CANDIDATE_BACKENDS = ["ibm_marrakesh", "ibm_kingston", "ibm_fez"]
+
 LOG_PATH = Path(__file__).resolve().parent / "generation_log.json"
-
-
-def pick_backend_name() -> str:
-    """Backend real con menos cola en este momento, entre los tres a
-    los que da acceso la cuenta — consulta gratis, no gasta cuota."""
-    from qiskit_ibm_runtime import QiskitRuntimeService
-
-    service = QiskitRuntimeService()
-    candidates = [(b.name, b.status().pending_jobs) for b in service.backends()]
-    candidates.sort(key=lambda t: t[1])
-    print(f"Backends disponibles (nombre, cola): {candidates}")
-    return candidates[0][0]
 
 
 def load_log() -> list[dict]:
@@ -120,14 +114,12 @@ def append_one(entry: dict) -> None:
 
 
 def main() -> None:
-    backend_name = pick_backend_name()
-    print(f"Backend elegido: {backend_name}\n")
-    backend = get_real_backend(backend_name)
     store = SeedStore()
 
     existing_before = len(store.list_metadata())
     print(f"Semillas ya en la reserva antes de empezar: {existing_before}")
-    print(f"Intentos comprometidos para esta corrida: {NUM_ATTEMPTS} (fijo)\n")
+    print(f"Intentos comprometidos para esta corrida: {NUM_ATTEMPTS} (fijo)")
+    print(f"Backends candidatos: {CANDIDATE_BACKENDS}\n")
 
     saved = 0
     total_real_seconds = 0.0
@@ -137,6 +129,23 @@ def main() -> None:
         print(f"== Intento {attempt}/{NUM_ATTEMPTS} ==")
         t_commit = datetime.now(timezone.utc).isoformat()
         pub = get_public_seed(timeout=15.0)
+
+        # Selección de backend POR REGLA, no a mano (D22 en
+        # DECISIONS.md): transpila este circuito concreto contra los
+        # tres candidatos y compara el error medio de puerta de dos
+        # qubits solo de los acopladores que ESE layout usaría — no el
+        # promedio de todo el chip, que no predijo el rendimiento real
+        # observado el 2026-09-28 (ibm_kingston tenía menor error medio
+        # de chip que ibm_marrakesh y aun así falló 13/13 intentos).
+        # Decidido por código, antes de saber el resultado de este
+        # intento — no una elección humana después de ver fallar otros.
+        circuit_preview = generate_rcs_batch(NUM_QUBITS, DEPTH, 1, seed=pub.seed)[0]
+        backend_name, layout_errors = pick_backend_by_layout_calibration(
+            circuit_preview, CANDIDATE_BACKENDS
+        )
+        print(f"  Backend elegido por calibración de layout: {backend_name} "
+              f"(errores medios por candidato: {layout_errors})")
+        backend = get_real_backend(backend_name)
 
         # Orden deliberado — ejecutar el circuito ANTES de pedir la
         # ronda de drand, no después. Si se pidiera drand primero, el
@@ -189,6 +198,8 @@ def main() -> None:
             "drand_round": None,
             "drand_randomness_hex": None,
             "backend_name": backend_name,
+            "backend_selection_candidates": CANDIDATE_BACKENDS,
+            "backend_selection_layout_errors": layout_errors,
             "num_qubits": NUM_QUBITS,
             "depth": DEPTH,
             "shots": SHOTS,
@@ -201,6 +212,12 @@ def main() -> None:
             "accepted": None,  # se rellena abajo
             "rejection_reason": None,
             "seed_id": None,
+            "protocol_version": "D22-calibration-select",
+            "later_invalidated": False,  # ver D20/D22 en DECISIONS.md —
+            # si una revisión futura invalida este protocolo, se marca
+            # aquí explícitamente en vez de dejarlo ambiguo; la entrada
+            # del log NUNCA se borra, solo se etiqueta (ver "Historial"
+            # en seed_pool/README.md).
         }
 
         # AHORA se pide drand — los counts ya están fijados (ver el

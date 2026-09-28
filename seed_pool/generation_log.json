@@ -17,7 +17,11 @@
     "xeb_score": 0.3563262753905576,
     "accepted": false,
     "rejection_reason": "XEB score 0.356 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D18-fixed-attempts-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 2,
@@ -37,7 +41,11 @@
     "xeb_score": 0.38371772464565246,
     "accepted": false,
     "rejection_reason": "XEB score 0.384 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D18-fixed-attempts-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 3,
@@ -57,7 +65,11 @@
     "xeb_score": 0.37197477687700253,
     "accepted": false,
     "rejection_reason": "XEB score 0.372 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D18-fixed-attempts-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 4,
@@ -77,7 +89,11 @@
     "xeb_score": 0.3795580937443055,
     "accepted": false,
     "rejection_reason": "XEB score 0.380 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D18-fixed-attempts-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 5,
@@ -97,7 +113,11 @@
     "xeb_score": 0.4573283204449665,
     "accepted": false,
     "rejection_reason": "XEB score 0.457 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D18-fixed-attempts-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 1,
@@ -119,7 +139,11 @@
     "xeb_score": 0.6467643025535683,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "cb0842ce-4607-40e8-a4d7-2b4584814798"
+    "seed_id": "cb0842ce-4607-40e8-a4d7-2b4584814798",
+    "protocol_version": "D19-flawed-drand-order",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 2,
@@ -141,7 +165,11 @@
     "xeb_score": 0.7200848313720232,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "4919938f-f41b-474f-a122-fc220c3d39c4"
+    "seed_id": "4919938f-f41b-474f-a122-fc220c3d39c4",
+    "protocol_version": "D19-flawed-drand-order",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 3,
@@ -163,7 +191,11 @@
     "xeb_score": 0.667549016771136,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "6702f39a-faa3-4bf0-a475-9760f8ca9c60"
+    "seed_id": "6702f39a-faa3-4bf0-a475-9760f8ca9c60",
+    "protocol_version": "D19-flawed-drand-order",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 4,
@@ -185,7 +217,11 @@
     "xeb_score": 0.6370079676566034,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "a8b873a4-bc9a-4df3-87cd-27b48c5da422"
+    "seed_id": "a8b873a4-bc9a-4df3-87cd-27b48c5da422",
+    "protocol_version": "D19-flawed-drand-order",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 5,
@@ -207,7 +243,11 @@
     "xeb_score": 0.6273225126374995,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "66d3353a-02da-4468-89de-2659772024ca"
+    "seed_id": "66d3353a-02da-4468-89de-2659772024ca",
+    "protocol_version": "D19-flawed-drand-order",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 6,
@@ -229,7 +269,11 @@
     "xeb_score": 0.5211382338599686,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "729f5cad-52e8-4caf-b57f-af3045f330e2"
+    "seed_id": "729f5cad-52e8-4caf-b57f-af3045f330e2",
+    "protocol_version": "D19-flawed-drand-order",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 7,
@@ -251,7 +295,11 @@
     "xeb_score": 0.5005465187614349,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "4c69bb38-d0bd-4c93-b65c-fc606c9ce95c"
+    "seed_id": "4c69bb38-d0bd-4c93-b65c-fc606c9ce95c",
+    "protocol_version": "D19-flawed-drand-order",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 8,
@@ -273,7 +321,11 @@
     "xeb_score": 0.47061924493166263,
     "accepted": false,
     "rejection_reason": "XEB score 0.471 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D19-flawed-drand-order",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 1,
@@ -295,7 +347,11 @@
     "xeb_score": 0.21559104627927073,
     "accepted": false,
     "rejection_reason": "XEB score 0.216 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 2,
@@ -317,7 +373,11 @@
     "xeb_score": 0.20660116930571104,
     "accepted": false,
     "rejection_reason": "XEB score 0.207 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 3,
@@ -339,7 +399,11 @@
     "xeb_score": 0.21233302233779439,
     "accepted": false,
     "rejection_reason": "XEB score 0.212 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 4,
@@ -361,7 +425,11 @@
     "xeb_score": 0.19736993681709158,
     "accepted": false,
     "rejection_reason": "XEB score 0.197 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 5,
@@ -383,7 +451,11 @@
     "xeb_score": 0.199479808765328,
     "accepted": false,
     "rejection_reason": "XEB score 0.199 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 6,
@@ -405,7 +477,11 @@
     "xeb_score": 0.19668979445373314,
     "accepted": false,
     "rejection_reason": "XEB score 0.197 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 7,
@@ -427,7 +503,11 @@
     "xeb_score": 0.18370156460874698,
     "accepted": false,
     "rejection_reason": "XEB score 0.184 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 8,
@@ -449,7 +529,11 @@
     "xeb_score": 0.2085070372019715,
     "accepted": false,
     "rejection_reason": "XEB score 0.209 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-queue-select",
+    "later_invalidated": false,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 1,
@@ -471,7 +555,11 @@
     "xeb_score": 0.44613868521598055,
     "accepted": false,
     "rejection_reason": "XEB score 0.446 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
-    "seed_id": null
+    "seed_id": null,
+    "protocol_version": "D20-corrected-order-manual-select",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 2,
@@ -493,7 +581,11 @@
     "xeb_score": 0.6195899159327891,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "e63c63f2-43e3-4b57-bc29-68c53fe2284e"
+    "seed_id": "e63c63f2-43e3-4b57-bc29-68c53fe2284e",
+    "protocol_version": "D20-corrected-order-manual-select",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 3,
@@ -515,7 +607,11 @@
     "xeb_score": 0.6189706447378558,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "3fc33441-acb2-4d03-89ca-bb92a137e115"
+    "seed_id": "3fc33441-acb2-4d03-89ca-bb92a137e115",
+    "protocol_version": "D20-corrected-order-manual-select",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
   },
   {
     "attempt": 4,
@@ -537,6 +633,1370 @@
     "xeb_score": 0.6869398005129104,
     "accepted": true,
     "rejection_reason": null,
-    "seed_id": "e707cafe-7027-4fdc-ab7e-9f5715fc9745"
+    "seed_id": "e707cafe-7027-4fdc-ab7e-9f5715fc9745",
+    "protocol_version": "D20-corrected-order-manual-select",
+    "later_invalidated": true,
+    "backend_selection_candidates": null,
+    "backend_selection_layout_errors": null
+  },
+  {
+    "attempt": 1,
+    "t_commit": "2026-09-28T15:31:34.028681+00:00",
+    "block_height": 969016,
+    "block_hash": "000000000000000000010a7ae65e35b4dec8fcffa9cdf7303b6884004000ca0d",
+    "circuit_seed": 2980983328,
+    "drand_round": 6505949,
+    "drand_randomness_hex": "546bff251f91f49e95adfad5fdec8b18231c23dd007ffcecd960749c34a8cf26",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8gp5vr3kc73el44a0",
+    "submitted_at": "2026-09-28T15:31:49.103169+00:00",
+    "t_result": "2026-09-28T15:31:56.854759+00:00",
+    "latency_commit_to_submit_seconds": 15.074488,
+    "execution_elapsed_seconds": 10.900100669001404,
+    "xeb_score": 0.2085784341212169,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.209 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 2,
+    "t_commit": "2026-09-28T15:31:57.577849+00:00",
+    "block_height": 969016,
+    "block_hash": "000000000000000000010a7ae65e35b4dec8fcffa9cdf7303b6884004000ca0d",
+    "circuit_seed": 2980983328,
+    "drand_round": 6505950,
+    "drand_randomness_hex": "52c90cf710a25c025ebcae47a6252e54c76f2002fcbd634f348cc5036740433d",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8gubg95ks73eghov0",
+    "submitted_at": "2026-09-28T15:32:10.012217+00:00",
+    "t_result": "2026-09-28T15:32:17.102680+00:00",
+    "latency_commit_to_submit_seconds": 12.434368,
+    "execution_elapsed_seconds": 9.04251466599817,
+    "xeb_score": 0.21950080870815158,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.220 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 3,
+    "t_commit": "2026-09-28T15:32:17.897417+00:00",
+    "block_height": 969016,
+    "block_hash": "000000000000000000010a7ae65e35b4dec8fcffa9cdf7303b6884004000ca0d",
+    "circuit_seed": 2980983328,
+    "drand_round": 6505951,
+    "drand_randomness_hex": "c392f79044f4df4e1f3f36558f8e32e3e6df57f15477863bb4ea0583aced0bfa",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8h3jg95ks73eghp50",
+    "submitted_at": "2026-09-28T15:32:31.209582+00:00",
+    "t_result": "2026-09-28T15:32:52.068254+00:00",
+    "latency_commit_to_submit_seconds": 13.312165,
+    "execution_elapsed_seconds": 23.694176909000817,
+    "xeb_score": 0.2296632584278384,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.230 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 4,
+    "t_commit": "2026-09-28T15:32:52.775286+00:00",
+    "block_height": 969016,
+    "block_hash": "000000000000000000010a7ae65e35b4dec8fcffa9cdf7303b6884004000ca0d",
+    "circuit_seed": 2980983328,
+    "drand_round": 6505952,
+    "drand_randomness_hex": "4a5b27bff6e3e3732288ed29f4d19dd79161460e81745aa5511917928726f3fd",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8hd3g95ks73eghpeg",
+    "submitted_at": "2026-09-28T15:33:08.965101+00:00",
+    "t_result": "2026-09-28T15:33:19.565957+00:00",
+    "latency_commit_to_submit_seconds": 16.189815,
+    "execution_elapsed_seconds": 13.027712625000277,
+    "xeb_score": 0.22370535982273365,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.224 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 5,
+    "t_commit": "2026-09-28T15:33:20.255596+00:00",
+    "block_height": 969016,
+    "block_hash": "000000000000000000010a7ae65e35b4dec8fcffa9cdf7303b6884004000ca0d",
+    "circuit_seed": 2980983328,
+    "drand_round": 6505953,
+    "drand_randomness_hex": "bbde29d1afc61f5f8c1c1e3def0edeec264a19e21adafbeb1f679bd7161be3b5",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8hj3ojkfs738qavug",
+    "submitted_at": "2026-09-28T15:33:33.259281+00:00",
+    "t_result": "2026-09-28T15:33:45.399809+00:00",
+    "latency_commit_to_submit_seconds": 13.003685,
+    "execution_elapsed_seconds": 14.692697423000936,
+    "xeb_score": 0.19791597664045257,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.198 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 6,
+    "t_commit": "2026-09-28T15:33:46.099982+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505954,
+    "drand_randomness_hex": "6b7e3b2398283eec307d37bdc8acf9944876b46234ca97a57f1601a18ed5eceb",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8hpqhcrkc73dtqmcg",
+    "submitted_at": "2026-09-28T15:33:59.417403+00:00",
+    "t_result": "2026-09-28T15:34:10.220917+00:00",
+    "latency_commit_to_submit_seconds": 13.317421,
+    "execution_elapsed_seconds": 13.811356138001429,
+    "xeb_score": 0.15071911731535081,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.151 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 7,
+    "t_commit": "2026-09-28T15:34:10.913467+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505955,
+    "drand_randomness_hex": "3b7d99ddfc1bee3d770786dd6c275fb5c7e30235ad33528b0ce18008cf407fcd",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8hvrg95ks73eghq4g",
+    "submitted_at": "2026-09-28T15:34:24.017740+00:00",
+    "t_result": "2026-09-28T15:34:36.005025+00:00",
+    "latency_commit_to_submit_seconds": 13.104273,
+    "execution_elapsed_seconds": 14.098708639001416,
+    "xeb_score": 0.15552815987677904,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.156 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 8,
+    "t_commit": "2026-09-28T15:34:36.717754+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505956,
+    "drand_randomness_hex": "e8202111986b8f30a3e81e39f6f21822bcbc5ba832b9d8a5dd1519ae073347e0",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8i72hcrkc73dtqmt0",
+    "submitted_at": "2026-09-28T15:34:52.566234+00:00",
+    "t_result": "2026-09-28T15:35:02.157656+00:00",
+    "latency_commit_to_submit_seconds": 15.84848,
+    "execution_elapsed_seconds": 12.049350044002495,
+    "xeb_score": 0.209358622094596,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.209 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 9,
+    "t_commit": "2026-09-28T15:35:02.893925+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505956,
+    "drand_randomness_hex": "e8202111986b8f30a3e81e39f6f21822bcbc5ba832b9d8a5dd1519ae073347e0",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8id2hcrkc73dtqn6g",
+    "submitted_at": "2026-09-28T15:35:16.466394+00:00",
+    "t_result": "2026-09-28T15:35:23.528986+00:00",
+    "latency_commit_to_submit_seconds": 13.572469,
+    "execution_elapsed_seconds": 9.891399628002546,
+    "xeb_score": 0.17529844106213277,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.175 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 10,
+    "t_commit": "2026-09-28T15:35:24.248592+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505957,
+    "drand_randomness_hex": "efe077e2447a1ed31e9baa18ced03fb8dd8aa0e4a337ca362767b05c9122c95b",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8ii3g95ks73eghqv0",
+    "submitted_at": "2026-09-28T15:35:37.256468+00:00",
+    "t_result": "2026-09-28T15:35:52.025175+00:00",
+    "latency_commit_to_submit_seconds": 13.007876,
+    "execution_elapsed_seconds": 17.280018565998034,
+    "xeb_score": 0.2127733669326637,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.213 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 11,
+    "t_commit": "2026-09-28T15:35:52.726048+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505958,
+    "drand_randomness_hex": "f4c8d975926e0ef1b375d4a46e108748d42b8a13c96d8cc27840946aaec73d82",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8ipbg95ks73eghr9g",
+    "submitted_at": "2026-09-28T15:36:05.948687+00:00",
+    "t_result": "2026-09-28T15:36:12.223714+00:00",
+    "latency_commit_to_submit_seconds": 13.222639,
+    "execution_elapsed_seconds": 8.834947898998507,
+    "xeb_score": 0.26458015878792374,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.265 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 12,
+    "t_commit": "2026-09-28T15:36:12.935921+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505959,
+    "drand_randomness_hex": "9d52c104a964db11d93e6b9bbf7a628d5b4271a60a8bffbb4a481634093fe099",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8iuahcrkc73dtqns0",
+    "submitted_at": "2026-09-28T15:36:25.949335+00:00",
+    "t_result": "2026-09-28T15:36:32.323317+00:00",
+    "latency_commit_to_submit_seconds": 13.013414,
+    "execution_elapsed_seconds": 8.663473994001833,
+    "xeb_score": 0.1575749396020889,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.158 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 13,
+    "t_commit": "2026-09-28T15:36:33.025191+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505959,
+    "drand_randomness_hex": "9d52c104a964db11d93e6b9bbf7a628d5b4271a60a8bffbb4a481634093fe099",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8j3bg95ks73eghrkg",
+    "submitted_at": "2026-09-28T15:36:45.838877+00:00",
+    "t_result": "2026-09-28T15:36:53.051038+00:00",
+    "latency_commit_to_submit_seconds": 12.813686,
+    "execution_elapsed_seconds": 9.59955673800141,
+    "xeb_score": 0.17349909795037077,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.173 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 14,
+    "t_commit": "2026-09-28T15:36:53.762948+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505960,
+    "drand_randomness_hex": "1b65798547feb3867424025302c51984b9e7eb2eb14dbf9b9b84abe23684ce0f",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8j8jg95ks73eghrr0",
+    "submitted_at": "2026-09-28T15:37:07.169965+00:00",
+    "t_result": "2026-09-28T15:37:17.658749+00:00",
+    "latency_commit_to_submit_seconds": 13.407017,
+    "execution_elapsed_seconds": 13.445622670999,
+    "xeb_score": 0.18938967519744376,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.189 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 15,
+    "t_commit": "2026-09-28T15:37:18.345910+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505961,
+    "drand_randomness_hex": "6196b5af4b1417b122dd12934c921eb7d344a1058be904036fe345a933191445",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8jf5vr3kc73el47a0",
+    "submitted_at": "2026-09-28T15:37:32.565843+00:00",
+    "t_result": "2026-09-28T15:37:39.410739+00:00",
+    "latency_commit_to_submit_seconds": 14.219933,
+    "execution_elapsed_seconds": 9.757245042997965,
+    "xeb_score": 0.17438266284877613,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.174 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 16,
+    "t_commit": "2026-09-28T15:37:40.116478+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505962,
+    "drand_randomness_hex": "f0fab2159cbfcea9b9a4b8cb57160d6ec00f69b969cc44f1c8955b3ca33d21f0",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8jkdvr3kc73el47gg",
+    "submitted_at": "2026-09-28T15:37:53.386771+00:00",
+    "t_result": "2026-09-28T15:38:03.848791+00:00",
+    "latency_commit_to_submit_seconds": 13.270293,
+    "execution_elapsed_seconds": 13.19689151199782,
+    "xeb_score": 0.20341819090117408,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.203 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 17,
+    "t_commit": "2026-09-28T15:38:04.564335+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505963,
+    "drand_randomness_hex": "e426bfb78d4e5eaa900ba0042339b5579a35b9148ba0f553a3722c7a6cdae86c",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8js3g95ks73eghsm0",
+    "submitted_at": "2026-09-28T15:38:25.192688+00:00",
+    "t_result": "2026-09-28T15:38:31.374210+00:00",
+    "latency_commit_to_submit_seconds": 20.628353,
+    "execution_elapsed_seconds": 8.632506676000048,
+    "xeb_score": 0.22710362654337657,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.227 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 18,
+    "t_commit": "2026-09-28T15:38:32.065215+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505963,
+    "drand_randomness_hex": "e426bfb78d4e5eaa900ba0042339b5579a35b9148ba0f553a3722c7a6cdae86c",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8k15vr3kc73el4840",
+    "submitted_at": "2026-09-28T15:38:44.933619+00:00",
+    "t_result": "2026-09-28T15:38:50.882092+00:00",
+    "latency_commit_to_submit_seconds": 12.868404,
+    "execution_elapsed_seconds": 8.449222368002665,
+    "xeb_score": 0.19846708434337001,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.198 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 19,
+    "t_commit": "2026-09-28T15:38:51.593475+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505964,
+    "drand_randomness_hex": "54c3a5599f82c1605e0552f8bf313fb1f4048158cc53f92b87b2a22104710c94",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8k62hcrkc73dtqpf0",
+    "submitted_at": "2026-09-28T15:39:05.098273+00:00",
+    "t_result": "2026-09-28T15:39:12.084404+00:00",
+    "latency_commit_to_submit_seconds": 13.504798,
+    "execution_elapsed_seconds": 9.800425256999006,
+    "xeb_score": 0.5717431550436303,
+    "accepted": true,
+    "rejection_reason": null,
+    "seed_id": "b8574130-fd6e-4f0c-9acc-317820671f2f",
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 20,
+    "t_commit": "2026-09-28T15:39:13.375871+00:00",
+    "block_height": 969017,
+    "block_hash": "00000000000000000000db677c3bdd3d0b5985246b13f611cbad26a48101f020",
+    "circuit_seed": 384762724,
+    "drand_round": 6505965,
+    "drand_randomness_hex": "7b2576fb2c01cded86b94eb229329c58e76a9d174b97ae052a7f96dbd6a87312",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8kbtvr3kc73el48j0",
+    "submitted_at": "2026-09-28T15:39:27.529543+00:00",
+    "t_result": "2026-09-28T15:39:34.913331+00:00",
+    "latency_commit_to_submit_seconds": 14.153672,
+    "execution_elapsed_seconds": 10.650850990001345,
+    "xeb_score": 0.20672702886417338,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.207 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 1,
+    "t_commit": "2026-09-28T15:44:24.620808+00:00",
+    "block_height": 969018,
+    "block_hash": "00000000000000000001af76907ad6404ac22d4f8c14c9b10420fd67d4d09159",
+    "circuit_seed": 3152099918,
+    "drand_round": 6505975,
+    "drand_randomness_hex": "290da0c6f6a6f64d0575aef28585a1438a524f1c1f633cf25b4bcf11c5599844",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8mq5vr3kc73el4bd0",
+    "submitted_at": "2026-09-28T15:44:40.997645+00:00",
+    "t_result": "2026-09-28T15:44:50.715653+00:00",
+    "latency_commit_to_submit_seconds": 16.376837,
+    "execution_elapsed_seconds": 12.601327558000776,
+    "xeb_score": 0.1830694181329351,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.183 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 2,
+    "t_commit": "2026-09-28T15:44:51.527712+00:00",
+    "block_height": 969018,
+    "block_hash": "00000000000000000001af76907ad6404ac22d4f8c14c9b10420fd67d4d09159",
+    "circuit_seed": 3152099918,
+    "drand_round": 6505976,
+    "drand_randomness_hex": "4064d8cccca7cb3edc20df13d5363c5b84b3fea8250dc0a388cf8d2f30f9a468",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8n0rg95ks73egi0fg",
+    "submitted_at": "2026-09-28T15:45:07.739499+00:00",
+    "t_result": "2026-09-28T15:45:16.929323+00:00",
+    "latency_commit_to_submit_seconds": 16.211787,
+    "execution_elapsed_seconds": 12.278926336999575,
+    "xeb_score": 0.20236478405693248,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.202 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 3,
+    "t_commit": "2026-09-28T15:45:17.742087+00:00",
+    "block_height": 969018,
+    "block_hash": "00000000000000000001af76907ad6404ac22d4f8c14c9b10420fd67d4d09159",
+    "circuit_seed": 3152099918,
+    "drand_round": 6505977,
+    "drand_randomness_hex": "5da69e2e9c7664c20503f365de88cfd02253c76052190c9b0f05ca720dad0943",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8n72hcrkc73dtqt8g",
+    "submitted_at": "2026-09-28T15:45:32.382311+00:00",
+    "t_result": "2026-09-28T15:45:38.743644+00:00",
+    "latency_commit_to_submit_seconds": 14.640224,
+    "execution_elapsed_seconds": 9.204345424001076,
+    "xeb_score": 0.19897902091605268,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.199 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 4,
+    "t_commit": "2026-09-28T15:45:39.554318+00:00",
+    "block_height": 969018,
+    "block_hash": "00000000000000000001af76907ad6404ac22d4f8c14c9b10420fd67d4d09159",
+    "circuit_seed": 3152099918,
+    "drand_round": 6505978,
+    "drand_randomness_hex": "5c86bf274b077510c07967fcc943684686a87f44ad3e04e111dbefa96fbe3de1",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8nctvr3kc73el4c0g",
+    "submitted_at": "2026-09-28T15:45:55.747905+00:00",
+    "t_result": "2026-09-28T15:46:03.829885+00:00",
+    "latency_commit_to_submit_seconds": 16.193587,
+    "execution_elapsed_seconds": 11.261407710997446,
+    "xeb_score": 0.607149253770005,
+    "accepted": true,
+    "rejection_reason": null,
+    "seed_id": "e677e34c-2ef4-4d0f-bfc1-62fc1fb3955c",
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 5,
+    "t_commit": "2026-09-28T15:46:04.743899+00:00",
+    "block_height": 969019,
+    "block_hash": "00000000000000000000e2f6ee3ad679893cb6cb81cb6192ca7cd320e258dfee",
+    "circuit_seed": 4191696852,
+    "drand_round": 6505979,
+    "drand_randomness_hex": "31bcbb332a50477ca914258587d5cbbdb3602cd171d68433963870c857303e64",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8nirg95ks73egi160",
+    "submitted_at": "2026-09-28T15:46:19.592380+00:00",
+    "t_result": "2026-09-28T15:46:30.454517+00:00",
+    "latency_commit_to_submit_seconds": 14.848481,
+    "execution_elapsed_seconds": 13.82558283400067,
+    "xeb_score": 0.3245068633305179,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.325 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 6,
+    "t_commit": "2026-09-28T15:46:31.265157+00:00",
+    "block_height": 969019,
+    "block_hash": "00000000000000000000e2f6ee3ad679893cb6cb81cb6192ca7cd320e258dfee",
+    "circuit_seed": 4191696852,
+    "drand_round": 6505979,
+    "drand_randomness_hex": "31bcbb332a50477ca914258587d5cbbdb3602cd171d68433963870c857303e64",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8nplvr3kc73el4chg",
+    "submitted_at": "2026-09-28T15:46:47.149911+00:00",
+    "t_result": "2026-09-28T15:46:53.190556+00:00",
+    "latency_commit_to_submit_seconds": 15.884754,
+    "execution_elapsed_seconds": 8.502153501001885,
+    "xeb_score": 0.2634245099462076,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.263 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 7,
+    "t_commit": "2026-09-28T15:46:53.998208+00:00",
+    "block_height": 969019,
+    "block_hash": "00000000000000000000e2f6ee3ad679893cb6cb81cb6192ca7cd320e258dfee",
+    "circuit_seed": 4191696852,
+    "drand_round": 6505980,
+    "drand_randomness_hex": "66dc98adaf9aed7e2825d5da5c1c940d0c775c72caec06067a65f18bca9ab019",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8nvahcrkc73dtquag",
+    "submitted_at": "2026-09-28T15:47:09.661954+00:00",
+    "t_result": "2026-09-28T15:47:16.643361+00:00",
+    "latency_commit_to_submit_seconds": 15.663746,
+    "execution_elapsed_seconds": 9.834255052002845,
+    "xeb_score": 0.2688984393696676,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.269 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 8,
+    "t_commit": "2026-09-28T15:47:17.553371+00:00",
+    "block_height": 969019,
+    "block_hash": "00000000000000000000e2f6ee3ad679893cb6cb81cb6192ca7cd320e258dfee",
+    "circuit_seed": 4191696852,
+    "drand_round": 6505981,
+    "drand_randomness_hex": "d215faa51b6ed91ebbe5d0d362f442f34ecf75ddc75b4c857161fb1fe3c3428d",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8o5ahcrkc73dtquhg",
+    "submitted_at": "2026-09-28T15:47:34.138267+00:00",
+    "t_result": "2026-09-28T15:47:53.319527+00:00",
+    "latency_commit_to_submit_seconds": 16.584896,
+    "execution_elapsed_seconds": 21.916896872000507,
+    "xeb_score": 0.2838947658894495,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.284 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 9,
+    "t_commit": "2026-09-28T15:47:54.318611+00:00",
+    "block_height": 969019,
+    "block_hash": "00000000000000000000e2f6ee3ad679893cb6cb81cb6192ca7cd320e258dfee",
+    "circuit_seed": 4191696852,
+    "drand_round": 6505982,
+    "drand_randomness_hex": "26da0b88b25b71eaed1fb61d8e9aa4752211bf1222968c9e6efc12195c190421",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8ofahcrkc73dtqv0g",
+    "submitted_at": "2026-09-28T15:48:14.470373+00:00",
+    "t_result": "2026-09-28T15:48:20.539000+00:00",
+    "latency_commit_to_submit_seconds": 20.151762,
+    "execution_elapsed_seconds": 9.741469399999914,
+    "xeb_score": 0.21862724651830168,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.219 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 10,
+    "t_commit": "2026-09-28T15:48:21.353252+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505984,
+    "drand_randomness_hex": "a8b739c4d83f307442daacfebe8c76d5f920fd69b412bad08a6786be085cd363",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8olbg95ks73egi2gg",
+    "submitted_at": "2026-09-28T15:48:37.420440+00:00",
+    "t_result": "2026-09-28T15:49:02.810575+00:00",
+    "latency_commit_to_submit_seconds": 16.067188,
+    "execution_elapsed_seconds": 28.13172657299947,
+    "xeb_score": 0.2305070187371021,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.231 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 11,
+    "t_commit": "2026-09-28T15:49:03.743454+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505984,
+    "drand_randomness_hex": "a8b739c4d83f307442daacfebe8c76d5f920fd69b412bad08a6786be085cd363",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8p0dvr3kc73el4e6g",
+    "submitted_at": "2026-09-28T15:49:21.660831+00:00",
+    "t_result": "2026-09-28T15:49:29.969506+00:00",
+    "latency_commit_to_submit_seconds": 17.917377,
+    "execution_elapsed_seconds": 11.264944323000236,
+    "xeb_score": 0.6149965498309733,
+    "accepted": true,
+    "rejection_reason": null,
+    "seed_id": "e082dd2f-6300-424a-9319-7a7e23e7683e",
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 12,
+    "t_commit": "2026-09-28T15:49:30.982901+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505985,
+    "drand_randomness_hex": "149142b9fd3a151e180cc690e816bf83d11235b9f6dcacab8ad7b8a503367a10",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8p7bg95ks73egi3ag",
+    "submitted_at": "2026-09-28T15:49:50.126994+00:00",
+    "t_result": "2026-09-28T15:49:56.097073+00:00",
+    "latency_commit_to_submit_seconds": 19.144093,
+    "execution_elapsed_seconds": 8.825571491997835,
+    "xeb_score": 0.2223326964670469,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.222 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 13,
+    "t_commit": "2026-09-28T15:49:57.197663+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505986,
+    "drand_randomness_hex": "67d6af4e6114834129d12191e9a560638c9d28d766bb9f73284222a6d65fd8ad",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8pdrg95ks73egi3jg",
+    "submitted_at": "2026-09-28T15:50:15.418135+00:00",
+    "t_result": "2026-09-28T15:50:24.669713+00:00",
+    "latency_commit_to_submit_seconds": 18.220472,
+    "execution_elapsed_seconds": 12.104791318000935,
+    "xeb_score": 0.2506063492078443,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.251 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 14,
+    "t_commit": "2026-09-28T15:50:25.557201+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505987,
+    "drand_randomness_hex": "972a193be041a45e46bcc15bed3eefb55d5798907949e51901c43fa1af0d7a2c",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8pk5vr3kc73el4f30",
+    "submitted_at": "2026-09-28T15:50:40.711016+00:00",
+    "t_result": "2026-09-28T15:50:47.070922+00:00",
+    "latency_commit_to_submit_seconds": 15.153815,
+    "execution_elapsed_seconds": 8.80512182000166,
+    "xeb_score": 0.20520796511206996,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.205 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 15,
+    "t_commit": "2026-09-28T15:50:47.882471+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505988,
+    "drand_randomness_hex": "fc00e82edaaf33676711aa0a40e4e42abb9b3ed452b8cc1b5c774d539b77d7ee",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8ppqhcrkc73dtr0g0",
+    "submitted_at": "2026-09-28T15:51:03.648844+00:00",
+    "t_result": "2026-09-28T15:51:15.777372+00:00",
+    "latency_commit_to_submit_seconds": 15.766373,
+    "execution_elapsed_seconds": 15.293134358002135,
+    "xeb_score": 0.6882229740703083,
+    "accepted": true,
+    "rejection_reason": null,
+    "seed_id": "a48db0c8-05cf-4ac7-b585-135e29775543",
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 16,
+    "t_commit": "2026-09-28T15:51:16.554730+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505989,
+    "drand_randomness_hex": "b9c2b61ab4d173b9613da344a49ef4736d480e6e2a77ffc9f2a7208ba3b16387",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8q1bojkfs738qbad0",
+    "submitted_at": "2026-09-28T15:51:33.242625+00:00",
+    "t_result": "2026-09-28T15:51:39.583417+00:00",
+    "latency_commit_to_submit_seconds": 16.687895,
+    "execution_elapsed_seconds": 9.092371653001464,
+    "xeb_score": 0.19336425287167391,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.193 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 17,
+    "t_commit": "2026-09-28T15:51:40.516531+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505990,
+    "drand_randomness_hex": "6c60f6d8674bcca73b5a845fd4289bac8305dfd46e3713baaf6744799817dc3e",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8q7lvr3kc73el4fsg",
+    "submitted_at": "2026-09-28T15:51:58.740417+00:00",
+    "t_result": "2026-09-28T15:52:19.887421+00:00",
+    "latency_commit_to_submit_seconds": 18.223886,
+    "execution_elapsed_seconds": 23.90095804000157,
+    "xeb_score": 0.2586694033792247,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.259 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 18,
+    "t_commit": "2026-09-28T15:52:20.756058+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505991,
+    "drand_randomness_hex": "a8b1432fb2c4a02b77e98e7deaa057054d09251d0f9d6112cc08a97e82fbbe71",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8qh5vr3kc73el4g9g",
+    "submitted_at": "2026-09-28T15:52:37.244697+00:00",
+    "t_result": "2026-09-28T15:52:43.498944+00:00",
+    "latency_commit_to_submit_seconds": 16.488639,
+    "execution_elapsed_seconds": 9.927508540000417,
+    "xeb_score": 0.2007479687854874,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.201 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 19,
+    "t_commit": "2026-09-28T15:52:44.312319+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505992,
+    "drand_randomness_hex": "b699d28b06bfd83ee3cb2a50a235c200e1b4de2ee43050e633723532c52ae0c7",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8qn3g95ks73egi550",
+    "submitted_at": "2026-09-28T15:53:01.305466+00:00",
+    "t_result": "2026-09-28T15:53:07.769410+00:00",
+    "latency_commit_to_submit_seconds": 16.993147,
+    "execution_elapsed_seconds": 9.522953132000112,
+    "xeb_score": 0.16305963925817535,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.163 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
+  },
+  {
+    "attempt": 20,
+    "t_commit": "2026-09-28T15:53:08.581240+00:00",
+    "block_height": 969020,
+    "block_hash": "000000000000000000019103761ba98bb0f8635188ab6f2ea26f870d0d1ff9b4",
+    "circuit_seed": 3627834010,
+    "drand_round": 6505993,
+    "drand_randomness_hex": "df3d87f2cbcf4e85b80bfef0bfa963cc9310a1d3d77d5bb80c0b06df6b496ef7",
+    "backend_name": "ibm_marrakesh",
+    "backend_selection_candidates": [
+      "ibm_marrakesh",
+      "ibm_kingston",
+      "ibm_fez"
+    ],
+    "backend_selection_layout_errors": {
+      "ibm_marrakesh": 0.00222090407843002,
+      "ibm_kingston": 0.0027177339499497894,
+      "ibm_fez": 0.004493181967707908
+    },
+    "num_qubits": 8,
+    "depth": 16,
+    "shots": 2000,
+    "job_id": "dat8qttvr3kc73el4gng",
+    "submitted_at": "2026-09-28T15:53:28.136399+00:00",
+    "t_result": "2026-09-28T15:53:37.977090+00:00",
+    "latency_commit_to_submit_seconds": 19.555159,
+    "execution_elapsed_seconds": 12.184270156998537,
+    "xeb_score": 0.23361362708717737,
+    "accepted": false,
+    "rejection_reason": "XEB score 0.234 fuera del rango aceptable [0.5, 1.5] — el circuito no pasa el control de calidad, no se valida una semilla a partir de él.",
+    "seed_id": null,
+    "protocol_version": "D22-calibration-select",
+    "later_invalidated": false
   }
 ]
