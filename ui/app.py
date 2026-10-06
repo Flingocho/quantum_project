@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import base64
 import math
+import secrets
 import sys
 from pathlib import Path
 
@@ -2238,9 +2239,42 @@ with tab_b3:
         st.markdown(
             "Defendemos la foto infectada votando entre muchas copias con "
             "ruido Gaussiano añadido. Ese ruido **no es genérico**: sale del "
-            "DRBG del Bloque 2, sembrado con una semilla validada por XEB real de "
-            "la reserva — el cierre del círculo completo del proyecto."
+            "DRBG del Bloque 2, sembrado con una semilla validada por XEB."
         )
+
+        demo_mode_label = st.radio(
+            "Modo de esta demostración",
+            options=[
+                "🎭 Ensayo — semilla nueva en simulador, no toca la reserva",
+                "🔴 Real — consume una semilla de hardware cuántico de la reserva",
+            ],
+            index=0,
+            key="dp_demo_mode",
+            help=(
+                "La reserva tiene un número limitado de semillas validadas "
+                "en hardware real de IBM (ver seed_pool/README.md) — cada "
+                "clic en 'Defender' en modo Real gasta una, sin poder "
+                "recuperarla. Usa Ensayo para practicar todo lo que haga "
+                "falta antes de la presentación real; cambia a Real solo "
+                "para la presentación en sí."
+            ),
+        )
+        demo_mode_real = demo_mode_label.startswith("🔴")
+        if demo_mode_real:
+            st.error(
+                "🔴 **MODO REAL** — el próximo clic en \"Defender\" consumirá, "
+                "de forma permanente, una semilla real de la reserva de "
+                "hardware cuántico.",
+                icon=":material/warning:",
+            )
+        else:
+            st.success(
+                "🎭 **MODO ENSAYO** — cada clic genera una semilla nueva en "
+                "simulador ideal (todavía validada por XEB, mismo mecanismo "
+                "de extracción), sin tocar ni consumir la reserva de "
+                "hardware real. Ensaya todas las veces que quieras.",
+                icon=":material/theater_comedy:",
+            )
 
         if "dp_noise_result_msg" in st.session_state:
             st.success(
@@ -2253,21 +2287,29 @@ with tab_b3:
         )
         defense_unconsumed = [m for m in defense_seeds_meta if not m["consumed"]]
 
-        if not defense_unconsumed:
-            st.info(
-                "No hay semillas disponibles en la reserva del Bloque 2 para "
-                "generar el ruido de defensa. Sube al Bloque 2 y valida "
-                "una semilla primero.",
-                icon=":material/vpn_key:",
-            )
-        else:
-            defense_options = {
-                f"{m['id'][:8]}… (XEB {m['xeb_score']:.3f})": m["id"] for m in defense_unconsumed
-            }
-            defense_selected_label = st.selectbox(
-                "Semilla validada por XEB a consumir para generar el ruido de defensa",
-                options=list(defense_options),
-            )
+        defense_selected_seed_id = None
+        defense_ready = True
+        if demo_mode_real:
+            if not defense_unconsumed:
+                st.info(
+                    "No hay semillas disponibles en la reserva del Bloque 2 "
+                    "para generar el ruido de defensa. Sube al Bloque 2 y "
+                    "valida una semilla primero, o cambia a modo Ensayo.",
+                    icon=":material/vpn_key:",
+                )
+                defense_ready = False
+            else:
+                defense_options = {
+                    f"{m['id'][:8]}… (XEB {m['xeb_score']:.3f})": m["id"]
+                    for m in defense_unconsumed
+                }
+                defense_selected_label = st.selectbox(
+                    "Semilla validada por XEB a consumir para generar el ruido de defensa",
+                    options=list(defense_options),
+                )
+                defense_selected_seed_id = defense_options[defense_selected_label]
+
+        if defense_ready:
             col_sigma, col_samples = st.columns(2)
             with col_sigma:
                 defense_sigma = st.slider(
@@ -2304,15 +2346,77 @@ with tab_b3:
             )
 
             if defend_clicked:
-                defense_seed_id = defense_options[defense_selected_label]
-                defense_seed_meta = next(
-                    m for m in defense_unconsumed if m["id"] == defense_seed_id
-                )
-                with st.spinner(
-                    f"Consumiendo la semilla `{defense_seed_id[:8]}…` y votando "
-                    f"entre {defense_num_samples} copias ruidosas..."
-                ):
-                    defense_bits = defense_store.consume(defense_seed_id)
+                if demo_mode_real:
+                    defense_seed_id = defense_selected_seed_id
+                    defense_seed_meta = next(
+                        m for m in defense_unconsumed if m["id"] == defense_seed_id
+                    )
+                    spinner_msg = (
+                        f"Consumiendo la semilla `{defense_seed_id[:8]}…` y "
+                        f"votando entre {defense_num_samples} copias ruidosas..."
+                    )
+                else:
+                    spinner_msg = (
+                        "Generando una semilla de ensayo en simulador ideal "
+                        f"y votando entre {defense_num_samples} copias ruidosas..."
+                    )
+
+                with st.spinner(spinner_msg):
+                    if demo_mode_real:
+                        defense_bits = defense_store.consume(defense_seed_id)
+                    else:
+                        # Semilla de ensayo: mismo mecanismo de validación
+                        # por XEB que el resto del pipeline (Bloque 1 +
+                        # extract_xeb_validated_seed), pero contra
+                        # AerSimulator ideal y sin pasar por SeedStore — no
+                        # se persiste ni se cuenta contra la reserva real
+                        # (ver la 8ª revisión externa: "modo ensayo" pedido
+                        # explícitamente para dejar de gastar la reserva en
+                        # cada práctica). Con shots=2000 el XEB de un
+                        # circuito ideal (sin ruido) tiene varianza
+                        # suficiente como para caer fuera de [0.5, 1.5] de
+                        # vez en cuando (visto en la práctica: 1.958 en una
+                        # corrida) — reintentar con una semilla de circuito
+                        # nueva es correcto aquí, a diferencia de la
+                        # reserva real (D18): esta semilla nunca se
+                        # persiste ni se cuenta como evidencia de nada, es
+                        # puro material de ensayo desechable.
+                        rehearsal_seed = None
+                        for _ in range(5):
+                            rehearsal_circuit_seed = secrets.randbelow(2**31 - 1)
+                            rehearsal_result = run_experiment_isolated(
+                                num_qubits=8, depth=16, shots=2000,
+                                seed=rehearsal_circuit_seed, seed_source="manual",
+                            )
+                            try:
+                                rehearsal_seed = extract_xeb_validated_seed(
+                                    counts=rehearsal_result["counts"],
+                                    xeb_score=rehearsal_result["xeb_score"],
+                                    num_qubits=8,
+                                    depth=16,
+                                    backend_name="aer_simulator (modo ensayo, no persistida)",
+                                    circuit_seed_source="manual",
+                                )
+                                break
+                            except SeedExtractionError:
+                                continue
+                        if rehearsal_seed is None:
+                            st.error(
+                                "No se pudo generar una semilla de ensayo "
+                                "válida tras varios intentos (XEB fuera de "
+                                "rango repetidamente) — pulsa \"Defender\" "
+                                "de nuevo.",
+                                icon=":material/error:",
+                            )
+                            st.stop()
+                        defense_seed_id = rehearsal_seed.id
+                        defense_seed_meta = {
+                            "id": rehearsal_seed.id,
+                            "xeb_score": rehearsal_seed.xeb_score,
+                            "created_at": rehearsal_seed.created_at,
+                        }
+                        defense_bits = rehearsal_seed.bits
+
                     defense_drbg = HmacDrbg(entropy=defense_bits)
                     smoothing_result = randomized_smoothing_predict(
                         dp_model,
@@ -2331,14 +2435,23 @@ with tab_b3:
                     defense_num_samples,
                 )
                 # Se guarda para poder expandir el mismo material de semilla
-                # más adelante (radio certificado) sin consumir una segunda
-                # semilla de la reserva — coherente con D5: una semilla
-                # validada por XEB se expande con el DRBG tanto como haga falta.
+                # más adelante (radio certificado, ataque adaptativo) sin
+                # consumir una segunda semilla de la reserva — coherente
+                # con D5: una semilla validada por XEB se expande con el
+                # DRBG tanto como haga falta.
                 st.session_state["dp_smoothing_seed_bits"] = defense_bits
+                st.session_state["dp_smoothing_demo_mode_real"] = demo_mode_real
                 st.session_state["dp_certify_result"] = None
+                st.session_state["dp_eot_result"] = None
                 st.session_state["dp_noise_result_msg"] = (
-                    f"Semilla `{defense_seed_id[:8]}…` consumida (marcada como "
-                    "gastada) para generar el ruido de defensa."
+                    f"Semilla real `{defense_seed_id[:8]}…` consumida "
+                    "(marcada como gastada) para generar el ruido de "
+                    "defensa."
+                    if demo_mode_real
+                    else
+                    f"Semilla de ensayo `{defense_seed_id[:8]}…` generada en "
+                    "simulador (no persistida, no cuenta contra la reserva "
+                    "real) para generar el ruido de defensa."
                 )
                 st.rerun()
 
@@ -2351,15 +2464,27 @@ with tab_b3:
             and smoothing_params[0] == picked_idx
         ):
             _, used_seed_id, used_sigma, used_num_samples = smoothing_params
+            used_mode_real = st.session_state.get("dp_smoothing_demo_mode_real", True)
 
-            st.info(
-                f"Semilla validada por XEB usada: `{used_seed_id[:8]}…` "
-                f"(XEB score {smoothing_seed_meta['xeb_score']:.3f}, validada por XEB "
-                f"el {smoothing_seed_meta['created_at'][:19]}) — sembró el DRBG "
-                f"del Bloque 2 que generó el ruido de las "
-                f"{used_num_samples} copias.",
-                icon=":material/vpn_key:",
-            )
+            if used_mode_real:
+                st.info(
+                    f"Semilla validada por XEB usada: `{used_seed_id[:8]}…` "
+                    f"(XEB score {smoothing_seed_meta['xeb_score']:.3f}, validada por XEB "
+                    f"el {smoothing_seed_meta['created_at'][:19]}) — de la "
+                    "reserva de hardware real, ya consumida — sembró el "
+                    f"DRBG del Bloque 2 que generó el ruido de las "
+                    f"{used_num_samples} copias.",
+                    icon=":material/vpn_key:",
+                )
+            else:
+                st.warning(
+                    f"🎭 Semilla de **ensayo** usada: `{used_seed_id[:8]}…` "
+                    f"(XEB score {smoothing_seed_meta['xeb_score']:.3f}, "
+                    "simulador ideal, no persistida ni consumida de la "
+                    "reserva real) — sembró el DRBG del Bloque 2 que generó "
+                    f"el ruido de las {used_num_samples} copias.",
+                    icon=":material/theater_comedy:",
+                )
 
             col_noisy_example, col_votes = st.columns([1, 2])
             with col_noisy_example:
@@ -2516,6 +2641,150 @@ with tab_b3:
                     "randomness auditable frente a un buen CSPRNG — lo que "
                     "aporta la randomness auditable es que la procedencia "
                     "de este ruido es auditable, no el valor del radio en sí."
+                )
+
+            # ---------------------------------------------------------
+            # Paso 3b — el ataque adaptativo: EOT-PGD
+            # ---------------------------------------------------------
+            st.divider()
+            st.markdown("##### 3b. El ataque adaptativo — EOT-PGD")
+            st.markdown(
+                "El ataque del paso 2 optimizó la perturbación contra el "
+                "modelo **sin ruido** — nunca tuvo en cuenta esta defensa al "
+                "calcularse (ver 'Alcance real de la contribución' en "
+                "`project.md`). **EOT-PGD** (Athalye et al., 2018 — "
+                "*Expectation over Transformation*, el mismo mecanismo que "
+                "SmoothAdv, Salman et al., 2019) corrige eso: en cada paso "
+                "promedia el gradiente sobre varias copias con ruido "
+                "fresco, al mismo sigma que usa la defensa — optimiza la "
+                "perturbación *sabiendo* que se va a votar sobre copias "
+                "ruidosas, no contra la imagen limpia."
+            )
+            st.caption(
+                "El atacante usa su propio ruido (`torch.randn`) para "
+                "estimar el gradiente — no necesita adivinar ni conocer la "
+                "semilla ni el estado del DRBG del defensor, solo sigma, "
+                "que es público por diseño. Es exactamente el modelo de "
+                "amenaza frente al que randomized smoothing certifica: un "
+                "atacante que conoce el algoritmo por completo, pero no la "
+                "semilla."
+            )
+            eot_clicked = st.button(
+                "Lanzar el ataque adaptativo (EOT-PGD)",
+                icon=":material/warning:",
+            )
+            if eot_clicked:
+                from dp_smoothing.eot_attack import eot_pgd_targeted_attack
+
+                with st.spinner(
+                    "Optimizando la perturbación EOT-PGD (50 pasos, 16 "
+                    "copias con ruido por paso) y votando de nuevo..."
+                ):
+                    eot_attacked_image = eot_pgd_targeted_attack(
+                        dp_model,
+                        picked_image,
+                        target_label=shown_target,
+                        sigma=used_sigma,
+                        epsilon=shown_epsilon,
+                        alpha=shown_epsilon / 10,
+                        steps=50,
+                        samples_per_step=16,
+                    )
+                    eot_l2 = torch.linalg.norm(
+                        (eot_attacked_image - picked_image).flatten(), ord=2
+                    ).item()
+                    eot_bits = st.session_state["dp_smoothing_seed_bits"]
+                    eot_drbg = HmacDrbg(
+                        entropy=eot_bits, personalization=b"eot-adaptive-vote"
+                    )
+                    eot_vote = randomized_smoothing_predict(
+                        dp_model,
+                        eot_attacked_image,
+                        eot_drbg.generate,
+                        sigma=used_sigma,
+                        num_samples=used_num_samples,
+                        num_examples=0,
+                    )
+                st.session_state["dp_eot_result"] = {
+                    "image": eot_attacked_image,
+                    "l2": eot_l2,
+                    "vote": eot_vote,
+                }
+                st.rerun()
+
+            eot_state = st.session_state.get("dp_eot_result")
+            if eot_state is not None:
+                eot_vote = eot_state["vote"]
+                col_eot_img, col_eot_votes = st.columns([1, 2])
+                with col_eot_img:
+                    _render_centered_panel(
+                        "EOT-PGD (adaptativo)",
+                        _face_tensor_to_png(eot_state["image"]),
+                        f"L2={eot_state['l2']:.3f} (no adaptativo: "
+                        f"{attack_l2_for_compare:.3f})"
+                        if attack_l2_for_compare is not None
+                        else f"L2={eot_state['l2']:.3f}",
+                    )
+                with col_eot_votes:
+                    eot_sorted_votes = sorted(
+                        eot_vote.votes_per_label.items(), key=lambda kv: -kv[1]
+                    )[:8]
+                    eot_fig = go.Figure(
+                        go.Bar(
+                            x=[f"#{label}" for label, _ in eot_sorted_votes],
+                            y=[count for _, count in eot_sorted_votes],
+                            marker_color=[
+                                "#2ECC71" if label == eot_vote.winning_label else "#EF4444"
+                                for label, _ in eot_sorted_votes
+                            ],
+                        )
+                    )
+                    eot_fig.update_layout(
+                        title=f"Votos bajo EOT-PGD (de {eot_vote.num_samples} copias)",
+                        xaxis_title="Identidad",
+                        yaxis_title="Votos",
+                        xaxis_type="category",
+                        height=280,
+                        margin=dict(t=40, b=40),
+                    )
+                    st.plotly_chart(eot_fig, width='stretch')
+
+                if eot_vote.winning_label == picked_identity:
+                    st.success(
+                        "La defensa resiste incluso al ataque adaptativo: "
+                        f"el voto mayoritario ({eot_vote.winning_votes}/"
+                        f"{eot_vote.num_samples}) sigue siendo Identidad "
+                        f"#{picked_identity}, a este sigma ({used_sigma:.3f}).",
+                        icon=":material/shield:",
+                    )
+                elif eot_vote.winning_label == shown_target:
+                    st.error(
+                        "El ataque adaptativo rompe la defensa: el voto "
+                        "mayoritario pasa a ser la identidad objetivo del "
+                        f"atacante (#{shown_target}) — a diferencia del "
+                        "ataque no adaptativo del paso 2. A este sigma "
+                        f"({used_sigma:.3f}), la defensa no basta frente a "
+                        "un adversario que la conoce y la tiene en cuenta "
+                        "al optimizar.",
+                        icon=":material/dangerous:",
+                    )
+                else:
+                    st.warning(
+                        "El ataque adaptativo rompe el voto correcto, pero "
+                        f"sin llegar a la identidad objetivo (queda en "
+                        f"#{eot_vote.winning_label}).",
+                        icon=":material/gpp_maybe:",
+                    )
+                st.caption(
+                    "Nota honesta: esto no es un fallo del proyecto, es el "
+                    "resultado que predice la literatura (SmoothAdv, Salman "
+                    "et al. 2019) — randomized smoothing certificado "
+                    "necesita un sigma bien calibrado (o reentrenamiento "
+                    "adversario) para resistir a un atacante que conoce la "
+                    "defensa. El paso 2 muestra 'lo que ve un atacante que "
+                    "no conoce la defensa'; este paso muestra 'lo que ve "
+                    "uno que sí la conoce' — ambos son necesarios para "
+                    "entender el alcance real de la protección."
                 )
 
 # =======================================================================

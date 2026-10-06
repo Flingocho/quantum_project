@@ -315,6 +315,14 @@ def test_block3_full_pipeline_validate_attack_defend_no_crash(isolated_seed_stor
     attack_button.click().run(timeout=90)
     assert not at.exception
 
+    # Modo ensayo es el valor por defecto (no consume la reserva) — este
+    # test cierra el círculo real (validar -> consumir), así que cambia
+    # explícitamente a modo Real antes de defender.
+    demo_mode_radio = next(r for r in at.radio if "Modo de esta demostración" in r.label)
+    real_mode_option = next(o for o in demo_mode_radio.options if o.startswith("🔴"))
+    demo_mode_radio.set_value(real_mode_option).run(timeout=30)
+    assert not at.exception
+
     defend_button = next(b for b in at.button if "Defender" in b.label)
     assert not defend_button.disabled, "debería haber una semilla validada por XEB disponible"
     defend_button.click().run(timeout=90)
@@ -326,6 +334,79 @@ def test_block3_full_pipeline_validate_attack_defend_no_crash(isolated_seed_stor
         any("Defensa exitosa" in s.value for s in at.success)
         or any("El ataque sigue funcionando" in e.value for e in at.error)
         or any("tampoco es la" in w.value for w in at.warning)
+    )
+
+
+def test_block3_rehearsal_mode_does_not_consume_reserve(isolated_seed_store):
+    # 8ª revisión externa: "modo ensayo" pedido explícitamente para poder
+    # ensayar el pitch sin gastar semillas reales de la reserva. Por
+    # defecto (sin tocar el radio de modo) debe quedarse en Ensayo.
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=90)
+
+    depth_slider = next(s for s in at.sidebar.slider if "Profundidad" in s.label)
+    depth_slider.set_value(20).run(timeout=30)
+    at.sidebar.button[0].click().run(timeout=60)
+    assert not at.exception
+
+    validate_button = next(b for b in at.button if "Validar" in b.label)
+    validate_button.click().run(timeout=30)
+    assert not at.exception
+
+    from seed_management.store import SeedStore
+
+    unconsumed_before = sum(1 for m in SeedStore().list_metadata() if not m["consumed"])
+    assert unconsumed_before == 1
+
+    attack_button = next(b for b in at.button if "Infectar" in b.label)
+    attack_button.click().run(timeout=90)
+    assert not at.exception
+
+    demo_mode_radio = next(r for r in at.radio if "Modo de esta demostración" in r.label)
+    assert demo_mode_radio.value.startswith("🎭"), "el modo por defecto debe ser Ensayo"
+
+    defend_button = next(b for b in at.button if "Defender" in b.label)
+    defend_button.click().run(timeout=60)
+    assert not at.exception
+    assert any("Semilla de **ensayo** usada" in w.value for w in at.warning)
+
+    unconsumed_after = sum(1 for m in SeedStore().list_metadata() if not m["consumed"])
+    assert unconsumed_after == unconsumed_before, (
+        "el modo ensayo no debe consumir ninguna semilla de la reserva real"
+    )
+
+
+def test_block3_eot_adaptive_attack_button_no_crash(isolated_seed_store):
+    # El ataque adaptativo (EOT-PGD, paso 3b) pedido en varias revisiones
+    # externas — verifica que corre sin crashear tras un ciclo normal de
+    # ataque + defensa, en modo ensayo (más rápido, no toca la reserva).
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=90)
+
+    depth_slider = next(s for s in at.sidebar.slider if "Profundidad" in s.label)
+    depth_slider.set_value(20).run(timeout=30)
+    at.sidebar.button[0].click().run(timeout=60)
+    assert not at.exception
+
+    validate_button = next(b for b in at.button if "Validar" in b.label)
+    validate_button.click().run(timeout=30)
+    assert not at.exception
+
+    attack_button = next(b for b in at.button if "Infectar" in b.label)
+    attack_button.click().run(timeout=90)
+    assert not at.exception
+
+    defend_button = next(b for b in at.button if "Defender" in b.label)
+    defend_button.click().run(timeout=60)
+    assert not at.exception
+
+    eot_button = next(b for b in at.button if "ataque adaptativo" in b.label)
+    eot_button.click().run(timeout=90)
+    assert not at.exception
+    assert (
+        any("resiste incluso al ataque adaptativo" in s.value for s in at.success)
+        or any("rompe la defensa" in e.value for e in at.error)
+        or any("rompe el voto correcto" in w.value for w in at.warning)
     )
 
 
