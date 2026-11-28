@@ -243,3 +243,18 @@ semillas sin consumir que no tenían traza en Rekor (4 de hardware de D22 y
 mismo día; sus entradas del registro se conservan marcadas con
 `later_invalidated` e `invalidation_reason`.
 Ver D23 y D24 en `../DECISIONS.md`.
+
+## Auditorías publicadas (`auditorias/`)
+
+Exportación completa (`SeedStore.export_audit`) de cada semilla D24 ya
+consumida: bits de la semilla, counts, sal, sellos de las TSA, entrada de
+Rekor, ronda de drand y bloque de Bitcoin. Publicarlas es seguro por
+diseño: son semillas consumidas, que nunca se reutilizan (commit-reveal:
+secretas mientras se usan, auditables después). Cualquiera puede
+verificarlas:
+
+```bash
+./.venv/bin/python3 seed_pool/verify_seed.py seed_pool/auditorias/<seed_id>.json
+```
+
+Las semillas sin consumir nunca se exportan: `export_audit` lo impide.
