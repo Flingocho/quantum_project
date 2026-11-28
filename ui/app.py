@@ -387,11 +387,12 @@ def _smoothing_vote_diagram_png() -> bytes:
 @st.cache_data(show_spinner=False)
 def _insider_threat_diagram_png() -> bytes:
     """Randomized smoothing resuelve el problema visible (izquierda) —
-    pero depende de que su ruido sea genuinamente impredecible, lo que
+    pero en un sistema real alguien tiene que generar su ruido, lo que
     señala un punto concreto y señalable, el "origen del ruido"
     (círculo discontinuo), de donde brotan los NUEVOS VECTORES DE
-    ATAQUE (degradar la entropía / filtrar el ruido) — exactamente lo
-    que la randomness auditable cierra (derecha). Compacto y no
+    ATAQUE (hacer el ruido predecible / filtrarlo). La randomness
+    auditable deja rastro del origen de la semilla (derecha); la
+    filtración la frena otra pieza, la reserva cifrada de un solo uso. Compacto y no
     lineal a propósito: un spotlight con ramificación, no una cadena
     recta, para que se lea el salto conceptual "la matemática resuelve
     un problema y abre otro distinto", no un pipeline más."""
@@ -425,7 +426,7 @@ def _insider_threat_diagram_png() -> bytes:
     top_y = 3.45
     node(2.1, top_y, 3.5, 1.05, "Randomized Smoothing", "neutraliza panda, señal\ny gafas con un voto",
          p["good"], 8.8, 6.9)
-    node(7.2, top_y, 4.1, 1.05, "¿Pero de dónde\nsale el ruido?", "tiene que ser\ngenuinamente impredecible",
+    node(7.2, top_y, 4.1, 1.05, "¿Pero de dónde\nsale el ruido?", "¿quién lo controla?",
          p["accent_b"], 8.8, 6.9)
     ax.add_patch(FancyArrowPatch((3.85, top_y), (5.15, top_y), arrowstyle="-|>", mutation_scale=14,
                                   color=p["subtext"], linewidth=1.7, zorder=2))
@@ -440,7 +441,7 @@ def _insider_threat_diagram_png() -> bytes:
             fontsize=8.0, fontweight="bold", zorder=5)
 
     bot_y = 0.68
-    node(4.35, bot_y, 2.85, 0.92, "Degradar\nla entropía", "sigma ≈ 0, sin que se note", p["bad"], 8.2, 6.6)
+    node(4.35, bot_y, 2.85, 0.92, "Hacerlo\npredecible", "semilla fija, sin que se note", p["bad"], 8.2, 6.6)
     node(8.0, bot_y, 2.85, 0.92, "Filtrar el ruido", "a un cómplice, antes del ataque", p["bad"], 8.2, 6.6)
     ax.add_patch(FancyArrowPatch((spot_x - 0.25, spot_y - 0.25), (4.7, bot_y + 0.48), arrowstyle="-|>",
                                   mutation_scale=11, color=p["bad"], linewidth=1.3, linestyle="--", zorder=2))
@@ -449,7 +450,7 @@ def _insider_threat_diagram_png() -> bytes:
     ax.text(6.15, 1.42, "NUEVOS VECTORES DE ATAQUE", ha="center", va="center", color=p["bad"],
             fontsize=7.9, fontweight="bold", style="italic", zorder=4)
 
-    node(11.15, spot_y, 2.55, 1.55, "Randomness\nauditable", "verifica el origen\ndel ruido",
+    node(11.15, spot_y, 2.55, 1.55, "Randomness\nauditable", "deja rastro del\norigen de la semilla",
          p["accent_a"], 8.6, 7.0)
     ax.add_patch(FancyArrowPatch((spot_x + 0.36, spot_y - 0.12), (9.9, spot_y - 0.12), arrowstyle="-|>",
                                   mutation_scale=13, color=p["accent_a"], linewidth=1.8, zorder=2))
@@ -830,10 +831,11 @@ with st.sidebar:
             "La semilla decide qué rotaciones y qué entrelazamiento tiene "
             "el circuito. 'Manual' es solo para desarrollo/reproducibilidad. "
             "'Hash de blockchain' deriva la semilla del último bloque de "
-            "Bitcoin minado — nadie pudo elegirlo ni predecirlo de "
-            "antemano (el coste del proof-of-work lo garantiza), y "
-            "cualquiera puede recalcular el mismo hash y verificar que el "
-            "circuito no se eligió a conveniencia."
+            "Bitcoin minado. El equipo no puede elegir ese hash ni "
+            "conocerlo de antemano, y cualquiera puede recalcularlo y "
+            "verificar que el circuito no se eligió a conveniencia. "
+            "(Un minero sí tiene cierto margen sobre el bloque: sirve "
+            "como compromiso público, no como fuente incorruptible.)"
         ),
     )
     seed_source = "public" if seed_source_label.startswith("Hash") else "manual"
@@ -1017,22 +1019,25 @@ with tab_intro:
     elif _intro_step == 6:
         st.subheader("Pero... ¿quién genera el ruido que te protege?", icon=":material/dark_mode:")
         st.markdown(
-            "Randomized smoothing resuelve el problema visible — pero "
-            "solo protege si el ruido es *genuinamente impredecible*. "
-            "Ahí nace el origen de **nuevos vectores de ataque**: un "
-            "insider con acceso de administrador puede **degradar la "
-            "entropía sin que se note** o **filtrarle el ruido exacto a "
-            "un cómplice**, convirtiendo una defensa aleatoria en una "
-            "predecible."
+            "Randomized smoothing resuelve el problema visible, y su "
+            "garantía matemática no depende de quién genere el ruido. "
+            "Pero en un sistema real alguien tiene que generarlo, y ahí "
+            "nacen **nuevos vectores de ataque**: un insider con acceso "
+            "de administrador puede **hacer el ruido predecible sin que "
+            "se note** o **filtrarle el ruido exacto a un cómplice**. La "
+            "defensa deja de funcionar aunque los números digan lo "
+            "contrario."
         )
         _, col_img, _ = st.columns([1, 5, 1])
         with col_img:
             st.image(_insider_threat_diagram_png(), width="stretch")
         st.caption(
-            "Esto es lo que protege la randomness auditable: no mejora "
-            "los números de smoothing frente a un buen generador "
-            "clásico — cierra la posibilidad de manipular en secreto la "
-            "fuente del ruido."
+            "La randomness auditable no mejora los números de smoothing "
+            "frente a un buen generador clásico. Lo que aporta es un "
+            "rastro auditable de dónde salió cada semilla, así que "
+            "sustituirla en secreto no pasa desapercibido. Contra la "
+            "filtración protege otra pieza: la reserva cifrada de "
+            "semillas de un solo uso (Bloque 2)."
         )
         _, col_cta, _ = st.columns([1, 1.6, 1])
         with col_cta:
@@ -1047,15 +1052,15 @@ with tab_intro:
 with tab_overview:
     st.title("Randomness auditable sobre hardware de IBM", icon=":material/hub:")
     st.caption(
-        "Aleatoriedad auditable por un ordenador cuántico de IBM, usada "
-        "como fuente de ruido para privacidad diferencial (entrenamiento) y "
-        "robustez certificada (inferencia) en un modelo de IA."
+        "Aleatoriedad auditable generada con un ordenador cuántico de IBM, "
+        "usada como fuente de ruido para defender un modelo de "
+        "reconocimiento facial frente a ataques adversarios."
     )
     st.subheader("El pipeline completo, de un vistazo", icon=":material/route:")
     st.markdown(
         "> Reforzamos la seguridad de un sistema de IA frente a ataques "
-        "malintencionados con una fuente de aleatoriedad cuya integridad se "
-        "puede demostrar matemáticamente, en vez de asumir sin más que un "
+        "malintencionados con una fuente de aleatoriedad cuya procedencia "
+        "puede auditar un tercero, en vez de asumir sin más que un "
         "generador de software es honesto."
     )
 
@@ -1105,10 +1110,10 @@ with tab_overview:
         with st.container(border=True):
             st.markdown(":material/verified: **Sí aporta auditabilidad**")
             st.write(
-                "Prueba verificable de que nadie — ni un insider con acceso "
-                "privilegiado al sistema — pudo predecir o manipular ese "
-                "ruido de antemano. Cierra una asunción de confianza que un "
-                "generador clásico no puede demostrar sobre sí mismo."
+                "Un registro auditable de dónde salió cada semilla: qué "
+                "circuito se ejecutó (fijado por un bloque de Bitcoin), en "
+                "qué backend de IBM y cuándo, con qué XEB, y cómo se derivó "
+                "la semilla. Un generador de software no deja ese rastro."
             )
 
     st.subheader("El caso de uso", icon=":material/fingerprint:")
@@ -1158,10 +1163,10 @@ with tab_overview:
                 "formas distintas."
             )
             st.markdown(
-                "- **Degradar la entropía** — sustituye la semilla "
-                "validada por XEB por una casi determinista (sigma≈0). El "
-                "código corre igual, pero la defensa queda inutilizada "
-                "sin que se note en los logs."
+                "- **Degradar el ruido** — sustituye la semilla validada "
+                "por XEB por una fija que él conoce, o baja sigma casi a "
+                "cero. El código corre igual, pero la defensa queda "
+                "inutilizada sin que se note en los logs."
             )
             st.badge(
                 "Pruébalo · sigma al mínimo en Bloque 3",
@@ -1181,10 +1186,12 @@ with tab_overview:
                 color="gray",
             )
             st.caption(
-                "Las dos fallan igual: el XEB valida que la semilla "
-                "usada vino de verdad de ese circuito público — "
-                "degradarla o filtrarla en secreto no pasa "
-                "desapercibido."
+                "Cada una se frena con una pieza distinta. Una semilla "
+                "sustituida no cuadra con su registro auditable (circuito "
+                "fijado por Bitcoin, job de IBM, XEB). La filtración la "
+                "dificulta la reserva cifrada de un solo uso. Sigma es un "
+                "parámetro de configuración, no del generador: la "
+                "auditoría de la semilla no lo cubre."
             )
 
     st.image(_attack_vectors_diagram_png(), width='stretch')
@@ -1347,7 +1354,7 @@ with tab_b1:
             block_height = payload["public_block_height"]
             st.success(
                 f"Circuito derivado del bloque de Bitcoin **#{block_height}** "
-                f"(hash `{block_hash[:16]}…{block_hash[-8:]}`) — nadie pudo elegir "
+                f"(hash `{block_hash[:16]}…{block_hash[-8:]}`) — el equipo no pudo elegir "
                 f"ni predecir este circuito de antemano. Verificable en "
                 f"[blockstream.info/block/{block_hash[:12]}…](https://blockstream.info/block/{block_hash}).",
                 icon=":material/link:",
@@ -2801,15 +2808,15 @@ with tab_conclusion:
 
     st.subheader("La propuesta de valor", icon=":material/verified:")
     st.markdown(
-        "> Usamos un ordenador cuántico de IBM para generar ruido cuya "
-        "honestidad se puede demostrar matemáticamente, y con él "
+        "> Usamos un ordenador cuántico de IBM para generar ruido cuyo "
+        "origen se puede auditar, y con él "
         "defendemos sistemas de reconocimiento facial de los mismos "
         "ataques adversarios que hoy dependen de confiar ciegamente en "
         "el generador."
     )
     st.markdown(
         "#### Cambiamos «confía en que el ruido es aleatorio» "
-        "por «aquí está la prueba física de que lo es».",
+        "por «aquí está de dónde salió, y se puede auditar».",
         text_alignment="center",
     )
 
@@ -2912,8 +2919,8 @@ with tab_conclusion:
     st.subheader("La extensión natural: DP-SGD en entrenamiento", icon=":material/model_training:")
     st.write(
         "Randomized smoothing (este proyecto) y DP-SGD comparten la "
-        "misma tesis — una garantía que depende de que el ruido sea "
-        "genuinamente impredecible — aplicada a dos momentos distintos "
+        "misma pregunta — ¿quién genera el ruido y cómo se comprueba? — "
+        "aplicada a dos momentos distintos "
         "del ciclo de vida del modelo: inferencia aquí, entrenamiento "
         "en DP-SGD. La integración sería la misma idea de este proyecto, "
         "un nivel más abajo: sustituir el generador de ruido interno de "

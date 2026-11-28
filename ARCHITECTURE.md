@@ -3,34 +3,39 @@
 ## Pipeline end-to-end
 
 ```
-Semilla QRNG (Hadamard + medición)
+Semilla pública del circuito (hash de un bloque de Bitcoin)
         │
         ▼
-Circuitos RCS en QPU IBM (Heron / Nighthawk)
+Circuito RCS en QPU IBM (Heron) o AerSimulator
         │
         ▼
 Verificación XEB (cross-entropy benchmarking)
         │
         ▼
+Semilla = SHA-512(counts ‖ ronda de drand ‖ hash de Bitcoin)
+        │
+        ▼
 DRBG sembrado (expande a volumen necesario)
         │
-        ├──────────────┐
-        ▼              ▼
-  Entrenamiento    Inferencia
-  (DP-SGD)         (Randomized Smoothing)
-        │              │
-        ▼              ▼
-  Modelo con        Predicción con
-  privacidad        robustez
-  garantizada       certificada
+        ├──────────────────────────┐
+        ▼                          ▼
+  Inferencia                   Entrenamiento
+  (Randomized Smoothing)       (DP-SGD — solo diseño, D13)
+        │
+        ▼
+  Predicción por voto entre copias
+  ruidosas, más radio certificado
+  (Cohen et al.)
 ```
 
 ## Bloque 1 — Randomness auditable sobre hardware de IBM
 
-**Objetivo de investigación**: comprobar si el esquema de certificación vía
-Random Circuit Sampling (RCS), demostrado originalmente sobre iones
-atrapados (Quantinuum H2-1, Nature 2025, JPMorganChase), se sostiene sobre
-la arquitectura superconductora de IBM.
+**Objetivo**: obtener semillas cuya procedencia se pueda auditar,
+adaptando a hardware de IBM el patrón de Random Circuit Sampling (RCS)
+de Quantinuum/JPMorganChase (Quantinuum H2-1, Nature 2025). Ejecutar XEB
+en hardware superconductor no es una aportación en sí: es rutinario
+desde Google Sycamore (ver D14). La aportación es usar esa fuente para el
+ruido de una defensa clásica de ML.
 
 **Por qué XEB y no el protocolo completo**: el protocolo original de
 Certified Randomness necesita verificación clásica con supercomputadores —
@@ -41,14 +46,16 @@ criptográfica completa", es "evidencia de calidad de muestreo" — así debe
 llamarse en el pitch para no sobre-prometer.
 
 **Parámetros de diseño**:
-- 15–25 qubits, profundidad moderada (10–20 capas de puertas aleatorias de
-  un qubit + entrelazamiento en patrón tipo ajedrez).
+- Diseño inicial: 15–25 qubits, profundidad moderada (10–20 capas de
+  puertas aleatorias de un qubit + entrelazamiento en patrón tipo
+  ajedrez). Lo usado en hardware real es menor: 8–12 qubits, profundidad
+  16–20 (ver `modules/rcs_xeb.md`).
 - El límite de qubits viene dado por la necesidad de simular clásicamente
   la distribución ideal para calcular el XEB score (factible hasta
   ~25–30 qubits con simulación de vector de estado).
-- Elegir backend disponible en el evento (Heron r1/r2 probablemente,
-  Nighthawk si hay acceso premium). Colas de Heron suelen ser más cortas —
-  reservarlo para iteración.
+- Backend: en la práctica `ibm_marrakesh`, `ibm_kingston` e `ibm_fez`
+  (Heron, 156 qubits), elegidos por la regla de calibración del layout de
+  D22. Nighthawk no se ha usado.
 
 **Flujo de ejecución recomendado**:
 1. Diseñar y validar el generador de circuitos + cálculo de XEB en
@@ -92,16 +99,18 @@ tratarse como material criptográfico:
 - No dejar semillas sin usar accesibles más tiempo del estrictamente
   necesario.
 - Si un atacante puede leer una semilla antes de que se consuma, puede
-  predecir todo el ruido futuro derivado de ella — rompiendo la garantía
-  central del proyecto por la puerta de atrás.
+  predecir todo el ruido futuro derivado de ella y anular la defensa en
+  la práctica, aunque el certificado matemático siga siendo válido
+  (ver D17).
 
 ## Bloque 3a — Entrenamiento: DP-SGD (mención, no implementado — ver D13)
 
 - Técnica: differentially private stochastic gradient descent — se
   inyecta ruido calibrado (Gaussiano) en los gradientes durante el
   entrenamiento de un modelo de reconocimiento facial.
-- Garantía: ningún dato de entrenamiento individual (rostro) puede
-  reconstruirse o inferirse a partir del modelo final.
+- Garantía (si se implementara): acota, mediante el parámetro ε, cuánto
+  puede revelar el modelo final sobre cualquier rostro individual del
+  entrenamiento.
 - Rol de la randomness auditable: fuente del ruido inyectado en cada paso
   de descenso de gradiente, vía el DRBG del Bloque 2.
 - Nota honesta a mantener en el pitch: el ε de privacidad no mejora
@@ -125,6 +134,9 @@ tratarse como material criptográfico:
   Sharif et al., señal de stop de Eykholt et al.).
 - Rol de la randomness auditable: fuente del ruido añadido a cada copia
   de la imagen en inferencia, vía el DRBG del Bloque 2.
+- Límite a comunicar: el radio certificado (≈0.09 en el modelo de la
+  demo) es menor que la distancia L2 del ataque de la demo (≈1.0). Lo que
+  frena el ataque en directo es el voto empírico, sin garantía formal.
 - Límite explícito a comunicar: smoothing certifica robustez frente a
   *perturbaciones* de la imagen, NO frente a ataques de *spoofing* físico
   (fotos, cabezas 3D impresas — ver caso Forbes/Android 2018). Son amenazas
