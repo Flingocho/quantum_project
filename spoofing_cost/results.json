@@ -1,0 +1,412 @@
+{
+  "generated_at": "2026-11-28T16:48:13.195792+01:00",
+  "machine": "portátil: 16 hilos, 15 GB RAM, AerSimulator en CPU",
+  "shots": 2000,
+  "depth": 16,
+  "timeout_s": 240.0,
+  "window": {
+    "jobs": 65,
+    "min_s": 9.318971,
+    "p10_s": 10.545456,
+    "median_s": 23.457091,
+    "max_s": 2075.948558
+  },
+  "spoofing": [
+    {
+      "topology": "1d",
+      "size": 8,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 0.009066170001460705,
+      "qubits": 8,
+      "spoofed_xeb": 1.0732271243532003
+    },
+    {
+      "topology": "1d",
+      "size": 12,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 0.02216654600124457,
+      "qubits": 12,
+      "spoofed_xeb": 1.039854119455209
+    },
+    {
+      "topology": "1d",
+      "size": 16,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 0.01562543799809646,
+      "qubits": 16,
+      "spoofed_xeb": 1.3295928521891165
+    },
+    {
+      "topology": "1d",
+      "size": 20,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 0.17516321600123774,
+      "qubits": 20,
+      "spoofed_xeb": 1.2689846381795769
+    },
+    {
+      "topology": "1d",
+      "size": 24,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 7.217739914001868,
+      "qubits": 24
+    },
+    {
+      "topology": "1d",
+      "size": 26,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 29.313416241002415,
+      "qubits": 26
+    },
+    {
+      "topology": "1d",
+      "size": 28,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 121.41894201399919,
+      "qubits": 28
+    },
+    {
+      "topology": "1d",
+      "size": 8,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 0.05187545300213969,
+      "qubits": 8,
+      "spoofed_xeb": 1.0895395426219872
+    },
+    {
+      "topology": "1d",
+      "size": 16,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 6.225736901000346,
+      "qubits": 16,
+      "spoofed_xeb": 1.3094111835898508
+    },
+    {
+      "topology": "1d",
+      "size": 32,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 58.93240424800024,
+      "qubits": 32
+    },
+    {
+      "topology": "1d",
+      "size": 64,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 186.32687417399939,
+      "qubits": 64
+    },
+    {
+      "topology": "1d",
+      "size": 128,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "timeout",
+      "detail": "> 240 s"
+    },
+    {
+      "topology": "2d",
+      "size": 3,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 0.013647189000039361,
+      "qubits": 9,
+      "spoofed_xeb": 0.7749533945028433
+    },
+    {
+      "topology": "2d",
+      "size": 4,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 0.016282942997349892,
+      "qubits": 16,
+      "spoofed_xeb": 1.0927335107262581
+    },
+    {
+      "topology": "2d",
+      "size": 5,
+      "method": "statevector",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 12.441977885999222,
+      "qubits": 25
+    },
+    {
+      "topology": "2d",
+      "size": 3,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 0.0316525640009786,
+      "qubits": 9,
+      "spoofed_xeb": 0.8264445776018818
+    },
+    {
+      "topology": "2d",
+      "size": 4,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 10.806051200001093,
+      "qubits": 16,
+      "spoofed_xeb": 1.013712001808226
+    },
+    {
+      "topology": "2d",
+      "size": 5,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "timeout",
+      "detail": "> 240 s"
+    }
+  ],
+  "depth_sweep": [
+    {
+      "topology": "1d",
+      "size": 32,
+      "method": "matrix_product_state",
+      "depth": 16,
+      "status": "ok",
+      "seconds": 58.90226658699976,
+      "qubits": 32
+    },
+    {
+      "topology": "1d",
+      "size": 32,
+      "method": "matrix_product_state",
+      "depth": 24,
+      "status": "timeout",
+      "detail": "> 240 s"
+    }
+  ],
+  "hardware_model": [
+    {
+      "topology": "1d",
+      "size": 8,
+      "qubits": 8,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 56,
+      "predicted_xeb": 0.7994547510790314,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "1d",
+      "size": 12,
+      "qubits": 12,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 88,
+      "predicted_xeb": 0.7044473578238615,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "1d",
+      "size": 16,
+      "qubits": 16,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 120,
+      "predicted_xeb": 0.6553700497389496,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "1d",
+      "size": 24,
+      "qubits": 24,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 184,
+      "predicted_xeb": 0.5189451631009022,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "1d",
+      "size": 32,
+      "qubits": 32,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 248,
+      "predicted_xeb": 0.3807649125608846,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "1d",
+      "size": 48,
+      "qubits": 48,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 376,
+      "predicted_xeb": 0.16049656483004657,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "1d",
+      "size": 64,
+      "qubits": 64,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 504,
+      "predicted_xeb": 0.0025751036348103003,
+      "defective_ops_replaced_by_median": 8
+    },
+    {
+      "topology": "1d",
+      "size": 96,
+      "qubits": 96,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 760,
+      "predicted_xeb": 0.00044726352571105075,
+      "defective_ops_replaced_by_median": 16
+    },
+    {
+      "topology": "1d",
+      "size": 128,
+      "qubits": 128,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 1871,
+      "predicted_xeb": 1.8304087024120133e-09,
+      "defective_ops_replaced_by_median": 120
+    },
+    {
+      "topology": "2d",
+      "size": 3,
+      "qubits": 9,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 174,
+      "predicted_xeb": 0.6143057617326663,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d",
+      "size": 4,
+      "qubits": 16,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 336,
+      "predicted_xeb": 0.2697041943586724,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d",
+      "size": 5,
+      "qubits": 25,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 670,
+      "predicted_xeb": 0.02543351363192984,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d",
+      "size": 6,
+      "qubits": 36,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 1218,
+      "predicted_xeb": 0.0011109447014139944,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d",
+      "size": 7,
+      "qubits": 49,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 1647,
+      "predicted_xeb": 4.4321790000804375e-05,
+      "defective_ops_replaced_by_median": 9
+    },
+    {
+      "topology": "2d",
+      "size": 8,
+      "qubits": 64,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 2464,
+      "predicted_xeb": 1.1574755599968743e-10,
+      "defective_ops_replaced_by_median": 27
+    },
+    {
+      "topology": "2d_native",
+      "size": 3,
+      "qubits": 9,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 48,
+      "predicted_xeb": 0.7188391889823365,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d_native",
+      "size": 4,
+      "qubits": 16,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 96,
+      "predicted_xeb": 0.5345403557591393,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d_native",
+      "size": 5,
+      "qubits": 25,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 160,
+      "predicted_xeb": 0.3621582114434593,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d_native",
+      "size": 6,
+      "qubits": 36,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 240,
+      "predicted_xeb": 0.22355544928684837,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d_native",
+      "size": 7,
+      "qubits": 49,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 336,
+      "predicted_xeb": 0.1257306815682748,
+      "defective_ops_replaced_by_median": 0
+    },
+    {
+      "topology": "2d_native",
+      "size": 8,
+      "qubits": 64,
+      "depth": 16,
+      "two_qubit_gates_after_transpile": 448,
+      "predicted_xeb": 0.06442677086484253,
+      "defective_ops_replaced_by_median": 0
+    }
+  ],
+  "measured_on_hardware": [
+    {
+      "qubits": 8,
+      "depth": 16,
+      "xeb": 0.9276,
+      "backend": "ibm_marrakesh",
+      "model_predicted_xeb": 0.7994547510790314
+    },
+    {
+      "qubits": 12,
+      "depth": 20,
+      "xeb": 0.5738,
+      "backend": "ibm_marrakesh",
+      "model_predicted_xeb": 0.6607388031642242
+    }
+  ]
+}

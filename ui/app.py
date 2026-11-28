@@ -178,7 +178,7 @@ def _attack_vectors_diagram_png() -> bytes:
     arrow((6.3, 5.28), (7.15, 4.62), color=ATTACK, style="--")
     edge_label(
         (6.3, 5.28), (7.15, 4.62),
-        "vector 2\ngafas adversarias\n(PGD dirigido)", ATTACK, dy=0.18,
+        "vector 2\nperturbación adversaria\n(PGD dirigido)", ATTACK, dy=0.18,
     )
 
     # -- Convergen en la defensa (Bloque 3) --------------------------------
@@ -424,7 +424,7 @@ def _insider_threat_diagram_png() -> bytes:
                 zorder=4, linespacing=1.25)
 
     top_y = 3.45
-    node(2.1, top_y, 3.5, 1.05, "Randomized Smoothing", "neutraliza panda, señal\ny gafas con un voto",
+    node(2.1, top_y, 3.5, 1.05, "Randomized Smoothing", "neutraliza perturbaciones\npequeñas con un voto",
          p["good"], 8.8, 6.9)
     node(7.2, top_y, 4.1, 1.05, "¿Pero de dónde\nsale el ruido?", "¿quién lo controla?",
          p["accent_b"], 8.8, 6.9)
@@ -1148,11 +1148,14 @@ with tab_overview:
                 "sistema le confunda con otra identidad — a simple "
                 "vista sigue siendo la misma cara."
             )
-            st.badge("Demo en vivo · Bloque 3", icon=":material/play_arrow:", color="violet")
+            st.badge("Demo en vivo · Bloque 3 (versión digital)", icon=":material/play_arrow:", color="violet")
             st.caption(
-                "Randomized smoothing, sembrado con ruido auditable, "
-                "vota entre copias ruidosas del modelo y neutraliza la "
-                "perturbación."
+                "En la demo: la versión digital del mismo mecanismo, una "
+                "perturbación pequeña repartida por toda la foto. "
+                "Randomized smoothing, sembrado con ruido auditable, vota "
+                "entre copias ruidosas y la neutraliza. Las gafas físicas "
+                "son una perturbación grande y concentrada: no está "
+                "demostrado que esta defensa las pare."
             )
     with col_case2:
         with st.container(border=True):
