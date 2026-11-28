@@ -235,5 +235,11 @@ La primera vez, la máquina que genera la reserva crea la clave del
 proyecto con `generate_pool.py --init-rekor-key` (la pública se versiona,
 la privada no).
 
-Las semillas de hardware real que hay hoy en la reserva son anteriores a
-D23 y D24 y no se pueden auditar así. Ver D23 y D24 en `../DECISIONS.md`.
+Primer lote real con D23+D24 (2026-11-28): 30/30 intentos validaron en `ibm_marrakesh` (XEB 0,585-0,843, mediana
+0,70), 30 `job_id` distintos, 90 s de cuota facturada, 30 compromisos en
+Rekor de producción y completitud verificada. Las 5
+semillas sin consumir que no tenían traza en Rekor (4 de hardware de D22 y
+1 de simulador guardada desde la interfaz) se borraron de la reserva el
+mismo día; sus entradas del registro se conservan marcadas con
+`later_invalidated` e `invalidation_reason`.
+Ver D23 y D24 en `../DECISIONS.md`.

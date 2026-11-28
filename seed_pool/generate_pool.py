@@ -128,8 +128,10 @@ from seed_management.timestamp_commit import (
 NUM_QUBITS = 8
 DEPTH = 16
 SHOTS = 2000
-NUM_ATTEMPTS = 20  # fijo, pre-comprometido antes de lanzar — no se ajusta
+NUM_ATTEMPTS = 30  # fijo, pre-comprometido antes de lanzar — no se ajusta
 # según cuántos intentos certifiquen (ver "Política de intentos" arriba).
+# Subido de 20 a 30 el 2026-11-28, ANTES de lanzar el primer lote D23+D24,
+# por el rendimiento del ~10% observado en D22.
 NUM_ATTEMPTS_SIMULATOR = 3  # modo --simulator: solo para probar el flujo.
 
 # Los tres backends de 156 qubits (generación Heron) a los que da acceso

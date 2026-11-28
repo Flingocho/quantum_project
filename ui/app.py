@@ -2295,22 +2295,29 @@ with tab_b3:
         defense_seeds_meta = sorted(
             defense_store.list_metadata(), key=lambda m: m["created_at"], reverse=True
         )
-        defense_unconsumed = [m for m in defense_seeds_meta if not m["consumed"]]
+        # El modo Real solo ofrece semillas de hardware de IBM: el botón
+        # "Validar semilla" del Bloque 2 guarda semillas de simulador en la
+        # misma reserva, y no deben poder consumirse como "hardware real".
+        defense_unconsumed = [
+            m for m in defense_seeds_meta
+            if not m["consumed"] and str(m.get("backend_name", "")).startswith("ibm_")
+        ]
 
         defense_selected_seed_id = None
         defense_ready = True
         if demo_mode_real:
             if not defense_unconsumed:
                 st.info(
-                    "No hay semillas disponibles en la reserva del Bloque 2 "
-                    "para generar el ruido de defensa. Sube al Bloque 2 y "
-                    "valida una semilla primero, o cambia a modo Ensayo.",
+                    "No hay semillas de hardware real de IBM disponibles en la "
+                    "reserva para generar el ruido de defensa. Genera un lote "
+                    "con seed_pool/generate_pool.py, o cambia a modo Ensayo.",
                     icon=":material/vpn_key:",
                 )
                 defense_ready = False
             else:
                 defense_options = {
-                    f"{m['id'][:8]}… (XEB {m['xeb_score']:.3f})": m["id"]
+                    f"{m['id'][:8]}… · {m['backend_name']} · XEB {m['xeb_score']:.3f}"
+                    + (" · auditable (TSA + Rekor)" if m.get("audit_record") else ""): m["id"]
                     for m in defense_unconsumed
                 }
                 defense_selected_label = st.selectbox(

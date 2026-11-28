@@ -323,8 +323,28 @@ def test_block3_full_pipeline_validate_attack_defend_no_crash(isolated_seed_stor
     demo_mode_radio.set_value(real_mode_option).run(timeout=30)
     assert not at.exception
 
+    # La semilla que acaba de validar el Bloque 2 es de simulador: el modo
+    # Real no debe ofrecerla como si fuera de hardware.
+    assert not any(
+        "aer_simulator" in o for sb in at.selectbox if "consumir" in sb.label for o in sb.options
+    )
+    assert any("hardware real de IBM" in i.value for i in at.info)
+
+    # Se añade a la reserva aislada una semilla etiquetada como de hardware
+    # (sintética: el test no toca IBM) y esa sí debe poder consumirse.
+    from seed_management.extraction import extract_xeb_validated_seed
+    from seed_management.store import SeedStore
+
+    SeedStore().save(extract_xeb_validated_seed(
+        {"0110": 500, "1001": 480, "0000": 20}, xeb_score=0.7, num_qubits=4, depth=16,
+        backend_name="ibm_marrakesh", circuit_seed_source="bitcoin",
+    ))
+    at.run(timeout=30)
+    assert not at.exception
+    assert any("ibm_marrakesh" in o for sb in at.selectbox if "consumir" in sb.label for o in sb.options)
+
     defend_button = next(b for b in at.button if "Defender" in b.label)
-    assert not defend_button.disabled, "debería haber una semilla validada por XEB disponible"
+    assert not defend_button.disabled, "debería haber una semilla de hardware disponible"
     defend_button.click().run(timeout=90)
     assert not at.exception
     assert any("Semilla validada por XEB usada" in i.value for i in at.info)

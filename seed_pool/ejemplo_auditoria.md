@@ -1,61 +1,77 @@
 # Ejemplo de auditoría (D23 + D24)
 
-Salida real de `seed_pool/verify_seed.py` sobre semillas generadas el
-2026-11-28 en **modo simulador** (`generate_pool.py --simulator`:
-AerSimulator ideal, sellos reales de FreeTSA y DigiCert, publicación real
-en **Rekor staging** y rondas reales de drand). Sirve como material para
-enseñar en el pitch lo que la demo en vivo no muestra: las semillas de
-hardware real que hay hoy en la reserva son anteriores a D23/D24.
+Salidas reales de `seed_pool/verify_seed.py`, para enseñar en el pitch o
+tener de respaldo si la auditoría en directo no se puede hacer (sin red o
+sin tiempo).
 
-Dilo así: "esto es una semilla de simulador; el protocolo es el mismo que
-se usará con hardware real". No la presentes como semilla de hardware.
+## 1. Auditoría de una semilla de hardware real
 
-## 1. Auditoría de una semilla ya consumida
+Semilla `2d1d09eb…`, del primer lote real con el protocolo completo
+(2026-11-28, `ibm_marrakesh`), consumida a propósito para probar la ruta
+de producción. Todas las consultas en línea: TSA, Rekor de **producción**,
+drand y Blockstream.
 
 ```
-$ verify_seed.py --export a68ca4e2-… > auditoria.json   # solo si está consumida
+$ verify_seed.py --export 2d1d09eb-… > auditoria.json   # solo si está consumida
 $ verify_seed.py auditoria.json
-Auditoría de la semilla a68ca4e2-62b3-4f47-a73d-5de0359ad55b
+Auditoría de la semilla 2d1d09eb-423e-4ea8-bdfe-249c20aecb10
 
-  [OK  ] compromiso: SHA-256 recalculado 26d94bb770c0df42… vs sellado 26d94bb770c0df42…
+  [OK  ] compromiso: SHA-256 recalculado 3ff479160a057e1f… vs sellado 3ff479160a057e1f…
   [OK  ] dos TSA distintas: TSA presentes: ['digicert', 'freetsa']
-  [OK  ] sello freetsa: firma válida, hora 2026-11-28T14:12:46+00:00
-  [OK  ] sello digicert: firma válida, hora 2026-11-28T14:12:46+00:00
-  [OK  ] publicado en Rekor: staging, índice 57110376, hora firmada 2026-11-28T14:12:47+00:00
-  [OK  ] entrada presente en el log de Rekor: consultada en staging
-  [OK  ] ronda de drand posterior al sello: según la regla toca la ronda 6681472; el registro usa la 6681472
-  [OK  ] aleatoriedad de drand: ronda 6681472 publicada por drand
-  [OK  ] semilla del circuito desde Bitcoin: derivada 3488230099 vs registrada 3488230099
-  [OK  ] bloque de Bitcoin: bloque #977947 en Blockstream
+  [OK  ] sello freetsa: firma válida, hora 2026-11-28T16:45:58+00:00
+  [OK  ] sello digicert: firma válida, hora 2026-11-28T16:45:58+00:00
+  [OK  ] publicado en Rekor: production, índice 4164592222, hora firmada 2026-11-28T16:45:59+00:00
+  [OK  ] entrada presente en el log de Rekor: consultada en production
+  [OK  ] ronda de drand posterior al sello: según la regla toca la ronda 6681779; el registro usa la 6681779
+  [OK  ] aleatoriedad de drand: ronda 6681779 publicada por drand
+  [OK  ] semilla del circuito desde Bitcoin: derivada 1460854955 vs registrada 1460854955
+  [OK  ] bloque de Bitcoin: bloque #977953 en Blockstream
   [OK  ] semilla = SHA-512(counts ‖ drand ‖ Bitcoin): recalculada a partir de los datos públicos y los counts revelados
-  [OK  ] XEB recalculado: 0.8971 vs registrado 0.8971
+  [OK  ] XEB recalculado: 0.8427 vs registrado 0.8427
   [  -  ] origen cuántico de los counts: no verificable a 8-12 qubits (se pueden fabricar por simulación clásica)
-  [  -  ] job de IBM: job_id 5fa42b0f-0aa5-4dfb-add5-5fe4be3dd200: solo verificable por IBM o la cuenta que lo envió
+  [  -  ] job de IBM: job_id dc5gafls2omc738gnrvg: solo verificable por IBM o la cuenta que lo envió
 
 Resultado: SUPERA la auditoría
 (Las líneas con '-' no se pueden comprobar desde fuera; ver la explicación de cada una.)
 ```
 
-Qué enseñar: las líneas con OK son lo que cualquiera puede recalcular
-sin fiarse del equipo. Las dos líneas con "-" son lo que no se puede
-comprobar desde fuera, y el propio informe lo dice.
+Qué enseñar: las líneas con OK son lo que cualquiera puede recalcular sin
+fiarse del equipo. Las dos con "-" no se pueden comprobar desde fuera, y
+el propio informe lo dice.
+
+### 1b. Lo que solo puede comprobar quien tiene la cuenta de IBM (o IBM)
+
+Consultando ese `job_id` con la cuenta que lo envió:
+
+```
+job dc5gafls2omc738gnrvg | backend: ibm_marrakesh | estado: DONE | creado: 2026-11-28 17:45:50+01:00
+counts de IBM == counts comprometidos: True (2000 tiradas, 254 bitstrings distintos)
+```
+
+Es lo que el jurado de IBM puede verificar por su cuenta: que los counts
+de la semilla son exactamente los de un job real en su hardware. Sigue
+sin demostrar que el operador no pudiera fabricarlos (ver "A quién
+protege la parte cuántica" en `../project.md`), pero sí que no los
+fabricó en este caso.
 
 ## 2. Completitud: ¿esconde el registro algún intento?
 
-Registro completo:
+Registro real frente a Rekor de producción:
 
 ```
-$ verify_seed.py --simulator --completeness generation_log_simulator.json
-Completitud del registro generation_log_simulator.json frente a Rekor (staging)
+$ verify_seed.py --completeness generation_log.json
+Completitud del registro seed_pool/generation_log.json frente a Rekor (production)
 
-  [OK  ] todo compromiso publicado está declarado: 3 compromisos en Rekor (staging), 6 en el registro
+  [OK  ] todo compromiso publicado está declarado: 30 compromisos en Rekor (production), 30 en el registro
   [  -  ] alcance del índice de Rekor: la búsqueda por clave no tiene garantía criptográfica de completitud; la garantía fuerte exige monitorizar el log entero
 
 Resultado: COMPLETO
 ```
 
-El mismo registro con un intento quitado a mano (simula un operador que
-descarta en secreto una semilla que no le conviene tras ver drand):
+Y qué pasa si se esconde un intento. Esta prueba es de **simulador**
+(registro del modo `--simulator` contra Rekor staging, con un intento
+quitado a mano para simular un operador que descarta en secreto una
+semilla que no le conviene tras ver drand):
 
 ```
 Completitud del registro registro_con_un_intento_quitado.json frente a Rekor (staging)
@@ -65,6 +81,3 @@ Completitud del registro registro_con_un_intento_quitado.json frente a Rekor (st
 
 Resultado: NO completo: hay intentos sin declarar
 ```
-
-(Los "6 en el registro" del caso completo incluyen 3 intentos de una
-corrida anterior a D24, que no se publicaron en Rekor.)
