@@ -104,6 +104,30 @@ class SeedStore:
         self.save(seed)
         return bits
 
+    def export_audit(self, seed_id: str) -> dict:
+        """Datos para que un tercero audite una semilla (D23): sus bits y
+        su registro de auditoría. Solo para semillas YA consumidas:
+        revelar una sin usar haría predecible todo el ruido que genere
+        (commit-reveal: secreta mientras se usa, auditable después).
+        """
+        seed = self._read(seed_id)
+        if not seed.consumed:
+            raise SeedStoreError(
+                f"La semilla {seed_id} no está consumida: exportarla revelaría una "
+                "semilla todavía utilizable."
+            )
+        if seed.audit_record is None:
+            raise SeedStoreError(
+                f"La semilla {seed_id} es anterior a D23 y no tiene registro de auditoría."
+            )
+        return {
+            "seed_id": seed.id,
+            "seed_bits_hex": seed.bits.hex(),
+            "xeb_score": seed.xeb_score,
+            "consumed_at": seed.consumed_at,
+            "audit_record": seed.audit_record,
+        }
+
     def delete(self, seed_id: str) -> None:
         """Borra una semilla de la reserva permanentemente (consumida o
         no) — gestión manual explícita, no forma parte del flujo normal

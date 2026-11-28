@@ -205,3 +205,35 @@ bits = store.consume(seed_id)  # marca como gastada, no se puede repetir
 `bits` son los 512 bits (64 bytes) que siembran un `HmacDrbg` — a partir
 de ahí, el resto del pipeline (Bloque 2/3) es idéntico a como ya
 funciona hoy en `ui/app.py`.
+
+## Protocolo D23: compromiso sellado antes de drand, y cómo auditar
+
+Desde D23, cada intento sigue este orden: circuito → hash de los counts
+(con sal) sellado en dos TSA RFC 3161 (FreeTSA y DigiCert) → espera a la
+primera ronda de drand posterior al sello → semilla. El registro guarda
+el hash comprometido, las horas y los tokens de las TSA, y la ronda
+usada. Los counts y la sal van solo en la reserva cifrada.
+
+```bash
+# Probar el flujo sin hardware (reserva y registro aparte):
+./.venv/bin/python3 seed_pool/generate_pool.py --simulator
+
+# Auditar una semilla YA consumida:
+./.venv/bin/python3 seed_pool/verify_seed.py --export <seed_id> > auditoria.json
+./.venv/bin/python3 seed_pool/verify_seed.py auditoria.json
+```
+
+Desde D24, cada compromiso se publica además en Rekor (producción para
+hardware real, staging para `--simulator`) antes de la ronda de drand, y
+se puede comprobar que el registro no esconde intentos:
+
+```bash
+./.venv/bin/python3 seed_pool/verify_seed.py --completeness generation_log.json
+```
+
+La primera vez, la máquina que genera la reserva crea la clave del
+proyecto con `generate_pool.py --init-rekor-key` (la pública se versiona,
+la privada no).
+
+Las semillas de hardware real que hay hoy en la reserva son anteriores a
+D23 y D24 y no se pueden auditar así. Ver D23 y D24 en `../DECISIONS.md`.

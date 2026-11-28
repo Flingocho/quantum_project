@@ -26,6 +26,19 @@ DEFAULT_MIN_XEB = 0.5
 DEFAULT_MAX_XEB = 1.5
 
 
+def serialize_counts(counts: dict[str, int]) -> bytes:
+    """Serialización determinista de todos los (bitstring, nº de veces
+    observado): cualquiera con los mismos counts obtiene los mismos bytes."""
+    return "|".join(f"{bs}:{c}" for bs, c in sorted(counts.items())).encode("ascii")
+
+
+def combine_seed_bits(counts: dict[str, int], extra_entropy: bytes = b"") -> bytes:
+    """SHA-512(counts serializados ‖ extra_entropy): 64 bytes = 512 bits.
+    La usa también el auditor (seed_management/audit.py) para recalcular
+    la semilla."""
+    return hashlib.sha512(serialize_counts(counts) + extra_entropy).digest()
+
+
 class SeedExtractionError(ValueError):
     """El resultado no pasa el control de calidad — no se valida una
     semilla a partir de él."""
@@ -42,6 +55,7 @@ def extract_xeb_validated_seed(
     max_xeb: float = DEFAULT_MAX_XEB,
     extra_entropy: bytes = b"",
     extra_entropy_sources: list[str] | None = None,
+    audit_record: dict | None = None,
 ) -> XebValidatedSeed:
     """Extrae una `XebValidatedSeed` de 512 bits (SHA-512) a partir de los
     bitstrings observados, si el XEB score está dentro del rango
@@ -64,6 +78,8 @@ def extract_xeb_validated_seed(
     `extra_entropy_sources`: etiquetas legibles de esas fuentes (p.ej.
     `["drand:round=6505699"]`), guardadas como metadata en la semilla
     resultante — nunca los bytes de entropía en sí.
+    `audit_record`: datos para auditar la semilla tras consumirla (D23,
+    ver seed_management/audit.py). Se guarda tal cual en la semilla.
     """
     if not (min_xeb <= xeb_score <= max_xeb):
         raise SeedExtractionError(
@@ -74,11 +90,7 @@ def extract_xeb_validated_seed(
     if not counts:
         raise SeedExtractionError("No hay bitstrings observados que extraer.")
 
-    # Serialización determinista de todos los (bitstring, nº de veces
-    # observado) — cualquiera con los mismos counts recalcula el mismo
-    # extractor de entropía, byte a byte.
-    serialized = "|".join(f"{bs}:{c}" for bs, c in sorted(counts.items()))
-    digest = hashlib.sha512(serialized.encode("ascii") + extra_entropy).digest()  # 64 bytes = 512 bits
+    digest = combine_seed_bits(counts, extra_entropy)
 
     return XebValidatedSeed(
         id=str(uuid.uuid4()),
@@ -89,4 +101,5 @@ def extract_xeb_validated_seed(
         backend_name=backend_name,
         circuit_seed_source=circuit_seed_source,
         extra_entropy_sources=extra_entropy_sources or [],
+        audit_record=audit_record,
     )

@@ -9,6 +9,13 @@ __pycache__/
 # de desarrollo — nunca deben versionarse (ver seed_management/store.py).
 seed_management/.seed_store/
 seed_management/.seed_store_key
+# Reserva y registro del modo --simulator de generate_pool.py (D23): semillas
+# de simulador, nunca mezcladas con las de hardware real.
+seed_management/.seed_store_simulator/
+seed_pool/generation_log_simulator.json
+# Clave privada con la que el proyecto firma sus compromisos en Rekor (D24).
+# La pública (rekor_public_key.pem) sí se versiona: es la que se audita.
+seed_management/.rekor_signing_key.pem
 
 # Estado interno del harness de Claude Code, no del proyecto.
 .claude/

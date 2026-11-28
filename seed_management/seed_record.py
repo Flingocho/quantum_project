@@ -32,6 +32,12 @@ class XebValidatedSeed:
     # independientes (D19 en DECISIONS.md) — vacío si no se combinó
     # nada, que es el caso por defecto y el de toda semilla anterior a
     # D19.
+    audit_record: dict | None = None  # D23: todo lo necesario para que un
+    # tercero audite la semilla una vez consumida (counts, sal, sellos
+    # RFC 3161, ronda de drand, bloque de Bitcoin, job_id). Contiene los
+    # counts, así que solo vive dentro de la reserva cifrada y solo se
+    # exporta tras consumir la semilla (ver SeedStore.export_audit). None
+    # en toda semilla anterior a D23.
 
     @property
     def num_bits(self) -> int:
