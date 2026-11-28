@@ -17,7 +17,7 @@ $ verify_seed.py auditoria.json
 Auditoría de la semilla 2d1d09eb-423e-4ea8-bdfe-249c20aecb10
 
   [OK  ] compromiso: SHA-256 recalculado 3ff479160a057e1f… vs sellado 3ff479160a057e1f…
-  [OK  ] dos TSA distintas: TSA presentes: ['digicert', 'freetsa']
+  [OK  ] dos TSA distintas: TSA presentes: ['digicert', 'freetsa'] (se exige cada una de ['digicert', 'freetsa'] una vez, con sellos distintos, y cada sello se verifica solo contra la raíz de su TSA)
   [OK  ] sello freetsa: firma válida, hora 2026-11-28T16:45:58+00:00
   [OK  ] sello digicert: firma válida, hora 2026-11-28T16:45:58+00:00
   [OK  ] publicado en Rekor: production, índice 4164592222, hora firmada 2026-11-28T16:45:59+00:00
@@ -29,15 +29,20 @@ Auditoría de la semilla 2d1d09eb-423e-4ea8-bdfe-249c20aecb10
   [OK  ] semilla = SHA-512(counts ‖ drand ‖ Bitcoin): recalculada a partir de los datos públicos y los counts revelados
   [OK  ] XEB recalculado: 0.8427 vs registrado 0.8427
   [  -  ] origen cuántico de los counts: no verificable a 8-12 qubits (se pueden fabricar por simulación clásica)
-  [  -  ] job de IBM: job_id dc5gafls2omc738gnrvg: solo verificable por IBM o la cuenta que lo envió
+  [OK  ] hora de envío coherente con el sello: enviado 2026-11-28T16:45:50.366769+00:00 · primer sello 2026-11-28T16:45:58+00:00
+  [OK  ] job de IBM: hora de envío: IBM registra la creación a las 2026-11-28T17:45:50.162435+01:00 (0.2 s de diferencia)
+  [OK  ] job de IBM: backend: IBM: ibm_marrakesh · registro: ibm_marrakesh
+  [OK  ] job de IBM: counts: 2000 tiradas comparadas con los counts comprometidos
 
 Resultado: SUPERA la auditoría
 (Las líneas con '-' no se pueden comprobar desde fuera; ver la explicación de cada una.)
 ```
 
 Qué enseñar: las líneas con OK son lo que cualquiera puede recalcular sin
-fiarse del equipo. Las dos con "-" no se pueden comprobar desde fuera, y
-el propio informe lo dice.
+fiarse del equipo; las tres de "job de IBM" solo salen en verde cuando la
+auditoría se ejecuta con la cuenta que envió el job (sin ella, salen con
+"-" y el informe explica por qué). La del origen cuántico no se puede
+comprobar a esta escala, y el propio informe lo dice.
 
 ### 1b. Lo que solo puede comprobar quien tiene la cuenta de IBM (o IBM)
 

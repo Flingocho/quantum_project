@@ -9,7 +9,8 @@ no, sin fiarse de nada de lo que dice el propio registro.
 
 Qué comprueba:
 1. Compromiso: los counts + la sal + los datos del job dan el hash sellado.
-2. Sellos: las dos TSA firman ese hash, con certificados válidos.
+2. Sellos: las dos TSA firman ese hash, cada sello verificado solo contra
+   la raíz fijada de su TSA, cada TSA una vez y con sellos distintos (D25).
 2b. Rekor: el hash está publicado en Rekor, firmado con la clave del
    proyecto fijada en el repo, con la hora firmada por Rekor (D24).
 3. Orden: la ronda de drand usada es la primera posterior al sello más
@@ -18,6 +19,9 @@ Qué comprueba:
 5. Bitcoin: el bloque existe con ese hash y deriva la semilla del circuito.
 6. Semilla: SHA-512(counts ‖ drand ‖ Bitcoin) da los bits de la semilla.
 7. XEB: el circuito regenerado desde Bitcoin y los counts dan el XEB guardado.
+8. Hora de envío (D25): coherente con el sello (el job se envió antes de
+   sellar sus counts). Con las credenciales de la cuenta que envió el
+   job, además se confirma en IBM: hora de creación, backend y counts.
 
 Qué NO puede comprobar: que los counts salieran de verdad de un ordenador
 cuántico (a 8-12 qubits se pueden fabricar, ver "Límite más importante"
@@ -55,6 +59,7 @@ from .rekor_log import (
     verify_entry,
 )
 from .timestamp_commit import (
+    TSA_URLS,
     TimestampError,
     TsaToken,
     commitment_digest,
@@ -141,6 +146,7 @@ def verify_audit_record(
     online: bool = True,
     check_xeb: bool = True,
     public_pem: bytes | None = None,
+    ibm_check: bool = True,
 ) -> list[Check]:
     """Recalcula cada paso del registro. Devuelve una lista de `Check`;
     la semilla supera la auditoría si ningún `ok` es False."""
@@ -160,9 +166,13 @@ def verify_audit_record(
 
     # 2. Sellos
     tokens = [TsaToken.from_dict(t) for t in record["tsa_tokens"]]
-    tsa_names = {t.tsa_name for t in tokens}
+    names = [t.tsa_name for t in tokens]
+    distinct_tokens = len({t.token_b64 for t in tokens}) == len(tokens)
     checks.append(Check(
-        "dos TSA distintas", len(tsa_names) >= 2, f"TSA presentes: {sorted(tsa_names)}",
+        "dos TSA distintas",
+        sorted(names) == sorted(TSA_URLS) and distinct_tokens,
+        f"TSA presentes: {sorted(names)} (se exige cada una de {sorted(TSA_URLS)} una vez, "
+        "con sellos distintos, y cada sello se verifica solo contra la raíz de su TSA)",
     ))
     for t in tokens:
         try:
@@ -265,11 +275,59 @@ def verify_audit_record(
         "origen cuántico de los counts", None,
         "no verificable a 8-12 qubits (se pueden fabricar por simulación clásica)",
     ))
-    checks.append(Check(
-        "job de IBM", None,
-        f"job_id {record['job_id']}: solo verificable por IBM o la cuenta que lo envió",
-    ))
+    checks.extend(_check_ibm_job(record, tokens, ibm_check))
     return checks
+
+
+def _check_ibm_job(record: dict, tokens: list[TsaToken], ibm_check: bool) -> list[Check]:
+    """La hora de envío (`submitted_at`) la declara el equipo. Cualquiera
+    puede comprobar que es coherente (el job se envió antes de sellar sus
+    counts); confirmarla de verdad exige consultar el job en IBM, que solo
+    puede hacer la cuenta que lo envió (o IBM)."""
+    from datetime import datetime
+
+    out: list[Check] = []
+    submitted = record.get("submitted_at")
+    if not submitted:
+        return [Check("hora de envío declarada", False, "el registro no declara submitted_at")]
+    sub = datetime.fromisoformat(submitted)
+    earliest_seal = min(datetime.fromisoformat(t.gen_time) for t in tokens)
+    # Las TSA truncan la hora al segundo: 1 s de margen.
+    out.append(Check(
+        "hora de envío coherente con el sello", (sub - earliest_seal).total_seconds() <= 1.0,
+        f"enviado {sub.isoformat()} · primer sello {earliest_seal.isoformat()}",
+    ))
+    if not ibm_check:
+        out.append(Check("job de IBM", None, "no comprobado (desactivado)"))
+        return out
+    try:
+        from qiskit_ibm_runtime import QiskitRuntimeService
+
+        job = QiskitRuntimeService().job(record["job_id"])
+        created = job.creation_date
+        backend = job.backend().name
+        counts = job.result()[0].data.c.get_counts()
+    except Exception as exc:  # sin credenciales, sin red, o job ajeno
+        out.append(Check(
+            "job de IBM", None,
+            f"job_id {record['job_id']}: solo verificable por IBM o la cuenta que lo envió "
+            f"(aquí: {type(exc).__name__})",
+        ))
+        return out
+    drift = abs((created - sub).total_seconds())
+    out.append(Check(
+        "job de IBM: hora de envío", drift <= 10.0,
+        f"IBM registra la creación a las {created.isoformat()} ({drift:.1f} s de diferencia)",
+    ))
+    out.append(Check(
+        "job de IBM: backend", backend == record["backend_name"],
+        f"IBM: {backend} · registro: {record['backend_name']}",
+    ))
+    out.append(Check(
+        "job de IBM: counts", counts == record["counts"],
+        f"{sum(counts.values())} tiradas comparadas con los counts comprometidos",
+    ))
+    return out
 
 
 def audit_completeness(

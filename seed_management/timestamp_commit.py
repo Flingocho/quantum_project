@@ -60,10 +60,17 @@ TSA_URLS: dict[str, str] = {
 }
 
 _CERTS_DIR = Path(__file__).resolve().parent / "tsa_certs"
-# Raíz de FreeTSA, descargada de https://freetsa.org/files/cacert.pem
-# (SHA-256 A6:37:9E:7C:...:1D:18:AA:BC). La raíz de DigiCert ya viene en
-# el bundle de `certifi`.
-_FREETSA_ROOT = _CERTS_DIR / "freetsa_cacert.pem"
+# Cada TSA se verifica SOLO contra su propia raíz, fijada en el repo. Así
+# la etiqueta de un sello queda ligada a quien lo firmó: un sello de FreeTSA
+# copiado y etiquetado como "digicert" no verifica (ver D25).
+# - FreeTSA: https://freetsa.org/files/cacert.pem
+#   (SHA-256 A6:37:9E:7C:...:1D:18:AA:BC).
+# - DigiCert: "DigiCert Trusted Root G4", extraída del bundle de certifi;
+#   es la raíz de la cadena con la que firma timestamp.digicert.com.
+TSA_ROOTS: dict[str, Path] = {
+    "freetsa": _CERTS_DIR / "freetsa_cacert.pem",
+    "digicert": _CERTS_DIR / "digicert_trusted_root_g4.pem",
+}
 
 COMMITMENT_VERSION = "D23-v1"
 
@@ -195,24 +202,19 @@ def timestamp_with_all_tsas(digest_hex: str, timeout: float = 15.0) -> list[TsaT
     return [request_timestamp(digest_hex, name, url, timeout) for name, url in TSA_URLS.items()]
 
 
-def _ca_bundle() -> Path:
-    import certifi
-
-    bundle = Path(tempfile.gettempdir()) / "quantum_project_tsa_bundle.pem"
-    bundle.write_bytes(Path(certifi.where()).read_bytes() + b"\n" + _FREETSA_ROOT.read_bytes())
-    return bundle
-
-
 def verify_timestamp(token: TsaToken, digest_hex: str) -> datetime:
-    """Verifica con `openssl ts -verify` que el token está firmado por una
-    TSA con certificado válido y que sella exactamente `digest_hex`.
-    Devuelve la hora firmada."""
+    """Verifica con `openssl ts -verify` que el token sella exactamente
+    `digest_hex` y que lo firmó la TSA que dice su etiqueta: se verifica
+    solo contra la raíz fijada de esa TSA. Devuelve la hora firmada."""
+    root = TSA_ROOTS.get(token.tsa_name)
+    if root is None:
+        raise TimestampError(f"TSA desconocida: {token.tsa_name!r}")
     der = base64.b64decode(token.token_b64)
     with tempfile.NamedTemporaryFile(suffix=".tsr") as f:
         f.write(der)
         f.flush()
         _run_openssl([
-            "ts", "-verify", "-digest", digest_hex, "-in", f.name, "-CAfile", str(_ca_bundle()),
+            "ts", "-verify", "-digest", digest_hex, "-in", f.name, "-CAfile", str(root),
         ])
     signed_time = _token_time(der)
     if signed_time.isoformat() != token.gen_time:

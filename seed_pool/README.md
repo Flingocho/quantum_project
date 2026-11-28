@@ -258,3 +258,15 @@ verificarlas:
 ```
 
 Las semillas sin consumir nunca se exportan: `export_audit` lo impide.
+
+## Decisiones de la defensa (D26)
+
+Cada defensa en modo Real registra en `inference_log.json` la semilla, el
+hash de la foto, la huella del modelo, el hash del ruido y los votos, y lo
+publica en Rekor. El modelo y la foto de cada decisión se guardan en
+`inference_models/` e `inference_inputs/`, y la semilla consumida en
+`auditorias/`. Para auditarlas:
+
+```bash
+./.venv/bin/python3 seed_pool/verify_inference.py --last
+```

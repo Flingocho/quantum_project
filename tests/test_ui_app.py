@@ -27,6 +27,14 @@ def isolated_seed_store(tmp_path, monkeypatch):
 
     monkeypatch.setattr(store_module, "_DEFAULT_STORE_DIR", tmp_path / "seed_store")
     monkeypatch.setattr(store_module, "_DEFAULT_KEY_FILE", tmp_path / "seed_store_key")
+    # Registro de decisiones (D26) también aislado, y sin publicar nunca en
+    # Rekor desde los tests.
+    import seed_management.inference_log as il
+
+    for name, sub in (("INFERENCE_LOG_PATH", "inference_log.json"), ("MODELS_DIR", "models"),
+                      ("INPUTS_DIR", "inputs"), ("AUDITS_DIR", "audits")):
+        monkeypatch.setattr(il, name, tmp_path / sub)
+    monkeypatch.setenv("INFERENCE_REKOR_INSTANCE", "none")
     return tmp_path
 
 
@@ -325,9 +333,7 @@ def test_block3_full_pipeline_validate_attack_defend_no_crash(isolated_seed_stor
 
     # La semilla que acaba de validar el Bloque 2 es de simulador: el modo
     # Real no debe ofrecerla como si fuera de hardware.
-    assert not any(
-        "aer_simulator" in o for sb in at.selectbox if "consumir" in sb.label for o in sb.options
-    )
+    assert not any("Semilla que se consumirá" in c.value for c in at.caption)
     assert any("hardware real de IBM" in i.value for i in at.info)
 
     # Se añade a la reserva aislada una semilla etiquetada como de hardware
@@ -338,16 +344,25 @@ def test_block3_full_pipeline_validate_attack_defend_no_crash(isolated_seed_stor
     SeedStore().save(extract_xeb_validated_seed(
         {"0110": 500, "1001": 480, "0000": 20}, xeb_score=0.7, num_qubits=4, depth=16,
         backend_name="ibm_marrakesh", circuit_seed_source="bitcoin",
+        audit_record={"commitment_sha256": "00" * 32},
     ))
     at.run(timeout=30)
     assert not at.exception
-    assert any("ibm_marrakesh" in o for sb in at.selectbox if "consumir" in sb.label for o in sb.options)
+    assert any("Semilla que se consumirá" in c.value and "ibm_marrakesh" in c.value for c in at.caption)
 
     defend_button = next(b for b in at.button if "Defender" in b.label)
     assert not defend_button.disabled, "debería haber una semilla de hardware disponible"
     defend_button.click().run(timeout=90)
     assert not at.exception
     assert any("Semilla validada por XEB usada" in i.value for i in at.info)
+    # La decisión queda registrada (D26), en local porque los tests no
+    # publican en Rekor.
+    import json
+
+    log = json.loads((isolated_seed_store / "inference_log.json").read_text())
+    assert len(log) == 1 and log[0]["record"]["sequence"] == 1
+    assert log[0]["rekor_entry"] is None
+    assert any("registrada en local" in w.value for w in at.warning)
     # tres desenlaces posibles del voto de smoothing, cada uno en su
     # propio tipo de mensaje — basta con que aparezca alguno.
     assert (

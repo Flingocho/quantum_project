@@ -45,6 +45,7 @@ from rcs_xeb.runner import (  # noqa: E402
     run_experiment_isolated,
 )
 from seed_management.drbg import HmacDrbg  # noqa: E402
+from seed_management.inference_log import HashingDrbg, next_seed_in_order  # noqa: E402
 from seed_management.extraction import (  # noqa: E402
     SeedExtractionError,
     extract_xeb_validated_seed,
@@ -607,10 +608,63 @@ def _cached_trained_model():
     from dp_smoothing.train import evaluate_accuracy, train_classifier
 
     X_train, X_test, y_train, y_test = load_faces()
+    # Semilla fija: el mismo modelo en cada sesión, con la misma huella de
+    # pesos. Hace falta para que un auditor pueda recalcular cada decisión
+    # registrada (D26), y hace que el modelo de la demo sea el mismo que el
+    # de demo_examples/.
+    torch.manual_seed(0)
     model = FaceIdentityClassifier()
     train_classifier(model, X_train, y_train, epochs=200, lr=1e-2)
     test_accuracy = evaluate_accuracy(model, X_test, y_test)
     return model, test_accuracy
+
+
+def _record_inference(model, image, seed_id, seed_meta, store, result, hashing_drbg,
+                      sigma, num_samples) -> tuple[str, str]:
+    """Registra una decisión de la defensa en modo Real (D26): guarda el
+    modelo y la foto, publica la auditoría de la semilla ya consumida y
+    publica el registro de la decisión en Rekor. Nunca bloquea la defensa:
+    cualquier fallo se devuelve como aviso."""
+    import json
+    import os
+
+    from seed_management import inference_log as il
+
+    try:
+        fp = il.model_fingerprint(model)
+        il.save_model_head(model, fp)
+        input_sha, _ = il.save_input(image)
+        exported = store.export_audit(seed_id)
+        il.AUDITS_DIR.mkdir(parents=True, exist_ok=True)
+        (il.AUDITS_DIR / f"{seed_id}.json").write_text(json.dumps(exported, indent=2, ensure_ascii=False))
+        record = il.build_record(
+            sequence=len(il.load_log()) + 1,
+            seed_id=seed_id,
+            seed_commitment_sha256=seed_meta["audit_record"]["commitment_sha256"],
+            model_sha256=fp,
+            input_sha256=input_sha,
+            sigma=sigma,
+            num_samples=num_samples,
+            noise_sha256=hashing_drbg.sha256,
+            noise_num_bytes=hashing_drbg.num_bytes,
+            votes_per_label=result.votes_per_label,
+            winning_label=result.winning_label,
+        )
+        instance = os.environ.get("INFERENCE_REKOR_INSTANCE", "production")
+        entry = il.log_inference(record, instance=None if instance == "none" else instance)
+    except Exception as exc:  # nunca tumbar la demo por el registro
+        return "warning", f"No se pudo registrar la decisión: {type(exc).__name__}: {exc}"
+    seq = entry["record"]["sequence"]
+    if entry["rekor_entry"]:
+        return "info", (
+            f"Decisión #{seq} registrada y publicada en Rekor "
+            f"({entry['rekor_entry']['instance']}, índice {entry['rekor_entry']['log_index']}). "
+            "Auditable con `seed_pool/verify_inference.py --last`."
+        )
+    return "warning", (
+        f"Decisión #{seq} registrada en local pero NO publicada en Rekor "
+        f"({entry['publish_error']}). Sin publicación, no prueba que se registrara al decidir."
+    )
 
 
 def _face_tensor_to_png(image_1x1xHxW) -> bytes:
@@ -2286,6 +2340,10 @@ with tab_b3:
                 icon=":material/theater_comedy:",
             )
 
+        if "dp_inference_log_msg" in st.session_state:
+            _kind, _msg = st.session_state.pop("dp_inference_log_msg")
+            getattr(st, _kind)(_msg, icon=":material/receipt_long:")
+
         if "dp_noise_result_msg" in st.session_state:
             st.success(
                 st.session_state.pop("dp_noise_result_msg"), icon=":material/check_circle:"
@@ -2315,16 +2373,27 @@ with tab_b3:
                 )
                 defense_ready = False
             else:
-                defense_options = {
-                    f"{m['id'][:8]}… · {m['backend_name']} · XEB {m['xeb_score']:.3f}"
-                    + (" · auditable (TSA + Rekor)" if m.get("audit_record") else ""): m["id"]
-                    for m in defense_unconsumed
-                }
-                defense_selected_label = st.selectbox(
-                    "Semilla validada por XEB a consumir para generar el ruido de defensa",
-                    options=list(defense_options),
-                )
-                defense_selected_seed_id = defense_options[defense_selected_label]
+                # Orden fijo de consumo (D26): siempre la siguiente semilla
+                # en el orden en que se generaron. El operador no elige cuál
+                # usar para cada foto; el auditor comprueba que no se salta
+                # ninguna.
+                next_seed = next_seed_in_order(defense_store)
+                if next_seed is None:
+                    st.info(
+                        "No hay semillas de hardware real con registro de "
+                        "auditoría (TSA + Rekor) disponibles. Genera un lote "
+                        "con seed_pool/generate_pool.py, o cambia a modo Ensayo.",
+                        icon=":material/vpn_key:",
+                    )
+                    defense_ready = False
+                else:
+                    defense_selected_seed_id = next_seed["id"]
+                    st.caption(
+                        f"Semilla que se consumirá: `{next_seed['id'][:8]}…` · "
+                        f"{next_seed['backend_name']} · XEB {next_seed['xeb_score']:.3f} · "
+                        f"auditable (TSA + Rekor). Es la siguiente en orden fijo: "
+                        f"quedan {len(defense_unconsumed)}."
+                    )
 
         if defense_ready:
             col_sigma, col_samples = st.columns(2)
@@ -2435,14 +2504,22 @@ with tab_b3:
                         defense_bits = rehearsal_seed.bits
 
                     defense_drbg = HmacDrbg(entropy=defense_bits)
+                    # Huella del ruido exacto que se usa (D26).
+                    hashing_drbg = HashingDrbg(defense_drbg.generate)
                     smoothing_result = randomized_smoothing_predict(
                         dp_model,
                         attacked_state,
-                        defense_drbg.generate,
+                        hashing_drbg.generate,
                         sigma=defense_sigma,
                         num_samples=defense_num_samples,
                         num_examples=1,
                     )
+                    if demo_mode_real:
+                        st.session_state["dp_inference_log_msg"] = _record_inference(
+                            dp_model, attacked_state, defense_seed_id, defense_seed_meta,
+                            defense_store, smoothing_result, hashing_drbg,
+                            defense_sigma, defense_num_samples,
+                        )
                 st.session_state["dp_smoothing_result"] = smoothing_result
                 st.session_state["dp_smoothing_seed_meta"] = defense_seed_meta
                 st.session_state["dp_smoothing_params"] = (

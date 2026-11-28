@@ -1,0 +1,32 @@
+[
+  {
+    "record": {
+      "version": "D26-v1",
+      "sequence": 1,
+      "seed_id": "182a77a2-9d06-4df2-845c-23f1de51133a",
+      "seed_commitment_sha256": "2b150f2cd7c2d994e098b9234c0b848c68db4cc3a11de9a87063d2d89d798365",
+      "model_sha256": "eb5a80b009cca416c992b7135659ee86a2cf6ee0771d009597bf88e7b56ec270",
+      "input_sha256": "c90d1139c0506411fd8953c0746127df21859d09dd5202a0f3fbf69fdd648c96",
+      "sigma": 0.045,
+      "num_samples": 200,
+      "noise_sha256": "ca93015007b177dee7106834b2fb523f82ea8b58fd11875e644a2490d0a4fe44",
+      "noise_num_bytes": 3276800,
+      "votes_per_label": {
+        "34": 200
+      },
+      "winning_label": 34,
+      "decided_at": "2026-11-28T18:27:28.284813+00:00"
+    },
+    "record_sha256": "7267545d3949574ae9cc1f39a978adffc2fd75f399c1c86d4e45256779ce549e",
+    "rekor_entry": {
+      "instance": "production",
+      "uuid": "108e9186e8c5677a858e8fdc326594e376a8c8ee8819f55fe431e713d114020b0fd039d43f4a88b8",
+      "log_index": 4164931776,
+      "integrated_time": "2026-11-28T18:27:28+00:00",
+      "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
+      "body_b64": "eyJhcGlWZXJzaW9uIjoiMC4wLjEiLCJraW5kIjoiaGFzaGVkcmVrb3JkIiwic3BlYyI6eyJkYXRhIjp7Imhhc2giOnsiYWxnb3JpdGhtIjoic2hhMjU2IiwidmFsdWUiOiI3MjY3NTQ1ZDM5NDk1NzRhZTljYzFmMzlhOTc4YWRmZmMyZmQ3NWYzOTljMWM4NmQ0ZTQ1MjU2Nzc5Y2U1NDllIn19LCJzaWduYXR1cmUiOnsiY29udGVudCI6Ik1FWUNJUUQ1Y0NvUWh0QmJidm5sT0N5ajVtbHdCYm5OS3k2cHN4VjRhSVJ1ejhDRmZBSWhBT245dlNibFhPb0JpaXZXbDErNjJPZnVnNmxJMDlYaHM1U09Jd2srK3pVLyIsInB1YmxpY0tleSI6eyJjb250ZW50IjoiTFMwdExTMUNSVWRKVGlCUVZVSk1TVU1nUzBWWkxTMHRMUzBLVFVacmQwVjNXVWhMYjFwSmVtb3dRMEZSV1VsTGIxcEplbW93UkVGUlkwUlJaMEZGVEd0UmJIRmFMekZKWlc5eU1sZGxTWFJ1VXpkdFNFSlpURlF5T0FwSGMxbEZZMmxTY21GSlZXYzJPV2w1TXl0YU1EUm1VV1paUlRWSEsyNXFaVWxGUWtwU2FVaG1UMmQ2VTJkV2FrVkZPVzlIWkhoR1JUbG5QVDBLTFMwdExTMUZUa1FnVUZWQ1RFbERJRXRGV1MwdExTMHRDZz09In19fX0=",
+      "signed_entry_timestamp_b64": "MEUCICs9ahHthVCcE7RcGr44W2+6AWmtDilYgofMoJ0sMPELAiEA6xbFvITGYI0FogluXSn8HkAtQ4kZdlEdoM44/H2TG7U="
+    },
+    "publish_error": null
+  }
+]

@@ -177,7 +177,9 @@ def test_both_tsas_seal_and_verify_and_reject_other_digest():
 def test_end_to_end_audit_passes_and_detects_tampering(fake_rekor):
     salt = new_salt()
     payload_args = dict(
-        counts=_COUNTS, salt_hex=salt, job_id="job-1", submitted_at=None, circuit_seed=_CIRCUIT_SEED,
+        counts=_COUNTS, salt_hex=salt, job_id="job-1",
+        submitted_at=(datetime.now(timezone.utc) - timedelta(seconds=30)).isoformat(),
+        circuit_seed=_CIRCUIT_SEED,
         block_height=1, block_hash=_BLOCK_HASH, backend_name="aer_simulator",
         num_qubits=4, depth=20, shots=1000, xeb_score=1.0,
     )
@@ -185,7 +187,8 @@ def test_end_to_end_audit_passes_and_detects_tampering(fake_rekor):
     tokens = timestamp_with_all_tsas(digest)
     # Publicación en Rekor (falso, sin red: ver test_rekor_log.py para la real).
     rekor_entry = fake_rekor(digest, latest_time(tokens))
-    audit_kwargs = dict(online=False, check_xeb=False, public_pem=fake_rekor.project_pem)
+    audit_kwargs = dict(online=False, check_xeb=False, public_pem=fake_rekor.project_pem,
+                        ibm_check=False)
 
     # Ronda ya publicada (anterior al sello) solo para que el test no
     # tenga que esperar: el control de orden DEBE fallar con ella.
@@ -214,3 +217,42 @@ def test_end_to_end_audit_passes_and_detects_tampering(fake_rekor):
     names_failed = {c.name for c in verify_audit_record(tampered, bits, **audit_kwargs)
                     if c.ok is False}
     assert {"compromiso", "semilla = SHA-512(counts ‖ drand ‖ Bitcoin)"} <= names_failed
+
+
+# ---------------------------------------------------------------------
+# D25: etiqueta de la TSA ligada a su raíz, y hora de envío
+# ---------------------------------------------------------------------
+
+def test_seal_relabelled_as_other_tsa_is_rejected():
+    # Red: un sello real de FreeTSA, etiquetado como DigiCert, no verifica.
+    digest = commitment_digest(_payload(salt=new_salt()))
+    free = next(t for t in timestamp_with_all_tsas(digest) if t.tsa_name == "freetsa")
+    relabelled = type(free)(tsa_name="digicert", url=TSA_URLS["digicert"],
+                            gen_time=free.gen_time, token_b64=free.token_b64)
+    with pytest.raises(TimestampError):
+        verify_timestamp(relabelled, digest)
+
+
+def test_unknown_tsa_is_rejected():
+    from seed_management.timestamp_commit import TsaToken
+
+    with pytest.raises(TimestampError, match="desconocida"):
+        verify_timestamp(TsaToken("otra", "https://x", _NOW_ISO, "AA=="), "00" * 32)
+
+
+def test_submit_time_must_precede_the_seal():
+    from seed_management.audit import _check_ibm_job
+    from seed_management.timestamp_commit import TsaToken
+
+    seal = TsaToken("freetsa", TSA_URLS["freetsa"], _NOW_ISO, "AA==")
+    before = {"submitted_at": "2026-11-28T13:59:30+00:00", "job_id": "x", "backend_name": "b", "counts": {}}
+    after = {**before, "submitted_at": "2026-11-28T14:05:00+00:00"}
+    ok = {c.name: c.ok for c in _check_ibm_job(before, [seal], ibm_check=False)}
+    bad = {c.name: c.ok for c in _check_ibm_job(after, [seal], ibm_check=False)}
+    assert ok["hora de envío coherente con el sello"] is True
+    assert bad["hora de envío coherente con el sello"] is False
+    missing = _check_ibm_job({**before, "submitted_at": None}, [seal], ibm_check=False)
+    assert missing[0].ok is False
+
+
+_NOW_ISO = "2026-11-28T14:00:00+00:00"
