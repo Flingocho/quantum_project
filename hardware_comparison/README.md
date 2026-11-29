@@ -43,13 +43,13 @@ error real del dispositivo — decoherencia, error de puerta, lecturas
 erróneas), y confirma que "más profundidad" **no** mejora el resultado
 en hardware real de la misma forma que ayuda a que el XEB *ideal*
 converja a 1 (ver la tabla de simulador ideal ya documentada más abajo
-en `modules/rcs_xeb.md`). Con solo dos puntos no se puede trazar una
+en `docs/modules/rcs_xeb.md`). Con solo dos puntos no se puede trazar una
 curva fiable de degradación de `ibm_marrakesh`, pero sí queda claro que
 subir más los parámetros sin más pruebas intermedias arriesgaría salir
 del rango válido `[0.5, 1.5]` directamente.
 
 Los dos valores de simulador ideal (1.287 y 1.217) son coherentes entre
-sí y con la tabla ya documentada en `modules/rcs_xeb.md` (ambos por
+sí y con la tabla ya documentada en `docs/modules/rcs_xeb.md` (ambos por
 encima de 1, esperable a estas profundidades antes de la convergencia
 completa) — no hay que leerlos como "mejor/peor" que el hardware real,
 son regímenes distintos (ideal sin ruido vs. ejecución física).
@@ -61,7 +61,7 @@ son regímenes distintos (ideal sin ruido vs. ejecución física).
    usa el bloque más reciente en el momento de lanzarla, por diseño, no
    reproduce bit a bit la anterior). Decide qué circuito se genera — no
    es la semilla validada por XEB final de ninguna rama, ver D11 en
-   `../DECISIONS.md`.
+   `docs/DECISIONS.md`.
 
 2. **Circuito RCS**, guardado en `output_<params>/circuit_quantum.qasm`
    y `circuit_qiskit.qasm` (idénticos byte a byte dentro de cada
@@ -86,7 +86,7 @@ son regímenes distintos (ideal sin ruido vs. ejecución física).
 
 6. **Defensa**, con la misma imagen atacada de cada corrida, una vez por
    semilla (σ=0.045, valor por defecto ya documentado en
-   `modules/dp_smoothing.md`):
+   `docs/modules/dp_smoothing.md`):
 
    | | Voto mayoritario (300 muestras) | CERTIFY (n₀=100/n=1000/α=0.001) |
    |---|---|---|
@@ -108,8 +108,8 @@ En la primera corrida, la semilla cuántica defendió bien y la del
 simulador no; en la segunda, las dos defendieron bien. **Esto no
 demuestra que la aleatoriedad cuántica sea mejor defendiendo — ni
 siquiera de forma inconsistente.** Es exactamente la ilustración
-empírica de D7 (`../DECISIONS.md`) y de "Alcance real de la
-contribución" en `../project.md`:
+empírica de D7 (`docs/DECISIONS.md`) y de "Alcance real de la
+contribución" en `docs/project.md`:
 
 - **Ninguna de las cuatro ramas obtuvo nunca un certificado formal** —
   las cuatro caen en ABSTAIN, con una cota inferior de confianza entre
@@ -230,7 +230,7 @@ acceso — comprobar antes con `QiskitRuntimeService().backends()` cuál
 tiene menos cola. No reproduce el mismo circuito bit a bit (usa el
 bloque de Bitcoin más reciente en el momento de ejecutarlo), pero sí
 reproduce el mismo procedimiento end-to-end. **Antes de subir
-`NUM_QUBITS` por encima de ~25-30, ver D4 en `../DECISIONS.md`**: el
+`NUM_QUBITS` por encima de ~25-30, ver D4 en `docs/DECISIONS.md`**: el
 cálculo del XEB simula el circuito ideal como vector de estado completo
 (`rcs_xeb/xeb.py`), inviable en memoria bastante antes de esa cifra
 (2³² amplitudes a 32 qubits, del orden de decenas de GB solo para el

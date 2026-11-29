@@ -2,7 +2,7 @@
 2019, §4.1: entrenar `g` con el mismo sigma con el que luego se
 certifica), para intentar acercar el radio de robustez *certificado*
 (`certify_radius`, `smoothing.py`) a la magnitud del ataque real — ver
-el hallazgo en `modules/dp_smoothing.md`: entrenar solo la cabeza lineal
+el hallazgo en `docs/modules/dp_smoothing.md`: entrenar solo la cabeza lineal
 sobre el extractor 100% congelado (`train_classifier_noise_augmented`,
 `train.py`) tiene un techo de capacidad real, no solo falta de épocas.
 
@@ -15,7 +15,7 @@ identidad.
 
 El ruido de aumentación de ESTE entrenamiento es aleatoriedad ordinaria
 (`torch.randn` / `os.urandom`), nunca pasa por el DRBG ni por semillas
-validadas por XEB — esa distinción importa (D7 en DECISIONS.md): la
+validadas por XEB — esa distinción importa (D7 en docs/DECISIONS.md): la
 randomness auditable es la fuente de ruido de la DEFENSA en
 inferencia, no un ingrediente del entrenamiento del modelo.
 """
@@ -57,7 +57,7 @@ def _augment_batch(
     ~5-7 fotos de entrenamiento por identidad) y promediar el gradiente
     sobre más realizaciones de ruido por paso (estabiliza el
     entrenamiento a sigma alto — ver la inestabilidad de sigma=0.20 en el
-    primer barrido, documentada en `modules/dp_smoothing.md`).
+    primer barrido, documentada en `docs/modules/dp_smoothing.md`).
     """
     if copies == 1 and not geometric:
         return images, labels

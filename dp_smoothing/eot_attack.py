@@ -10,7 +10,7 @@ modelo base, sin ruido — un ataque *no adaptativo* respecto a la
 defensa de smoothing. Es el patrón de riesgo que describen Athalye et
 al.: un ataque de referencia que nunca tuvo en cuenta la defensa al
 optimizar demuestra menos de lo que parece (ver "Alcance real de la
-contribución" en `../project.md`, y D17/D18 en `../DECISIONS.md`). Este
+contribución" en `docs/project.md`, y D17/D18 en `docs/DECISIONS.md`). Este
 módulo cierra esa pregunta con un ataque que sí conoce la defensa.
 
 Detalle importante del modelo de amenaza: el atacante aquí usa

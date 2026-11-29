@@ -163,7 +163,7 @@ def certify_radius(
     sobre el muestreo. Si `pABar <= 1/2` no hay garantía posible con estas
     `n` muestras — `abstained=True`, sin radio.
 
-    Nota honesta (ver D7/D15 en DECISIONS.md y modules/dp_smoothing.md):
+    Nota honesta (ver D7/D15 en docs/DECISIONS.md y docs/modules/dp_smoothing.md):
     esta garantía es sobre el radio de smoothing, no mejora por usar
     randomness auditable frente a un buen CSPRNG — lo que aporta la
     randomness auditable es la procedencia verificable del propio ruido

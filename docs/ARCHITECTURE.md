@@ -1,4 +1,4 @@
-# ARCHITECTURE.md
+# docs/ARCHITECTURE.md
 
 ## Pipeline end-to-end
 
@@ -49,7 +49,7 @@ llamarse en el pitch para no sobre-prometer.
 - Diseño inicial: 15–25 qubits, profundidad moderada (10–20 capas de
   puertas aleatorias de un qubit + entrelazamiento en patrón tipo
   ajedrez). Lo usado en hardware real es menor: 8–12 qubits, profundidad
-  16–20 (ver `modules/rcs_xeb.md`).
+  16–20 (ver `docs/modules/rcs_xeb.md`).
 - El límite de qubits viene dado por la necesidad de simular clásicamente
   la distribución ideal para calcular el XEB score (factible hasta
   ~25–30 qubits con simulación de vector de estado).
@@ -130,7 +130,7 @@ tratarse como material criptográfico:
   cada imagen de entrada y se vota entre las predicciones; si la predicción
   se mantiene estable bajo el ruido, se certifica un radio de robustez.
 - Amenaza que mitiga: ataques adversarios físicos/digitales sobre el
-  clasificador (ver casos de referencia en SYSTEM_OVERVIEW.md — gafas de
+  clasificador (ver casos de referencia en docs/SYSTEM_OVERVIEW.md — gafas de
   Sharif et al., señal de stop de Eykholt et al.).
 - Rol de la randomness auditable: fuente del ruido añadido a cada copia
   de la imagen en inferencia, vía el DRBG del Bloque 2.

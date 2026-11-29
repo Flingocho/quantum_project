@@ -1,5 +1,5 @@
 """Política de reseed en producción (ver "Notas de implementación
-pendientes" en modules/drbg_seeds.md): un `HmacDrbg` de larga vida no
+pendientes" en docs/modules/drbg_seeds.md): un `HmacDrbg` de larga vida no
 debería respaldarse indefinidamente en una sola semilla validada por XEB —
 por barato que sea generar bytes pseudoaleatorios una vez sembrado, cada
 byte generado es salida derivada de la misma semilla de 512 bits.

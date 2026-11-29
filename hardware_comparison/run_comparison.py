@@ -18,7 +18,7 @@ distinta se acuerda explícitamente con el usuario antes de consumir
 cuota de ejecución real (cuenta gratuita, presupuesto limitado) y
 escribe en su propia carpeta `output_<qubits>q_depth<depth>/`, sin pisar
 corridas anteriores. Historial de corridas y motivo de cada una en
-PROGRESS.md.
+docs/historial/PROGRESS.md.
 
 Salida en hardware_comparison/output/:
     circuit_quantum.qasm / .png   — circuito ejecutado en hardware real
@@ -206,7 +206,7 @@ def main() -> None:
         "explanation": (
             "Decide QUÉ circuito RCS se genera (mismo en ambas ramas), no "
             "la semilla validada por XEB final de cada rama — ver "
-            "rcs_xeb/public_seed.py y D11 en DECISIONS.md."
+            "rcs_xeb/public_seed.py y D11 en docs/DECISIONS.md."
         ),
     }
     metadata["circuit_params"] = {"num_qubits": NUM_QUBITS, "depth": DEPTH, "shots": SHOTS}

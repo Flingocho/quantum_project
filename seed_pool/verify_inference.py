@@ -14,6 +14,7 @@ el ruido y la decisión son los publicados. Ver
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -31,9 +32,26 @@ def main() -> int:
     parser.add_argument("--sequence", type=int, help="solo esta decisión")
     parser.add_argument("--last", action="store_true", help="solo la última decisión")
     parser.add_argument("--offline", action="store_true", help="no consulta drand, Bitcoin ni IBM")
+    parser.add_argument("--no-ibm", action="store_true", help="no consulta el job en IBM")
+    parser.add_argument("--json", action="store_true", help="salida en JSON (la usa la interfaz)")
+    parser.add_argument("--entry-file", help="audita esta entrada (JSON) en vez de las del registro")
+    parser.add_argument("--log", help="ruta del registro de decisiones")
+    parser.add_argument("--audits-dir")
+    parser.add_argument("--models-dir")
+    parser.add_argument("--inputs-dir")
     args = parser.parse_args()
 
-    log = load_log()
+    paths = {k: Path(v) for k, v in (("audits_dir", args.audits_dir), ("models_dir", args.models_dir),
+                                     ("inputs_dir", args.inputs_dir)) if v}
+    log = load_log(Path(args.log) if args.log else None)
+    if args.json:
+        entry = json.loads(Path(args.entry_file).read_text()) if args.entry_file else log[-1]
+        checks = verify_inference(entry, log, online=not args.offline,
+                                  seed_audit_kwargs={"ibm_check": not args.no_ibm}, **paths)
+        print(json.dumps({"passed": audit_passed(checks),
+                          "checks": [{"name": c.name, "ok": c.ok, "detail": c.detail} for c in checks]},
+                         ensure_ascii=False))
+        return 0
     if not log:
         print("No hay decisiones registradas todavía.")
         return 1

@@ -28,5 +28,35 @@
       "signed_entry_timestamp_b64": "MEUCICs9ahHthVCcE7RcGr44W2+6AWmtDilYgofMoJ0sMPELAiEA6xbFvITGYI0FogluXSn8HkAtQ4kZdlEdoM44/H2TG7U="
     },
     "publish_error": null
+  },
+  {
+    "record": {
+      "version": "D26-v1",
+      "sequence": 2,
+      "seed_id": "30e9e54b-8f93-4417-a822-a57e60a47bc6",
+      "seed_commitment_sha256": "00f243ce730f93dc2e97a6432008b893f6b9b817eb28ae212fe1795ed8586f86",
+      "model_sha256": "eb5a80b009cca416c992b7135659ee86a2cf6ee0771d009597bf88e7b56ec270",
+      "input_sha256": "b644bc50aab27dce1822a81802890af69262002b528d22a862b45d1189a502ea",
+      "sigma": 0.045,
+      "num_samples": 200,
+      "noise_sha256": "41d21b301909ded4f5e12a9bc8f1753c24716a2e4b4e0d0be4ca09ef7b965e82",
+      "noise_num_bytes": 3276800,
+      "votes_per_label": {
+        "34": 200
+      },
+      "winning_label": 34,
+      "decided_at": "2026-11-29T09:32:43.838212+00:00"
+    },
+    "record_sha256": "53e288dddb3d5367db5b7bafeaab6b37d677478069a1026a4232835369d1bccd",
+    "rekor_entry": {
+      "instance": "production",
+      "uuid": "108e9186e8c5677ab4312e7b8d0becbab422fef3fd9edd9ed082dd555d435a364b5150c1b81c3930",
+      "log_index": 4174860999,
+      "integrated_time": "2026-11-29T09:32:44+00:00",
+      "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
+      "body_b64": "eyJhcGlWZXJzaW9uIjoiMC4wLjEiLCJraW5kIjoiaGFzaGVkcmVrb3JkIiwic3BlYyI6eyJkYXRhIjp7Imhhc2giOnsiYWxnb3JpdGhtIjoic2hhMjU2IiwidmFsdWUiOiI1M2UyODhkZGRiM2Q1MzY3ZGI1YjdiYWZlYWFiNmIzN2Q2Nzc0NzgwNjlhMTAyNmE0MjMyODM1MzY5ZDFiY2NkIn19LCJzaWduYXR1cmUiOnsiY29udGVudCI6Ik1FUUNJRHRJcko1dkk5MHhvY0Zackg1M2kzc2JuTkVSNGxsVDVxWGJKelNhY1V5S0FpQVNWRVg5SG5TS1FpOVNEaVNSeHNuUnBuWTJGYlN0MmorVDdjaDVJbkVodnc9PSIsInB1YmxpY0tleSI6eyJjb250ZW50IjoiTFMwdExTMUNSVWRKVGlCUVZVSk1TVU1nUzBWWkxTMHRMUzBLVFVacmQwVjNXVWhMYjFwSmVtb3dRMEZSV1VsTGIxcEplbW93UkVGUlkwUlJaMEZGVEd0UmJIRmFMekZKWlc5eU1sZGxTWFJ1VXpkdFNFSlpURlF5T0FwSGMxbEZZMmxTY21GSlZXYzJPV2w1TXl0YU1EUm1VV1paUlRWSEsyNXFaVWxGUWtwU2FVaG1UMmQ2VTJkV2FrVkZPVzlIWkhoR1JUbG5QVDBLTFMwdExTMUZUa1FnVUZWQ1RFbERJRXRGV1MwdExTMHRDZz09In19fX0=",
+      "signed_entry_timestamp_b64": "MEUCIFYRdv0mO3OTxqP+5C82ppQ3ik1d0Kczrttrb7NTvF5fAiEAmp0S7aTJ+9R7RD5AoPcSix8OmRJeUwEx+eV6XLVSUiM="
+    },
+    "publish_error": null
   }
 ]

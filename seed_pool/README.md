@@ -3,7 +3,7 @@
 Esta carpeta genera y documenta una **reserva real** de semillas
 validadas por XEB desde hardware de IBM, guardada en la reserva cifrada de
 consumo único que ya define `seed_management/store.py` (D5/D12 en
-`../DECISIONS.md`, reglas no negociables en `../AGENTS.md`).
+`docs/DECISIONS.md`, reglas no negociables en `../AGENTS.md`).
 
 ## Por qué existe esto, aparte de `hardware_comparison/`
 
@@ -28,7 +28,7 @@ cola más corta ni a mano: se elige por código, transpilando el circuito
 contra cada candidato (`ibm_marrakesh`, `ibm_kingston`, `ibm_fez`) y
 comparando el error medio de los acopladores físicos concretos que el
 transpilador asignaría a ESE circuito en cada uno — no el promedio de
-todo el chip (ver `../DECISIONS.md`, D22, para por qué el promedio de
+todo el chip (ver `docs/DECISIONS.md`, D22, para por qué el promedio de
 chip es un mal predictor). Las seis corridas anteriores (ver
 "Historial" más abajo) tuvieron problemas distintos, cada uno corregido
 antes de seguir. Esta séptima corrida —dos lotes de 20 intentos fijos
@@ -56,7 +56,7 @@ estado real del dispositivo durante varios minutos seguidos. Sigue
 siendo la mejor política verificable disponible (objetiva, fijada de
 antemano, aplicada por código), no una predicción fiable del
 rendimiento en el momento exacto de ejecutar. Detalle completo en D22
-(`../DECISIONS.md`).
+(`docs/DECISIONS.md`).
 
 ## Cuota real — corregida (ver por qué más abajo)
 
@@ -137,7 +137,7 @@ las 40 entradas — evidencia de que la calibración publicada por IBM
 puede estar desfasada frente al estado real del dispositivo durante
 varios minutos seguidos, un límite que ninguna regla basada solo en
 calibración (de chip entero o de layout específico) puede resolver por
-sí sola (ver D22 en `../DECISIONS.md`). Las 4 semillas validadas en
+sí sola (ver D22 en `docs/DECISIONS.md`). Las 4 semillas validadas en
 estos dos lotes son las que quedan en la reserva.
 
 `generation_log.json` conserva el registro completo de las siete
@@ -162,7 +162,7 @@ descifrar los bits.
 Esta reserva existe y tiene semillas listas para consumir, pero
 **`ui/app.py` todavía no las usa** — hoy sigue creando un `HmacDrbg`
 nuevo por acción dentro de la interfaz (ver la misma nota ya presente en
-`../modules/drbg_seeds.md`: "`ManagedDrbg` todavía no está enganchado en
+`docs/modules/drbg_seeds.md`: "`ManagedDrbg` todavía no está enganchado en
 `ui/app.py`"). Conectar la demo a esta reserva (leer con
 `SeedStore().consume(seed_id)` en vez de generar sobre la marcha) es un
 cambio de la interfaz en sí, deliberadamente no hecho todavía —
@@ -242,7 +242,7 @@ semillas sin consumir que no tenían traza en Rekor (4 de hardware de D22 y
 1 de simulador guardada desde la interfaz) se borraron de la reserva el
 mismo día; sus entradas del registro se conservan marcadas con
 `later_invalidated` e `invalidation_reason`.
-Ver D23 y D24 en `../DECISIONS.md`.
+Ver D23 y D24 en `docs/DECISIONS.md`.
 
 ## Auditorías publicadas (`auditorias/`)
 

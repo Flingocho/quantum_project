@@ -1,18 +1,18 @@
 """Semilla pública para decidir qué circuito RCS se ejecuta.
 
-Ver D11 en DECISIONS.md y la nota "Segundo hallazgo" en
-modules/rcs_xeb.md: qué circuito se ejecuta debe decidirse a partir de
+Ver D11 en docs/DECISIONS.md y la nota "Segundo hallazgo" en
+docs/modules/rcs_xeb.md: qué circuito se ejecuta debe decidirse a partir de
 una fuente pública que nadie pueda manipular ni predecir de antemano —
 no de un valor elegido a mano por el equipo. Se usa el hash del último
 bloque de Bitcoin, siguiendo el mismo patrón que el protocolo VRS citado
-en ARCHITECTURE.md (Quantinuum/JPMorganChase): el coste del
+en docs/ARCHITECTURE.md (Quantinuum/JPMorganChase): el coste del
 proof-of-work hace que nadie pueda elegir ese hash a su conveniencia, y
 es trivialmente verificable por cualquiera consultando cualquier
 explorador de bloques público.
 
 Esto decide *qué circuito se ejecuta*, no la semilla validada por XEB
 final (esa sigue siendo el resultado de ejecutar el circuito y
-verificarlo con XEB — ver Bloque 2 en ARCHITECTURE.md).
+verificarlo con XEB — ver Bloque 2 en docs/ARCHITECTURE.md).
 """
 
 from __future__ import annotations

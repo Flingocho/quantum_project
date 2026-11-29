@@ -1,6 +1,6 @@
 """Backend intercambiable (simulador <-> QPU real de IBM).
 
-D6 en DECISIONS.md: todo el pipeline debe poder ejecutarse contra
+D6 en docs/DECISIONS.md: todo el pipeline debe poder ejecutarse contra
 AerSimulator sin tocar la cola real del hackathon, cambiando solo el
 objeto backend para correr contra hardware real.
 """
@@ -66,7 +66,7 @@ def pick_backend_by_layout_calibration(circuit, candidate_names: list[str]) -> t
     acopladores.
 
     Es una regla fijada de antemano y aplicada por código, no una
-    elección humana después de ver resultados (D22 en DECISIONS.md) —
+    elección humana después de ver resultados (D22 en docs/DECISIONS.md) —
     transpila contra cada candidato y decide antes de enviar nada a
     ejecución real.
 

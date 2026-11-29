@@ -3,7 +3,7 @@
 Expande unos cientos de bits de entropía validada (cara, escasa) en
 el volumen de ruido que necesitan los módulos de IA (Bloque 3), sin
 volver a tocar el circuito cuántico por cada bit — ver Bloque 2 en
-ARCHITECTURE.md.
+docs/ARCHITECTURE.md.
 """
 
 from __future__ import annotations

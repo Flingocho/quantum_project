@@ -29,7 +29,7 @@ class XebValidatedSeed:
     extra_entropy_sources: list[str] = field(default_factory=list)  # p.ej.
     # ["drand:round=6505699", "bitcoin:height=968999"] si la semilla
     # combina la medición cuántica con otras fuentes públicas
-    # independientes (D19 en DECISIONS.md) — vacío si no se combinó
+    # independientes (D19 en docs/DECISIONS.md) — vacío si no se combinó
     # nada, que es el caso por defecto y el de toda semilla anterior a
     # D19.
     audit_record: dict | None = None  # D23: todo lo necesario para que un

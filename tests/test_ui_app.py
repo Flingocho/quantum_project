@@ -1,6 +1,6 @@
 """Prueba de humo de la interfaz Streamlit.
 
-Cubre específicamente la regresión documentada en modules/rcs_xeb.md: el
+Cubre específicamente la regresión documentada en docs/modules/rcs_xeb.md: el
 núcleo en Rust de Qiskit puede crashear (segmentation fault) si se
 ejecuta fuera del hilo principal, que es donde Streamlit corre el script
 de la interfaz. La solución (rcs_xeb/cli_worker.py + runner.py) aísla ese
@@ -52,8 +52,9 @@ def test_generate_and_run_circuit_no_crash():
     # HTML (crossfade) o solo se montan al navegar a su paso. Quedan:
     # teaser del caso de uso + diagrama de vectores de ataque (Resumen) +
     # esfera de Bloch + diagrama del circuito generado + grid del
-    # dataset + foto seleccionada por defecto en el Bloque 3.
-    assert len(at.image) == 6
+    # dataset + foto seleccionada por defecto en el Bloque 3 + foto original
+    # del acto 1 de la pestaña Demo.
+    assert len(at.image) == 7
 
 
 def test_public_seed_source_no_crash():
@@ -101,8 +102,9 @@ def test_circuit_color_modes_no_crash():
     # Introducción en el paso inicial (0 imágenes, ver test de arriba) +
     # teaser del caso de uso + diagrama de vectores de ataque (Resumen) +
     # esfera de Bloch + diagrama del circuito + grid del dataset + foto
-    # seleccionada por defecto en el Bloque 3.
-    assert len(at.image) == 6
+    # seleccionada por defecto en el Bloque 3 + foto original del acto 1 de
+    # la pestaña Demo.
+    assert len(at.image) == 7
 
 
 def _bloch_metrics(at) -> dict:
@@ -120,14 +122,14 @@ def test_bloch_sphere_no_crash():
     # uso + diagrama de vectores de ataque (Resumen) + esfera de Bloch +
     # grid del dataset + foto seleccionada (Bloque 3, todas siempre
     # visibles) — sin diagrama de circuito porque no se ha generado
-    # ninguno en este test.
-    assert len(at.image) == 5
+    # ninguno en este test. Más la foto original del acto 1 de la pestaña Demo.
+    assert len(at.image) == 6
     assert _bloch_metrics(at) == {"P(medir 0)": "1.000", "P(medir 1)": "0.000"}
 
     apply_button = next(b for b in at.button if "Aplicar" in b.label)
     apply_button.click().run(timeout=60)
     assert not at.exception
-    assert len(at.image) == 5
+    assert len(at.image) == 6
     assert _bloch_metrics(at) == {"P(medir 0)": "0.500", "P(medir 1)": "0.500"}
 
     # encadenar una segunda rotación no debe romper nada
@@ -135,10 +137,11 @@ def test_bloch_sphere_no_crash():
     apply_button.click().run(timeout=60)
     assert not at.exception
 
-    reset_button = next(b for b in at.button if "Reiniciar" in b.label)
+    # "Reiniciar a |0⟩" de Bloch, no "Reiniciar demo" de la pestaña Demo.
+    reset_button = next(b for b in at.button if "Reiniciar a" in b.label)
     reset_button.click().run(timeout=30)
     assert not at.exception
-    assert len(at.image) == 5
+    assert len(at.image) == 6
     assert _bloch_metrics(at) == {"P(medir 0)": "1.000", "P(medir 1)": "0.000"}
 
 
@@ -477,3 +480,50 @@ def test_block3_certify_radius_button_no_crash(isolated_seed_store):
         any("Radio certificado:" in s.value for s in at.success)
         or any("ABSTAIN" in w.value for w in at.warning)
     )
+
+
+# ---------------------------------------------------------------------
+# Pestaña Demo (tres actos)
+# ---------------------------------------------------------------------
+
+def test_demo_tab_attack_and_rehearsal_defense(isolated_seed_store):
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=120)
+    assert not at.exception
+
+    at.button(key="demo_attack").click().run(timeout=90)
+    assert not at.exception
+    assert at.session_state["demo_attacked_pred"] == 7  # el ataque engaña al modelo
+
+    # Modo ensayo (por defecto): azar clásico, no gasta ni registra nada.
+    at.button(key="demo_defend").click().run(timeout=90)
+    assert not at.exception
+    assert at.session_state["demo_real"] is False
+    assert not (isolated_seed_store / "inference_log.json").exists()
+    assert any("Todavía no hay ninguna decisión real" in i.value for i in at.info)
+
+
+def test_demo_tab_audits_real_decision_and_detects_insider(isolated_seed_store):
+    # Copia aislada de la decisión real #1 (y de lo que necesita su auditoría).
+    import shutil
+
+    root = Path(APP_PATH).resolve().parent.parent / "seed_pool"
+    shutil.copy(root / "inference_log.json", isolated_seed_store / "inference_log.json")
+    shutil.copytree(root / "inference_models", isolated_seed_store / "models")
+    shutil.copytree(root / "inference_inputs", isolated_seed_store / "inputs")
+    shutil.copytree(root / "auditorias", isolated_seed_store / "audits")
+
+    at = AppTest.from_file(APP_PATH)
+    at.run(timeout=120)
+    at.button(key="demo_attack").click().run(timeout=90)
+    at.button(key="demo_defend").click().run(timeout=90)
+    at.button(key="demo_audit_btn").click().run(timeout=180)
+    assert not at.exception
+
+    from seed_management.audit import audit_passed
+
+    assert audit_passed(at.session_state["demo_audit"])
+
+    at.button(key="demo_tamper_btn").click().run(timeout=180)
+    assert not at.exception
+    assert not audit_passed(at.session_state["demo_tamper"])

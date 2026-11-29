@@ -36,7 +36,7 @@ from seed_management.extraction import SeedExtractionError, extract_xeb_validate
 OUT_DIR = Path(__file__).resolve().parent / "output"
 CHUNK = 16 * 1024  # generar en trozos pequeños — HmacDrbg.generate() es
                      # O(n^2) para peticiones grandes de una sola llamada,
-                     # ver la nota en README.md y PROGRESS.md (Sesión 8).
+                     # ver la nota en README.md y docs/historial/PROGRESS.md (Sesión 8).
 
 
 def parse_args() -> argparse.Namespace:

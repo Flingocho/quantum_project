@@ -237,7 +237,7 @@ _ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 @st.cache_data(show_spinner=False)
 def _b64_image(path: str) -> str:
     """Fotos ORIGINALES de cada paper (extraídas directamente de los PDFs
-    oficiales, ver `assets/ATTRIBUTIONS.md` y D16 en DECISIONS.md —
+    oficiales, ver `assets/ATTRIBUTIONS.md` y D16 en docs/DECISIONS.md —
     excepción puntual y explícitamente autorizada a la norma general de
     "sin imágenes de terceros" del resto de la app), embebidas como
     data URI para animarlas con un crossfade CSS puro en la
@@ -859,6 +859,9 @@ st.set_page_config(
     page_title="Randomness auditable",
     page_icon=":material/blur_on:",
     layout="wide",
+    # Plegada al abrir: solo hace falta en el Bloque 1 y en un proyector
+    # quita mucho espacio a la demo.
+    initial_sidebar_state="collapsed",
 )
 
 # El título de marca ("Randomness auditable... IBM") vive dentro de la
@@ -935,9 +938,10 @@ if not st.session_state.get("demo_started", False):
         unsafe_allow_html=True,
     )
 
-tab_intro, tab_overview, tab_b1, tab_b2, tab_b3, tab_conclusion = st.tabs(
+tab_intro, tab_demo, tab_overview, tab_b1, tab_b2, tab_b3, tab_conclusion = st.tabs(
     [
         ":material/bolt: Introducción",
+        ":material/movie: Demo",
         ":material/hub: Resumen",
         ":material/scatter_plot: Bloque 1 · Fuente cuántica",
         ":material/vpn_key: Bloque 2 · Semillas y ruido",
@@ -945,6 +949,21 @@ tab_intro, tab_overview, tab_b1, tab_b2, tab_b3, tab_conclusion = st.tabs(
         ":material/flag: Bloque 4 · Conclusión",
     ]
 )
+
+# =======================================================================
+# DEMO — la presentación en tres actos (ver ui/demo_tab.py)
+# =======================================================================
+with tab_demo:
+    from ui.demo_tab import render as _render_demo_tab
+
+    _demo_model, _ = _cached_trained_model()
+    _demo_images, _demo_labels = _cached_faces_dataset()
+    _render_demo_tab(
+        _demo_model, _demo_images, _demo_labels,
+        to_png=_face_tensor_to_png,
+        diff_png=lambda before, after: _diff_tensor_to_png(before, after, colormap=True),
+        record_inference=_record_inference,
+    )
 
 with tab_intro:
     _intro_step = st.session_state.get("intro_step", 0)
@@ -2746,7 +2765,7 @@ with tab_b3:
                 "El ataque del paso 2 optimizó la perturbación contra el "
                 "modelo **sin ruido** — nunca tuvo en cuenta esta defensa al "
                 "calcularse (ver 'Alcance real de la contribución' en "
-                "`project.md`). **EOT-PGD** (Athalye et al., 2018 — "
+                "`docs/project.md`). **EOT-PGD** (Athalye et al., 2018 — "
                 "*Expectation over Transformation*, el mismo mecanismo que "
                 "SmoothAdv, Salman et al., 2019) corrige eso: en cada paso "
                 "promedia el gradiente sobre varias copias con ruido "
@@ -3019,7 +3038,7 @@ with tab_conclusion:
     )
     st.caption(
         "Queda como diseño documentado, no como demo (ver D13 en "
-        "DECISIONS.md): la integración con las estructuras internas de "
+        "docs/DECISIONS.md): la integración con las estructuras internas de "
         "Opacus/TF Privacy no estaba garantizada en el tiempo del "
         "hackathon, y mezclar entrenamiento e inferencia en la misma "
         "demo diluía el storytelling centrado en el ataque de las "

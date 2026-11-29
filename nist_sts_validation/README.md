@@ -7,7 +7,7 @@ Bloque 2, sembrado con una semilla validada por XEB real del Bloque 1. No se
 recalcula en vivo dentro de la app — se corre offline (aquí, o de nuevo
 con hardware real, ver más abajo) y se deja el resultado íntegro
 archivado aquí; la webapp (Bloque 2) solo *muestra* lo que hay en esta
-carpeta (ver TASKS.md / `modules/drbg_seeds.md`, que referenciaban esto
+carpeta (ver docs/historial/TASKS.md / `docs/modules/drbg_seeds.md`, que referenciaban esto
 como pendiente).
 
 ## Qué es exactamente lo que se corrió
@@ -20,7 +20,7 @@ software de referencia (`sts-2.1.2`) descargado directamente de
 `csrc.nist.gov` y compilado sin modificaciones — el mismo binario que
 usaría cualquier laboratorio para esto, no un port ni una aproximación.
 
-Importante para el framing (ver D7 en `DECISIONS.md`): pasar esta suite
+Importante para el framing (ver D7 en `docs/DECISIONS.md`): pasar esta suite
 **no demuestra "aleatoriedad perfecta"** — ningún test estadístico
 puede demostrar eso. Demuestra que no se detectó ningún patrón de los
 15 que NIST considera relevantes para uso criptográfico. Es evidencia
@@ -133,7 +133,7 @@ procedimiento end-to-end sobre una semilla validada por XEB nueva.
 ## Cómo correrlo con una semilla de hardware cuántico real (durante el hackathon)
 
 La corrida documentada arriba usa `AerSimulator`. En cuanto haya acceso
-a hardware real de IBM durante el hackathon (ver TASKS.md — "Confirmar
+a hardware real de IBM durante el hackathon (ver docs/historial/TASKS.md — "Confirmar
 qué backend(s) de IBM da acceso el hackathon"), repetir esto con una
 semilla validada por XEB de verdad cuántica es directo, sin tocar ningún
 código:
@@ -174,7 +174,7 @@ código:
    Si el XEB score queda fuera de rango, `extract_xeb_validated_seed`
    lanza un error explícito (el script lo captura y lo dice) — bajar
    aún más qubits/profundidad y repetir. Esto consume cola compartida
-   del hackathon (D6 en DECISIONS.md) — no lanzar en bucle sin mirar el
+   del hackathon (D6 en docs/DECISIONS.md) — no lanzar en bucle sin mirar el
    resultado.
 
 4. **Una vez el XEB valida**, repetir con los parámetros que hayan

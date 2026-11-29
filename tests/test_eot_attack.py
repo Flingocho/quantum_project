@@ -59,7 +59,7 @@ def test_eot_attack_does_not_modify_model_weights(trained_model, small_data):
 
 def test_eot_attack_gradient_flows_to_input_with_batch_of_noisy_copies(trained_model, small_data):
     # Caso de regresión análogo al de pgd_targeted_attack con batch_size=1
-    # (ver "Hallazgo de implementación" en modules/dp_smoothing.md): aquí
+    # (ver "Hallazgo de implementación" en docs/modules/dp_smoothing.md): aquí
     # el batch interno de copias ruidosas (`samples_per_step`) pasa por
     # el extractor congelado en modo eval — confirma que no revienta con
     # BatchNorm igual que el ataque no adaptativo.

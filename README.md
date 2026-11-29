@@ -1,21 +1,54 @@
-# Randomness auditable para IA robusta
+# ¿De quién te fías? Azar cuántico auditable para defender a la IA
 
-Proyecto para el hackathon Quantum Madrid (BasQ x IBM Quantum, 27–29 nov
-2026, presentado como reto propio). Genera aleatoriedad auditable con
-**Random Circuit Sampling + XEB** en hardware superconductor de IBM, la
-expande con un DRBG y la usa como fuente de ruido para **randomized
-smoothing** sobre un modelo de reconocimiento facial.
+Proyecto del equipo **Los Superpuestos** para el **Qiskit Fall Fest 2026
+(42 Madrid)**, presentado el 29 de noviembre de 2026.
 
-La tesis, en una frase: la randomness auditable **no mejora numéricamente**
-las garantías de smoothing frente a un buen CSPRNG; lo que aporta es
-**auditabilidad** frente a un generador predecible o manipulado.
+**Equipo:** Jaime Vidal, Ines Sainz, Pablo Benitez, Alvaro Cristobal,
+Eduardo Blazquez, Alberto Monteagudo y Fernando Jose Fernandez.
+
+**Diapositivas:** `slides.pdf` (exportadas de la presentación
+`ui/pitch_app.py`).
+
+Las defensas de IA más sólidas contra ataques adversarios, como
+*randomized smoothing*, funcionan con ruido aleatorio. Quien controla ese
+generador puede hacerlo predecible sin que se note. Este proyecto genera
+ese azar en un **ordenador cuántico de IBM** (Random Circuit Sampling +
+XEB), lo **sella en público antes de usarlo** (dos autoridades de sellado
+de tiempo y el registro de transparencia Rekor de Sigstore), lo mezcla con
+dos balizas públicas (drand y Bitcoin) y **registra cada decisión de la
+defensa** para que cualquiera pueda recalcularla. Si alguien hace trampa,
+la auditoría lo detecta.
+
+La tesis, en una frase: el azar auditable **no mejora numéricamente** las
+garantías de la defensa frente a un buen generador clásico; aporta
+**auditabilidad** frente a un generador manipulado. Con 8 qubits es
+auditable, no certificable: el umbral medido para que no se pueda
+falsificar está en unos 50–60 qubits con conectividad en rejilla
+(`spoofing_cost/`).
+
+> **¿Eres una IA o llegas nuevo?** Empieza por [`docs/README.md`](docs/README.md):
+> es un índice de preguntas frecuentes con el documento exacto que las
+> responde. El estado actual, con cifras, está en [`docs/ESTADO.md`](docs/ESTADO.md)
+> y los términos en [`docs/GLOSARIO.md`](docs/GLOSARIO.md).
+
+## Qué hay hecho (datos reales)
+
+- 30 semillas generadas en hardware real de IBM (`ibm_marrakesh`,
+  `ibm_kingston`, `ibm_fez`) con el protocolo completo: sellado en dos
+  TSA y en el Rekor de producción antes de conocer la ronda de drand.
+- 2 decisiones reales de la defensa registradas en el Rekor de producción
+  y auditables desde fuera (`seed_pool/inference_log.json`).
+- Las auditorías de las 12 semillas ya consumidas, publicadas en
+  `seed_pool/auditorias/`.
+- Una presentación con la demo integrada (`ui/pitch_app.py`) y una
+  interfaz completa de exploración (`ui/app.py`).
 
 ## Puesta en marcha
 
-Requisitos: Python 3.12 y Linux/macOS.
+Requisitos: Python 3.12, Linux o macOS.
 
 ```bash
-git clone git@github.com:Flingocho/quantum_project.git
+git clone <url-del-repositorio>
 cd quantum_project
 python3 -m venv .venv
 source .venv/bin/activate
@@ -23,21 +56,45 @@ pip install -r requirements.txt
 ```
 
 `requirements.txt` **no** instala el stack de ML (torch, torchvision,
-facenet-pytorch): tienen un conflicto de versiones de numpy con Qiskit.
-Sigue el procedimiento, en ese orden exacto, de
-[`modules/dp_smoothing.md` → "Instalación de las dependencias de ML"](modules/dp_smoothing.md#instalación-de-las-dependencias-de-ml).
+facenet-pytorch), porque tiene un conflicto de versiones de numpy con
+Qiskit. Sigue, en ese orden exacto, el procedimiento de
+[`docs/modules/dp_smoothing.md` → "Instalación de las dependencias de ML"](docs/modules/dp_smoothing.md#instalación-de-las-dependencias-de-ml).
 
-El dataset (Olivetti faces) y los pesos preentrenados (`vggface2`) se
-descargan solos la primera vez.
+El dataset de caras (AT&T/ORL, vía scikit-learn) y los pesos
+preentrenados (`vggface2`) se descargan solos la primera vez.
 
-### Lanzar la interfaz
+### La presentación (pitch + demo)
+
+```bash
+streamlit run ui/pitch_app.py
+```
+
+Quince diapositivas que siguen el guion de [`docs/PITCH.md`](docs/PITCH.md).
+El caso de identidades (Alice atacada para pasar por Bob) va precalculado
+desde la decisión real #2; en directo solo se ejecutan la auditoría y la
+simulación de un insider. Se maneja con las flechas o un mando de
+presentaciones. Detalle en [`docs/modules/presentacion.md`](docs/modules/presentacion.md).
+
+### La interfaz completa
 
 ```bash
 streamlit run ui/app.py
 ```
 
-Abre http://localhost:8501. La UI funciona entera con `AerSimulator`, sin
-cuenta de IBM.
+Abre http://localhost:8501. Funciona entera con `AerSimulator`, sin
+cuenta de IBM. Tiene una pestaña por bloque del pipeline y la demo en
+tres actos con cálculo en vivo.
+
+### Auditar una decisión o una semilla, desde fuera
+
+```bash
+python seed_pool/verify_inference.py --sequence 2   # una decisión de la defensa
+python seed_pool/verify_seed.py seed_pool/auditorias/<seed_id>.json   # una semilla
+```
+
+Qué comprueba cada auditoría y cómo leer los JSON:
+[`docs/modules/auditoria.md`](docs/modules/auditoria.md) y
+[`seed_pool/ejemplo_auditoria.md`](seed_pool/ejemplo_auditoria.md).
 
 ### Tests
 
@@ -45,16 +102,15 @@ cuenta de IBM.
 python -m pytest -q
 ```
 
-Tardan unos 4 minutos. Algunos tests llaman a APIs públicas reales
-(Bitcoin, drand), así que necesitan conexión a internet. El test que
-consulta IBM Quantum Platform se salta solo si no hay credenciales válidas.
+Algunos tests llaman a APIs públicas reales (Bitcoin, drand) y necesitan
+internet. El que consulta IBM Quantum Platform se salta solo si no hay
+credenciales.
 
 ## Cuenta de IBM Quantum (opcional)
 
-Solo hace falta para ejecutar en hardware real o para usar un modelo de
-ruido calibrado de un backend real. Crea una cuenta en
-https://quantum.cloud.ibm.com, copia tu API token y el CRN de tu
-instancia, y guárdalos **una vez** desde un intérprete local:
+Solo hace falta para ejecutar en hardware real o usar un modelo de ruido
+calibrado. Crea una cuenta en https://quantum.cloud.ibm.com y guarda las
+credenciales **una vez** desde un intérprete local:
 
 ```python
 from qiskit_ibm_runtime import QiskitRuntimeService
@@ -64,43 +120,67 @@ QiskitRuntimeService.save_account(
 )
 ```
 
-Esto guarda las credenciales en `~/.qiskit/qiskit-ibm.json`. **Nunca
-pongas el token en el código ni en el repo** (ver `AGENTS.md`). La cuota
-gratuita es pequeña (10 min de ejecución) y la cola es compartida, así que
-cualquier código nuevo debe poder probarse antes contra `AerSimulator`.
+Se guardan en `~/.qiskit/qiskit-ibm.json`. **Nunca pongas el token en el
+código ni en el repo** (ver [`AGENTS.md`](AGENTS.md)). La cuota gratuita
+es pequeña y la cola es compartida: todo código nuevo debe poder probarse
+contra `AerSimulator` (D6).
 
 ## Qué no está en el repo (a propósito)
 
-| Qué | Dónde vive | Cómo se obtiene |
+| Qué | Dónde vive | Por qué no se versiona |
 |---|---|---|
-| Reserva cifrada de semillas validadas por XEB | `seed_management/.seed_store/` | Es local de cada máquina. Un clon nuevo empieza con la reserva vacía; se rellena desde la UI o con `seed_pool/generate_pool.py` (gasta cuota de IBM). |
-| Clave de esa reserva | `seed_management/.seed_store_key` o la variable `SEED_STORE_KEY` | Se genera sola la primera vez. |
-| Checkpoints del entrenamiento robusto (~1,2 GB) | `dp_smoothing/checkpoints/` | Se regeneran con `dp_smoothing/robust_training.py`. La demo en vivo no los usa. |
+| Reserva cifrada de semillas sin consumir | `seed_management/.seed_store/` | Las semillas son secretas hasta que se usan (commit-reveal). Un clon nuevo empieza vacío. |
+| Clave de esa reserva | `seed_management/.seed_store_key` o `SEED_STORE_KEY` | Descifraría las semillas no usadas. |
+| Clave privada de firma en Rekor | `seed_management/.rekor_signing_key.pem` | Permitiría firmar entradas en nombre del proyecto. La pública (`rekor_public_key.pem`) sí está. |
+| Reserva y registro del modo simulador | `seed_management/.seed_store_simulator/`, `seed_pool/generation_log_simulator.json` | Semillas de simulador, nunca mezcladas con las reales. |
+| Checkpoints del entrenamiento robusto (~1,2 GB) | `dp_smoothing/checkpoints/` | Se regeneran con `dp_smoothing/robust_training.py`. |
 
-## Estructura
+## Estructura del repositorio
 
-| Carpeta | Qué hay |
-|---|---|
-| `rcs_xeb/` | Bloque 1: circuitos RCS, cálculo de XEB, backends (simulador ↔ IBM real) y semilla pública del circuito. |
-| `seed_management/` | Bloque 2: extracción de semilla, HMAC-DRBG, combinación con drand y reserva cifrada de consumo único. |
-| `dp_smoothing/` | Bloque 3b: modelo facial, randomized smoothing, ataques PGD/EOT y entrenamiento robusto. |
-| `ui/` | Interfaz Streamlit de la demo. |
-| `hardware_comparison/` | Corridas reales archivadas: hardware IBM vs. simulador, de punta a punta. |
-| `seed_pool/` | Generación de la reserva de semillas operativas para la demo. |
-| `nist_sts_validation/` | Validación estadística NIST STS de la salida del DRBG. |
-| `tests/` | Tests con pytest. |
+| Carpeta | Qué hay | Documento |
+|---|---|---|
+| `rcs_xeb/` | Bloque 1: circuitos RCS, XEB, backends (simulador ↔ IBM) y semilla pública del circuito. | [`docs/modules/rcs_xeb.md`](docs/modules/rcs_xeb.md) |
+| `seed_management/` | Bloque 2: extracción y combinación de la semilla, HMAC-DRBG, reserva cifrada, sellado (TSA, Rekor), registro de decisiones y auditoría. | [`docs/modules/drbg_seeds.md`](docs/modules/drbg_seeds.md), [`docs/modules/auditoria.md`](docs/modules/auditoria.md) |
+| `dp_smoothing/` | Bloque 3b: modelo facial, randomized smoothing, ataques PGD/EOT, entrenamiento robusto. | [`docs/modules/dp_smoothing.md`](docs/modules/dp_smoothing.md) |
+| `seed_pool/` | Generación del lote real, registro de generación, decisiones registradas, auditorías publicadas y scripts de verificación. | [`seed_pool/README.md`](seed_pool/README.md) |
+| `ui/` | `pitch_app.py` (presentación), `app.py` (interfaz completa), `demo_tab.py`, imágenes con atribuciones. | [`docs/modules/presentacion.md`](docs/modules/presentacion.md) |
+| `pitch_demo/` | Precálculo del caso de la presentación desde una decisión real. | [`pitch_demo/README.md`](pitch_demo/README.md) |
+| `spoofing_cost/` | Curva de coste de falsificar el XEB según qubits y conectividad. | [`spoofing_cost/README.md`](spoofing_cost/README.md) |
+| `demo_examples/` | Ejemplos de ataque y defensa con semillas reales y por qué la defensa a veces falla. | [`demo_examples/README.md`](demo_examples/README.md) |
+| `hardware_comparison/` | Corridas archivadas: hardware IBM frente a simulador. | [`hardware_comparison/README.md`](hardware_comparison/README.md) |
+| `nist_sts_validation/` | Validación estadística NIST STS de la salida del DRBG. | [`nist_sts_validation/README.md`](nist_sts_validation/README.md) |
+| `tests/` | Tests con pytest. | — |
+| `docs/` | Toda la documentación: visión, arquitectura, decisiones, pitch, estado, historial. | [`docs/README.md`](docs/README.md) |
 
-## Documentación: en qué orden leerla
+Para colaborar, también con un agente de IA, sigue
+[`AGENTS.md`](AGENTS.md). [`CLAUDE.md`](CLAUDE.md) es el contexto que lee
+Claude Code al entrar en el repo.
 
-1. [`SYSTEM_OVERVIEW.md`](SYSTEM_OVERVIEW.md): narrativa, tesis y qué queda fuera de alcance.
-2. [`ARCHITECTURE.md`](ARCHITECTURE.md): pipeline técnico de los tres bloques.
-3. [`DECISIONS.md`](DECISIONS.md): alternativas descartadas y por qué. **Léelo antes de proponer un cambio de dirección.**
-4. [`TASKS.md`](TASKS.md): backlog actual.
-5. [`PROGRESS.md`](PROGRESS.md): log de sesiones (lo más reciente arriba) y guion del pitch.
-6. [`modules/`](modules/): un documento por bloque, con lo que se implementó de verdad.
-7. [`project.md`](project.md) y [`REVISION_EXTERNA.md`](REVISION_EXTERNA.md): descripción objetiva y revisiones externas.
+## Uso de herramientas de IA y código de terceros
 
-Para colaborar, incluso si trabajas con un agente de IA, sigue las
-convenciones de [`AGENTS.md`](AGENTS.md): qué actualizar al cerrar una
-tarea y las reglas de seguridad no negociables. `CLAUDE.md` es el contexto
-que lee Claude Code al entrar en el repo.
+Como piden las bases del hackathon:
+
+- **IA:** desarrollado con ayuda de Claude Code (Anthropic) para el código
+  y la documentación; todas las decisiones y resultados revisados por el
+  equipo.
+- **Trabajo previo:** el proyecto se desarrolló durante las semanas
+  anteriores al evento; el historial está en `docs/historial/PROGRESS.md`.
+- **Librerías y servicios de terceros:** Qiskit, Qiskit Aer y Qiskit IBM
+  Runtime (circuitos y acceso a IBM Quantum); PyTorch y facenet-pytorch
+  (modelo FaceNet preentrenado en VGGFace2); scikit-learn (dataset AT&T/ORL
+  Faces); Streamlit y Plotly (interfaz); cryptography (cifrado y firmas).
+  Servicios públicos: IBM Quantum Platform, Sigstore Rekor, FreeTSA,
+  DigiCert TSA, drand (League of Entropy) y la API de Blockstream para
+  Bitcoin.
+- **Imágenes de terceros** en `ui/assets/` (figuras de los papers de
+  Goodfellow et al., Eykholt et al. y Sharif et al., y fotos con licencia
+  libre): procedencia y licencia de cada una en `ui/assets/ATTRIBUTIONS.md`.
+- **Ataques y defensa** implementados siguiendo la literatura citada:
+  PGD (Madry et al., 2018), EOT (Athalye et al., 2018) y randomized
+  smoothing (Cohen et al., 2019).
+
+## Licencia
+
+Código y documentación bajo licencia [MIT](LICENSE). Las imágenes de
+terceros de `ui/assets/` quedan fuera y conservan su licencia original.
+

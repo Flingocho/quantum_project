@@ -3,7 +3,7 @@
 del dataset (2-3 identidades, pocas épocas) — el objetivo es verificar
 que el mecanismo es correcto (qué parámetros reciben gradiente, que los
 dos grupos de LR se aplican, que la loss baja), no medir precisión real
-(eso se mide en el barrido de `modules/dp_smoothing.md`).
+(eso se mide en el barrido de `docs/modules/dp_smoothing.md`).
 """
 
 import pytest

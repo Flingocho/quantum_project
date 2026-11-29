@@ -4,7 +4,7 @@
 falsificarse dentro de la ventana de tiempo que tendría el operador? Es la
 pregunta que decide si la cuántica puede proteger también frente a quien
 opera el sistema (ver "A quién protege la parte cuántica" en
-`../project.md`). Experimento del 2026-11-28, solo simulador y calibración
+`docs/project.md`). Experimento del 2026-11-28, solo simulador y calibración
 guardada (D6), sin hardware.
 
 ![Curva de coste de falsificación](spoofing_cost_curve.png)
@@ -54,7 +54,7 @@ Datos completos en `results.json`.
 ## Conclusiones
 
 1. **Hoy (cadena 1D, 8 qubits) falsificar cuesta 0,01 s**, unas 2000 veces
-   menos que la ventana. Confirma con números lo que ya decía `project.md`.
+   menos que la ventana. Confirma con números lo que ya decía `docs/project.md`.
 2. **Escalar la cadena 1D no sirve.** Con MPS el coste crece de forma
    polinómica con los qubits (de 32 a 64 qubits, solo ×3,2): un adversario
    con un clúster la falsifica a cualquier tamaño. En 1D, la dificultad la

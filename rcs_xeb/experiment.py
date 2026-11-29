@@ -1,6 +1,6 @@
 """Orquesta el experimento RCS+XEB completo: generar, ejecutar, puntuar.
 
-Flujo recomendado en ARCHITECTURE.md: validar en AerSimulator primero,
+Flujo recomendado en docs/ARCHITECTURE.md: validar en AerSimulator primero,
 enviar en modo batch vía Sampler para la corrida real.
 """
 
@@ -28,7 +28,7 @@ class CircuitScore:
     # el envío del job (antes de esperar el resultado) — evidencia de
     # que hubo una ejecución real contra ese backend en ese momento, no
     # solo una simulación clásica local. Ver "Límite más importante" en
-    # project.md: sin esto, un XEB alto a 8-12 qubits es indistinguible
+    # docs/project.md: sin esto, un XEB alto a 8-12 qubits es indistinguible
     # de una muestra fabricada clásicamente a partir de la distribución
     # ideal (que este mismo código sabe calcular en milisegundos).
 
@@ -46,7 +46,7 @@ def run_experiment(
 
     `backend` es el único punto de acoplo con simulador/hardware real
     (D6) — se transpila para el backend dado y se envía con SamplerV2 en
-    un único job batch (ver flujo recomendado en ARCHITECTURE.md).
+    un único job batch (ver flujo recomendado en docs/ARCHITECTURE.md).
     """
     circuits = generate_rcs_batch(num_qubits, depth, num_instances, seed=seed)
 

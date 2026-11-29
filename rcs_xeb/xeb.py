@@ -1,8 +1,8 @@
 """Cálculo de cross-entropy benchmarking (XEB) fidelity.
 
-Ver Bloque 1 de ARCHITECTURE.md: XEB se usa como evidencia de calidad de
+Ver Bloque 1 de docs/ARCHITECTURE.md: XEB se usa como evidencia de calidad de
 muestreo (no como certificación criptográfica completa, ver D4 en
-DECISIONS.md).
+docs/DECISIONS.md).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ def ideal_probabilities(circuit: QuantumCircuit) -> dict[str, float]:
 
     Simula el circuito como vector de estado puro. Requiere quitar las
     puertas de medida: Statevector no admite operaciones clásicas.
-    Factible hasta ~25-30 qubits (ver ARCHITECTURE.md, límite del Bloque
+    Factible hasta ~25-30 qubits (ver docs/ARCHITECTURE.md, límite del Bloque
     1).
     """
     unmeasured = circuit.remove_final_measurements(inplace=False)

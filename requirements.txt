@@ -14,7 +14,7 @@ cryptography>=43.0
 # Bloque 3 — modelo de reconocimiento facial (randomized smoothing).
 # torch/torchvision y facenet-pytorch NO se instalan con `pip install -r`
 # a secas — ver "Instalación de las dependencias de ML" en
-# modules/dp_smoothing.md para el procedimiento exacto (orden de
+# docs/modules/dp_smoothing.md para el procedimiento exacto (orden de
 # instalación e índice de PyPI que importan de verdad aquí).
 scikit-learn>=1.5
 scipy>=1.11  # cota de Clopper-Pearson y Phi^-1 para el radio certificado (Cohen et al.)

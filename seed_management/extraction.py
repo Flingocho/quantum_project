@@ -3,16 +3,16 @@ semilla validada por XEB (Bloque 2).
 
 Se llama "validada por XEB", no "certificada": XEB es evidencia de
 fidelidad del muestreo, no una certificación criptográfica formal con
-cota de entropía demostrada (ver D4 en DECISIONS.md y el protocolo de
+cota de entropía demostrada (ver D4 en docs/DECISIONS.md y el protocolo de
 certified randomness que este proyecto no implementa) — el nombre debe
 dejarlo claro, no solo la prosa que lo explica.
 
-Ver ARCHITECTURE.md Bloque 1: "los bitstrings que superan el umbral de
+Ver docs/ARCHITECTURE.md Bloque 1: "los bitstrings que superan el umbral de
 fidelidad se convierten en la semilla validada por XEB". Un circuito con
 XEB score fuera de rango no valida nada — ni demasiado bajo (ruido, sin
 señal cuántica real) ni demasiado alto (circuito insuficientemente
-"mezclado", ver D10 en DECISIONS.md y la nota de profundidad en
-modules/rcs_xeb.md).
+"mezclado", ver D10 en docs/DECISIONS.md y la nota de profundidad en
+docs/modules/rcs_xeb.md).
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def extract_xeb_validated_seed(
 
     `extra_entropy`: bytes de una o más fuentes de entropía adicionales,
     independientes de la medición cuántica, que se mezclan en el mismo
-    hash (D19 en DECISIONS.md — p.ej. una ronda de drand y/o el hash de
+    hash (D19 en docs/DECISIONS.md — p.ej. una ronda de drand y/o el hash de
     un bloque de Bitcoin). Combinar por hash fuentes independientes es
     práctica estándar: el resultado es al menos tan impredecible como la
     mejor de las fuentes, y un atacante necesitaría comprometerlas

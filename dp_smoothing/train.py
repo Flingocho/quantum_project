@@ -62,7 +62,7 @@ def train_classifier_noise_augmented(
     precalcular una sola vez: cada época ve una imagen distinta (mismo
     contenido + ruido nuevo), así que el extractor congelado se vuelve a
     ejecutar en cada época. Mucho más lento — ver el benchmark en
-    `modules/dp_smoothing.md`.
+    `docs/modules/dp_smoothing.md`.
     """
     model.train()
     optimizer = torch.optim.Adam(model.classifier.parameters(), lr=lr)

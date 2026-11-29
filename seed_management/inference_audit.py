@@ -82,7 +82,7 @@ def verify_inference(
             delay = (when - datetime.fromisoformat(rec["decided_at"])).total_seconds()
             checks.append(Check(
                 "registro publicado en Rekor al decidir", -5 <= delay <= MAX_PUBLISH_DELAY_S,
-                f"{r.instance}, índice {r.log_index}, {delay:.0f} s después de la decisión",
+                f"{r.instance}, índice {r.log_index}, {max(delay, 0):.0f} s después de la decisión",
             ))
         except RekorError as exc:
             checks.append(Check("registro publicado en Rekor al decidir", False, str(exc)))
