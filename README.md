@@ -26,6 +26,9 @@ auditable, no certificable: el umbral medido para que no se pueda
 falsificar está en unos 50–60 qubits con conectividad en rejilla
 (`spoofing_cost/`).
 
+**Web y demo en vivo:** https://quantum.13-39-35-205.sslip.io/ (la
+auditoría se ejecuta en tu navegador contra Rekor, drand y Bitcoin).
+
 > **¿Eres una IA o llegas nuevo?** Empieza por [`docs/README.md`](docs/README.md):
 > es un índice de preguntas frecuentes con el documento exacto que las
 > responde. El estado actual, con cifras, está en [`docs/ESTADO.md`](docs/ESTADO.md)
@@ -145,6 +148,7 @@ contra `AerSimulator` (D6).
 | `seed_pool/` | Generación del lote real, registro de generación, decisiones registradas, auditorías publicadas y scripts de verificación. | [`seed_pool/README.md`](seed_pool/README.md) |
 | `ui/` | `pitch_app.py` (presentación), `app.py` (interfaz completa), `demo_tab.py`, imágenes con atribuciones. | [`docs/modules/presentacion.md`](docs/modules/presentacion.md) |
 | `pitch_demo/` | Precálculo del caso de la presentación desde una decisión real. | [`pitch_demo/README.md`](pitch_demo/README.md) |
+| `web/` | Web pública con la demo interactiva (auditoría en el navegador). | [`web/README.md`](web/README.md) |
 | `spoofing_cost/` | Curva de coste de falsificar el XEB según qubits y conectividad. | [`spoofing_cost/README.md`](spoofing_cost/README.md) |
 | `demo_examples/` | Ejemplos de ataque y defensa con semillas reales y por qué la defensa a veces falla. | [`demo_examples/README.md`](demo_examples/README.md) |
 | `hardware_comparison/` | Corridas archivadas: hardware IBM frente a simulador. | [`hardware_comparison/README.md`](hardware_comparison/README.md) |

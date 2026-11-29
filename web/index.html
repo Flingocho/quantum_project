@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los Superpuestos · Azar cuántico auditable para IA</title>
+<meta name="description" content="Generamos el azar que protege a los modelos de IA en ordenadores cuánticos de IBM, lo sellamos en público antes de usarlo y registramos cada decisión para que cualquiera pueda auditarla.">
+<meta property="og:title" content="Los Superpuestos · Azar cuántico auditable para IA">
+<meta property="og:description" content="La IA se puede engañar. Su defensa, también. Nosotros hacemos que se note.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='24' cy='32' r='16' fill='none' stroke='%2322D3EE' stroke-width='5'/><circle cx='40' cy='32' r='16' fill='none' stroke='%238B7CF6' stroke-width='5'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Inicio">
+    <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><circle cx="24" cy="32" r="16" fill="none" stroke="#22D3EE" stroke-width="5"/><circle cx="40" cy="32" r="16" fill="none" stroke="#8B7CF6" stroke-width="5"/></svg>
+    <span>Los Superpuestos</span>
+  </a>
+  <nav class="links">
+    <a href="#problema">Problema</a>
+    <a href="#solucion">Solución</a>
+    <a href="#demo">Demo</a>
+    <a href="#mercado">Mercado</a>
+    <a href="#roadmap">Hoja de ruta</a>
+    <a href="#equipo">Equipo</a>
+  </nav>
+  <a class="btn small ghost" href="https://github.com/Flingocho/quantum_project" target="_blank" rel="noopener">GitHub</a>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="kicker">Auditable randomness for trustworthy AI</div>
+  <h1>La IA se puede engañar.<br>Su defensa, también.<br><span class="grad">Nosotros hacemos que se note.</span></h1>
+  <p class="lead">Generamos el azar que protege a los modelos de IA en <b>ordenadores cuánticos de IBM</b>, lo <b>sellamos en público antes de usarlo</b> y registramos cada decisión para que <b>cualquiera pueda auditarla</b>. Si alguien hace trampa, se ve.</p>
+  <div class="cta">
+    <a class="btn" href="#demo">Probar la demo</a>
+    <a class="btn ghost" href="https://github.com/Flingocho/quantum_project" target="_blank" rel="noopener">Ver el código</a>
+  </div>
+  <div class="stats">
+    <div><b>30</b><span>semillas generadas en hardware cuántico real de IBM</span></div>
+    <div><b>2</b><span>decisiones de IA en un registro público (Sigstore Rekor)</span></div>
+    <div><b>9</b><span>comprobaciones independientes por decisión</span></div>
+    <div><b>100&nbsp;%</b><span>código abierto (MIT)</span></div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section id="problema" class="block">
+  <div class="kicker">El problema</div>
+  <h2>Las defensas de la IA dependen de algo que nadie puede comprobar: el azar</h2>
+  <div class="grid3">
+    <article class="card">
+      <div class="tag bad">Ataques adversarios</div>
+      <h3>Un ruido invisible engaña a la IA</h3>
+      <p>Un panda pasa por gibón con un 99,3&nbsp;% de confianza. Unas pegatinas convierten un stop en un límite de 45. Unas gafas impresas hacen que un reconocimiento facial vea a otra persona.</p>
+    </article>
+    <article class="card">
+      <div class="tag">La defensa</div>
+      <h3>La mejor defensa usa azar</h3>
+      <p><i>Randomized smoothing</i> mira la imagen cientos de veces con ruido aleatorio y vota. Es de las defensas más sólidas, con garantía matemática. Pero todo depende de ese ruido.</p>
+    </article>
+    <article class="card">
+      <div class="tag warn">El insider</div>
+      <h3>Quien controla el azar, controla la defensa</h3>
+      <p>Eddie Tipton, director de seguridad de las loterías de varios estados de EE.&nbsp;UU., amañó el generador para predecir premios durante seis años. En 2017 lo condenaron a hasta 25 años. Un ordenador clásico solo puede <b>prometer</b> que su azar es justo.</p>
+    </article>
+  </div>
+</section>
+
+<!-- SOLUCIÓN -->
+<section id="solucion" class="block">
+  <div class="kicker">La solución</div>
+  <h2>Azar con cadena de custodia, de la física a la decisión</h2>
+  <ol class="steps">
+    <li><span class="n">1</span><h3>Generar</h3><p>Un circuito cuántico aleatorio (RCS), elegido por un bloque de Bitcoin, se ejecuta en un procesador IBM Heron. El XEB comprueba que el chip lo ejecutó de verdad.</p></li>
+    <li><span class="n">2</span><h3>Sellar</h3><p>El resultado se sella en dos autoridades de sellado de tiempo y en el registro público Rekor <b>antes</b> de mezclarlo con la baliza drand. Nadie puede elegir la semilla final.</p></li>
+    <li><span class="n">3</span><h3>Defender</h3><p>La semilla, secreta hasta usarse, alimenta un generador estándar (HMAC-DRBG, NIST SP&nbsp;800-90A) que produce el ruido de la defensa.</p></li>
+    <li><span class="n">4</span><h3>Auditar</h3><p>Cada decisión se publica al instante. Cualquiera puede regenerar el ruido desde la semilla revelada y comprobar que sale la misma decisión.</p></li>
+  </ol>
+</section>
+
+<!-- DEMO -->
+<section id="demo" class="block demo">
+  <div class="kicker">Demo interactiva</div>
+  <h2>Alice quiere entrar en un control de acceso como Bob</h2>
+  <p class="lead small">Datos reales: la decisión #2 del proyecto, registrada el 29 de noviembre de 2026 en el Rekor de producción de Sigstore. La auditoría se ejecuta en tu navegador, consultando en directo los servicios públicos.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-step="1" class="on">1 · El ataque</button>
+    <button role="tab" data-step="2">2 · La defensa</button>
+    <button role="tab" data-step="3">3 · Auditoría en vivo</button>
+    <button role="tab" data-step="4">4 · Simular un insider</button>
+  </div>
+
+  <div class="panel" data-panel="1">
+    <div class="eq">
+      <figure><img src="assets/original.png" alt="Foto de Alice"><figcaption><b>Alice</b> · identidad #34</figcaption></figure>
+      <div class="op">+</div>
+      <figure class="hidden-until-attack"><img src="assets/diff.png" alt="Patrón de ruido del ataque"><figcaption>Patrón de ruido (amplificado)</figcaption></figure>
+      <div class="op hidden-until-attack">=</div>
+      <figure class="hidden-until-attack red"><img src="assets/attacked.png" alt="Foto infectada de Alice"><figcaption>Foto infectada de <b>Alice</b></figcaption></figure>
+      <div class="op hidden-until-attack">→</div>
+      <figure class="hidden-until-attack red screen"><img src="assets/target.png" alt="Bob"><div class="ai-tag"><small>LA IA VE</small><b>BOB</b><small id="attack-conf"></small></div><figcaption><b>Bob</b> · identidad #36</figcaption></figure>
+    </div>
+    <div class="actions"><button class="btn" id="btn-attack">Atacar la foto</button></div>
+    <div class="verdict bad hidden-until-attack"><b>✗ El sistema cree que Alice es Bob.</b> Ningún píxel cambia más de un 2&nbsp;%. Para una persona sigue siendo Alice; para la IA es Bob, y le abre la puerta.</div>
+  </div>
+
+  <div class="panel" data-panel="2" hidden>
+    <div class="defense">
+      <div>
+        <div class="label">Copias de la foto infectada con ruido de la semilla cuántica</div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div>
+        <div class="label">Votos de 200 copias</div>
+        <div class="bars" id="bars"></div>
+        <div class="card seed" id="seed-card"></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" id="btn-defend">Activar la defensa</button></div>
+    <div class="verdict good" id="defense-verdict" hidden></div>
+  </div>
+
+  <div class="panel" data-panel="3" hidden>
+    <p>Pulsa y tu navegador comprobará, contra fuentes públicas, de dónde salió el azar de esta decisión. No hace falta fiarse de nosotros.</p>
+    <div class="actions"><button class="btn" id="btn-audit">Auditar esta decisión</button></div>
+    <ul class="checks" id="checks"></ul>
+    <div class="verdict" id="audit-verdict" hidden></div>
+    <p class="note" id="audit-note" hidden>Regenerar los 3,2&nbsp;MB de ruido y recalcular los 200 votos requiere el modelo de IA, así que se hace con Python: <code>python seed_pool/verify_inference.py --sequence 2</code> en el <a href="https://github.com/Flingocho/quantum_project" target="_blank" rel="noopener">repositorio</a>. Última ejecución: 9 de 9 comprobaciones superadas.</p>
+  </div>
+
+  <div class="panel" data-panel="4" hidden>
+    <p>Ahora eres el insider. Alteras el registro de la decisión y, para disimular, recalculas su hash. Elige qué cambias:</p>
+    <div class="choices">
+      <label><input type="radio" name="tamper" value="result" checked> Que gane Bob</label>
+      <label><input type="radio" name="tamper" value="seed"> Usar otra semilla que te conviene</label>
+      <label><input type="radio" name="tamper" value="time"> Cambiar la hora de la decisión</label>
+    </div>
+    <div class="actions"><button class="btn danger" id="btn-tamper">Simular insider malicioso</button></div>
+    <ul class="checks" id="tamper-checks"></ul>
+    <div class="verdict bad" id="tamper-verdict" hidden></div>
+  </div>
+</section>
+
+<!-- POR QUÉ CUÁNTICA -->
+<section class="block">
+  <div class="kicker">Por qué cuántica, por qué ahora</div>
+  <h2>La única tecnología que puede llegar a <span class="grad">demostrar</span> que el azar es justo</h2>
+  <div class="grid2">
+    <div class="card"><h3>Clásico: hay que fiarse</h3><p>Cualquier generador clásico se puede reproducir si conoces su estado interno. Desde fuera, un generador amañado y uno honesto son indistinguibles.</p></div>
+    <div class="card q"><h3>Cuántico: se puede comprobar</h3><p>En física cuántica el resultado no existe antes de medirlo, y eso se puede verificar desde fuera, sin fiarse del aparato ni de quien lo opera.</p></div>
+  </div>
+  <div class="grid3 facts">
+    <div><b>2025</b><span>JPMorganChase y Quantinuum certifican 71.313 bits aleatorios con 56 qubits (Nature).</span></div>
+    <div><b>2025</b><span>NIST lanza CURBy, aleatoriedad pública certificada con fotones entrelazados.</span></div>
+    <div><b>Hoy</b><span>IBM saca Nighthawk, con la conectividad en rejilla que hace falta para certificar en su nube.</span></div>
+  </div>
+</section>
+
+<!-- MERCADO -->
+<section id="mercado" class="block">
+  <div class="kicker">Para quién</div>
+  <h2>Donde una decisión automática tiene que poder demostrarse</h2>
+  <div class="grid2">
+    <article class="card"><h3>Identidad y biometría</h3><p>Verificación de identidad en banca y telecomunicaciones, controles de acceso y aeropuertos. Los ataques adversarios contra el reconocimiento facial ya están documentados.</p></article>
+    <article class="card"><h3>IA de alto riesgo regulada</h3><p>El Reglamento Europeo de IA exige a los sistemas de alto riesgo, entre ellos la identificación biométrica, robustez frente a manipulaciones y registro de eventos. Damos ambas cosas con pruebas verificables por terceros.</p></article>
+    <article class="card"><h3>Juego, loterías y sorteos</h3><p>Sectores donde manipular el azar ya ha llevado a condenas. Un azar sellado antes de usarse y auditable por cualquiera cambia la carga de la prueba.</p></article>
+    <article class="card"><h3>Asignaciones públicas</h3><p>Sorteos de vivienda, plazas o inspecciones: decisiones aleatorias en las que la ciudadanía necesita confiar sin tener que creer al organizador.</p></article>
+  </div>
+  <div class="card model">
+    <div class="tag">Modelo propuesto</div>
+    <h3>Azar auditable como servicio</h3>
+    <ul>
+      <li><b>API de semillas selladas</b>: azar de origen cuántico con su cadena de custodia pública.</li>
+      <li><b>SDK de registro</b>: cada decisión de la IA se registra y publica en una línea de código.</li>
+      <li><b>Verificador abierto</b>: auditores y reguladores comprueban sin depender de nosotros.</li>
+      <li>Pago por decisión registrada y planes para empresas.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" class="block">
+  <div class="kicker">Hoja de ruta</div>
+  <h2>Hoy, auditable. Mañana, certificable.</h2>
+  <div class="roadmap">
+    <div class="phase now"><span>Hoy</span><h3>Auditable</h3><p>Cadena completa funcionando sobre IBM Heron: generación, sellado público, registro y auditoría independiente. A 8 qubits la parte cuántica aún se puede simular, y lo decimos: por eso se sella antes y se mezcla con dos balizas públicas.</p></div>
+    <div class="phase"><span>Siguiente</span><h3>Piloto</h3><p>Un caso real de verificación biométrica. Más fuentes independientes en la mezcla (CURBy). Separación de funciones entre quien custodia el azar y quien opera el modelo.</p></div>
+    <div class="phase"><span>Con hardware en rejilla</span><h3>Certificable</h3><p>Hemos medido el umbral: unos 50–60 qubits con conectividad en rejilla, el régimen en el que Quantinuum ya lo demostró. Cuando llegue a la nube de IBM, cambia un parámetro; el resto ya está construido.</p></div>
+  </div>
+  <figure class="curve"><img src="assets/spoofing_cost_curve.png" alt="Curva de coste de falsificar el XEB según el número de qubits y la conectividad"><figcaption>Coste medido de falsificar el resultado cuántico según qubits y conectividad.</figcaption></figure>
+</section>
+
+<!-- HONESTIDAD -->
+<section class="block">
+  <div class="card honest">
+    <h3>Lo que no prometemos</h3>
+    <ul>
+      <li>No hacemos la defensa más fuerte: la hacemos <b>auditable</b>. Con estos parámetros protege entre la mitad y tres cuartas partes de las veces.</li>
+      <li>Hoy no es una certificación cuántica: es una cadena de custodia verificable. La certificación llega con hardware mayor.</li>
+      <li>Quien custodia las semillas podría leerlas antes de usarlas; eso se resuelve separando funciones. Todo cambio posterior, en cambio, se detecta.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EQUIPO -->
+<section id="equipo" class="block">
+  <div class="kicker">Equipo</div>
+  <h2>Los Superpuestos</h2>
+  <p class="lead small">Proyecto presentado en el Qiskit Fall Fest 2026 (42 Madrid, Fundación Telefónica).</p>
+  <ul class="team">
+    <li>Jaime Vidal</li><li>Ines Sainz</li><li>Pablo Benitez</li><li>Alvaro Cristobal</li><li>Eduardo Blazquez</li><li>Alberto Monteagudo</li><li>Fernando Jose Fernandez</li>
+  </ul>
+  <div class="cta">
+    <a class="btn" href="https://github.com/Flingocho/quantum_project" target="_blank" rel="noopener">Repositorio en GitHub</a>
+    <a class="btn ghost" href="https://github.com/QuantumMadrid/Entangle_Qiskit_Fall_Fest_2026/pull/3" target="_blank" rel="noopener">Entrega en el hackathon</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Código abierto bajo licencia MIT. Hardware: IBM Quantum (procesadores Heron). Registro público: Sigstore Rekor. Balizas: drand (League of Entropy) y Bitcoin. Caras: dataset AT&amp;T/ORL; Alice y Bob son nombres ficticios.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
