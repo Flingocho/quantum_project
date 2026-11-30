@@ -1,0 +1,127 @@
+{
+ "machine": "portátil: NVIDIA GeForce RTX 3060 Laptop (6 GB), 16 hilos, 15 GB RAM; PyTorch 2.14 + CUDA 13.2; quimb 1.16, cotengra 0.8.4",
+ "date": "2026-11-30",
+ "circuits": "grid_circuit de spoofing_cost_curve.py, profundidad 16, SEED fijo",
+ "statevector_gpu": [
+  {
+   "qubits": 16,
+   "grid": "4x4",
+   "seconds": 0.272,
+   "peak_gb": 0.0,
+   "norm": 1.0
+  },
+  {
+   "qubits": 25,
+   "grid": "5x5",
+   "seconds": 4.254,
+   "peak_gb": 0.88,
+   "norm": 1.0
+  },
+  {
+   "qubits": 26,
+   "grid": "2x13",
+   "seconds": 8.729,
+   "peak_gb": 1.75,
+   "norm": 1.0
+  },
+  {
+   "qubits": 27,
+   "grid": "3x9",
+   "seconds": 18.237,
+   "peak_gb": 3.5,
+   "norm": 1.0
+  },
+  {
+   "qubits": 28,
+   "grid": "4x7",
+   "error": "sin memoria en la GPU"
+  },
+  {
+   "qubits": 29,
+   "grid": "1x29",
+   "error": "sin memoria en la GPU"
+  }
+ ],
+ "tensor_network_gpu": [
+  {
+   "qubits": 25,
+   "grid": "5x5",
+   "search_s": 37.5,
+   "log10_flops": 7.96,
+   "log2_max_size": 20.0,
+   "slices": 2,
+   "amp_s": 0.095,
+   "check": "coincide con el vector de estado: (4.9395e-05-3.3019e-05j)"
+  },
+  {
+   "qubits": 36,
+   "grid": "6x6",
+   "search_s": 91.9,
+   "log10_flops": 9.08,
+   "log2_max_size": 23.0,
+   "slices": 2,
+   "amp_s": 0.198,
+   "amp": "(-6.846764790680027e-07+4.1408867446079967e-07j)",
+   "bits": "011100110010010011001111100100001000",
+   "gflops_s": 48.2
+  },
+  {
+   "qubits": 42,
+   "grid": "6x7",
+   "search_s": 94.1,
+   "log10_flops": 10.23,
+   "log2_max_size": 27.0,
+   "slices": 2,
+   "amp_s": 1.881,
+   "amp": "(-3.6601210240405635e-07-1.2067133070559066e-07j)",
+   "bits": "011100110010010011001111100100001000101001",
+   "gflops_s": 72.2
+  },
+  {
+   "qubits": 49,
+   "grid": "7x7",
+   "search_s": 100.7,
+   "log10_flops": 11.42,
+   "log2_max_size": 27.0,
+   "slices": 16,
+   "amp_s": 11.257,
+   "amp": "(-7.547684788278275e-08-1.625485523959469e-08j)",
+   "bits": "0111001100100100110011111001000010001010010000011",
+   "gflops_s": 186.4
+  },
+  {
+   "qubits": 64,
+   "grid": "8x8",
+   "search_s": 114.1,
+   "log10_flops": 14.0,
+   "log2_max_size": 25.0,
+   "slices": 16384,
+   "note": "no contraído: estimado ~1,2 h por amplitud a ~186 GFLOP/s (rendimiento medido en 7x7)"
+  }
+ ],
+ "verification_projection": [
+  {
+   "qubits": 42,
+   "expected_xeb": 0.2,
+   "amplitudes_needed": 625,
+   "laptop_time": "~20 min"
+  },
+  {
+   "qubits": 49,
+   "expected_xeb": 0.13,
+   "amplitudes_needed": 1480,
+   "laptop_time": "~4-5 h"
+  },
+  {
+   "qubits": 64,
+   "expected_xeb": 0.06,
+   "amplitudes_needed": 6944,
+   "laptop_time": "meses (inviable en portátil)"
+  }
+ ],
+ "notes": [
+  "amplitudes_needed = (5 / XEB)^2: el estimador del XEB tiene desviación ~1/sqrt(N) para distribuciones de Porter-Thomas",
+  "expected_xeb sale del modelo de hardware de spoofing_cost (rejilla nativa), no de una medida en Nighthawk",
+  "la búsqueda del orden de contracción (~100 s) se hace una vez por circuito y vale para todas sus amplitudes"
+ ]
+}

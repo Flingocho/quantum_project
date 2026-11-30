@@ -101,3 +101,9 @@ drand, D23–D24) para usarlo".
   hay en `results.json`.
 - **La rejilla 2D nativa es hipotética**: tasas de error medianas de Heron
   aplicadas a una conectividad que Heron no tiene.
+
+## Verificación en un portátil con GPU
+
+Cuánto cuesta verificar (no falsificar) en una RTX 3060 Laptop: un circuito
+de 49 qubits en rejilla se verifica en unas 4–5 h con redes tensoriales.
+Ver [`gpu_verification/`](gpu_verification/README.md).
