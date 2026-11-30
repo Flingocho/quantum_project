@@ -1,0 +1,166 @@
+{
+ "fecha": "2026-11-30T23:20:55.927551+00:00",
+ "backend": "ibm_marrakesh",
+ "job_id": "dc709hthdvas73bt6he0",
+ "profundidad": 16,
+ "mediciones": 2000,
+ "segundos_total": 16.8,
+ "uso_qpu": {
+  "qpu_charge_time_seconds": 10,
+  "value": 0.152889,
+  "unit": "resource_units",
+  "status": "complete",
+  "details": [
+   {
+    "value": 0.152889,
+    "unit": "resource_units",
+    "metric": {
+     "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+     "value": 10
+    }
+   }
+  ]
+ },
+ "circuitos": [
+  {
+   "qubits": 8,
+   "circuit_seed": 2739964798,
+   "xeb": 0.476,
+   "distintos": 252,
+   "shannon_por_medicion": 7.71,
+   "min_90b_por_medicion": 5.63,
+   "min_ideal_por_medicion": 5.6,
+   "secuencia_min_bits": 11266
+  },
+  {
+   "qubits": 8,
+   "circuit_seed": 829347537,
+   "xeb": 0.609,
+   "distintos": 255,
+   "shannon_por_medicion": 7.68,
+   "min_90b_por_medicion": 5.35,
+   "min_ideal_por_medicion": 5.4,
+   "secuencia_min_bits": 10708
+  },
+  {
+   "qubits": 8,
+   "circuit_seed": 453158041,
+   "xeb": 0.531,
+   "distintos": 255,
+   "shannon_por_medicion": 7.71,
+   "min_90b_por_medicion": 5.47,
+   "min_ideal_por_medicion": 5.38,
+   "secuencia_min_bits": 10933
+  },
+  {
+   "qubits": 8,
+   "circuit_seed": 667624887,
+   "xeb": 0.526,
+   "distintos": 254,
+   "shannon_por_medicion": 7.69,
+   "min_90b_por_medicion": 5.04,
+   "min_ideal_por_medicion": 5.11,
+   "secuencia_min_bits": 10075
+  },
+  {
+   "qubits": 8,
+   "circuit_seed": 3407542140,
+   "xeb": 0.537,
+   "distintos": 253,
+   "shannon_por_medicion": 7.7,
+   "min_90b_por_medicion": 5.68,
+   "min_ideal_por_medicion": 5.52,
+   "secuencia_min_bits": 11357
+  },
+  {
+   "qubits": 8,
+   "circuit_seed": 511094095,
+   "xeb": 0.958,
+   "distintos": 255,
+   "shannon_por_medicion": 7.57,
+   "min_90b_por_medicion": 4.78,
+   "min_ideal_por_medicion": 4.77,
+   "secuencia_min_bits": 9565
+  },
+  {
+   "qubits": 12,
+   "circuit_seed": 975572673,
+   "xeb": 0.654,
+   "distintos": 1488,
+   "shannon_por_medicion": 10.4,
+   "min_90b_por_medicion": 7.34,
+   "min_ideal_por_medicion": 8.6,
+   "secuencia_min_bits": 14690
+  },
+  {
+   "qubits": 12,
+   "circuit_seed": 1006794866,
+   "xeb": 0.53,
+   "distintos": 1522,
+   "shannon_por_medicion": 10.45,
+   "min_90b_por_medicion": 7.54,
+   "min_ideal_por_medicion": 8.47,
+   "secuencia_min_bits": 15078
+  },
+  {
+   "qubits": 12,
+   "circuit_seed": 2741356956,
+   "xeb": 0.513,
+   "distintos": 1507,
+   "shannon_por_medicion": 10.43,
+   "min_90b_por_medicion": 7.54,
+   "min_ideal_por_medicion": 8.86,
+   "secuencia_min_bits": 15078
+  },
+  {
+   "qubits": 12,
+   "circuit_seed": 2616859738,
+   "xeb": 0.56,
+   "distintos": 1500,
+   "shannon_por_medicion": 10.42,
+   "min_90b_por_medicion": 7.03,
+   "min_ideal_por_medicion": 8.59,
+   "secuencia_min_bits": 14066
+  },
+  {
+   "qubits": 16,
+   "circuit_seed": 191000396,
+   "xeb": 0.645,
+   "distintos": 1953,
+   "shannon_por_medicion": 10.92,
+   "min_90b_por_medicion": 8.47,
+   "min_ideal_por_medicion": 11.7,
+   "secuencia_min_bits": 16939
+  },
+  {
+   "qubits": 16,
+   "circuit_seed": 1442710877,
+   "xeb": 0.582,
+   "distintos": 1954,
+   "shannon_por_medicion": 10.92,
+   "min_90b_por_medicion": 8.07,
+   "min_ideal_por_medicion": 12.06,
+   "secuencia_min_bits": 16133
+  },
+  {
+   "qubits": 16,
+   "circuit_seed": 1113716028,
+   "xeb": 0.424,
+   "distintos": 1955,
+   "shannon_por_medicion": 10.92,
+   "min_90b_por_medicion": 8.07,
+   "min_ideal_por_medicion": 12.17,
+   "secuencia_min_bits": 16133
+  },
+  {
+   "qubits": 16,
+   "circuit_seed": 3219910488,
+   "xeb": 0.614,
+   "distintos": 1959,
+   "shannon_por_medicion": 10.92,
+   "min_90b_por_medicion": 8.07,
+   "min_ideal_por_medicion": 11.66,
+   "secuencia_min_bits": 16133
+  }
+ ]
+}
