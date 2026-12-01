@@ -1,129 +1,95 @@
-<div align="center">
+# Azar cuántico auditable para randomized smoothing
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="branding/quantum_trust_logo_fondo_oscuro.png">
-  <img alt="Quantum Trust" src="branding/quantum_trust_logo_fondo_claro.png" width="560">
-</picture>
+Generación de azar en hardware cuántico de IBM (Random Circuit Sampling +
+XEB), sellado en registros públicos antes de usarse y combinado con balizas
+públicas, como fuente de ruido de una defensa de IA (*randomized
+smoothing*) cuyas decisiones quedan registradas y se pueden recalcular
+desde fuera.
 
-### Azar que se puede demostrar.
+Autor y mantenedor: **Jaime Vidal**. Origen: proyecto presentado en el
+Qiskit Fall Fest 2026 (42 Madrid).
 
-Generamos azar en ordenadores cuánticos de IBM, lo sellamos en público antes de usarlo<br>
-y hacemos que cualquiera pueda comprobar cada uso. **¿De quién te fías? Con Quantum Trust, no hace falta fiarse.**
+## Motivación técnica
 
-[![Demo en vivo](https://img.shields.io/badge/demo-en%20vivo-22d3ee?style=for-the-badge)](https://quantum.13-39-35-205.sslip.io/demo.html)
-[![Tragaperras verificable](https://img.shields.io/badge/tragaperras-verificable-8b7cf6?style=for-the-badge)](https://quantum.13-39-35-205.sslip.io/casino.html)
-[![Para inversores](https://img.shields.io/badge/resumen-para%20evaluadores-34d399?style=for-the-badge)](docs/QUANTUM_TRUST.md)
+*Randomized smoothing* clasifica muchas copias de la entrada con ruido
+gaussiano y vota. Su garantía depende de que el ruido sea imprevisible:
+quien controla el generador puede hacerlo predecible sin que se note, y un
+generador clásico manipulado es indistinguible de uno honesto desde fuera.
+Este proyecto hace **auditable** el origen y el uso de ese ruido.
 
-![IBM Quantum](https://img.shields.io/badge/IBM%20Quantum-Heron%20r2-0f62fe?logo=ibm&logoColor=white)
-![Qiskit](https://img.shields.io/badge/Qiskit-6929C4?logo=qiskit&logoColor=white)
-![Sigstore Rekor](https://img.shields.io/badge/Sigstore-Rekor-2e2f5b)
-![drand](https://img.shields.io/badge/drand-League%20of%20Entropy-555)
-![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)
-[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
+El azar auditable **no mejora numéricamente** las garantías de la defensa
+frente a un buen generador clásico; aporta **auditabilidad** frente a un
+generador manipulado.
 
-[Web](https://quantum.13-39-35-205.sslip.io/) · [Resumen](docs/QUANTUM_TRUST.md) · [Estado y cifras](docs/ESTADO.md) · [Documentación](docs/README.md) · [Puesta en marcha](#puesta-en-marcha)
-
-</div>
-
----
-
-## El problema
-
-Sorteos públicos, juegos y defensas de IA dependen del azar, y **hoy hay que
-creérselo**. Un generador clásico amañado y uno honesto son indistinguibles
-desde fuera. Ya ha pasado: el director de seguridad de varias loterías de
-EE. UU. amañó el generador durante años sin que nadie lo notara.
-
-El caso más exigente es la IA. Un ruido invisible basta para engañar a un
-reconocimiento facial, y las mejores defensas (*randomized smoothing*)
-funcionan con ruido aleatorio: **quien controla ese ruido controla la
-defensa.**
-
-<div align="center">
-
-| Alice | + ruido invisible | = foto atacada | la IA ve a… |
-|:---:|:---:|:---:|:---:|
-| <img src="web/assets/original.png" width="130" alt="Alice"> | <img src="web/assets/diff.png" width="130" alt="Ruido adversario"> | <img src="web/assets/attacked.png" width="130" alt="Foto atacada"> | <img src="web/assets/target.png" width="130" alt="Bob"> |
-| identidad #34 | ningún píxel cambia más de un 2 % | parece la misma foto | **Bob, al 98,4 %** |
-
-Con la defensa alimentada por azar cuántico de IBM: **200 de 200 copias votan por Alice.**<br>
-<sub>Decisión real #2, registrada en el Rekor de producción de Sigstore (índice 4174860999). <a href="https://quantum.13-39-35-205.sslip.io/demo.html">Audítala en tu navegador</a>.</sub>
-
-</div>
-
-## La solución
+## Cómo funciona
 
 ```mermaid
 flowchart LR
-    A["⚛️ Generar<br/>circuito aleatorio<br/>en IBM Heron"] --> B["🔒 Sellar<br/>2 autoridades de sellado<br/>+ Rekor (Sigstore)"]
-    B --> C["🎲 Mezclar<br/>con drand y Bitcoin,<br/>posteriores al sello"]
-    C --> D["⚙️ Usar<br/>HMAC-DRBG (NIST)<br/>sorteo · partida · defensa IA"]
-    D --> E["✅ Auditar<br/>cualquiera recalcula<br/>cada uso"]
+    A["Circuito RCS<br/>elegido por un bloque<br/>de Bitcoin"] --> B["Ejecución en<br/>IBM Heron<br/>+ XEB"]
+    B --> C["Compromiso SHA-256<br/>sellado en 2 TSA<br/>y en Rekor"]
+    C --> D["Ronda de drand<br/>posterior al sello"]
+    D --> E["Semilla =<br/>SHA-512(counts ‖ drand ‖ Bitcoin)"]
+    E --> F["HMAC-DRBG<br/>(NIST SP 800-90A)<br/>→ ruido del smoothing"]
+    F --> G["Decisión registrada<br/>y publicada en Rekor"]
 ```
 
-El orden es la clave: el resultado cuántico queda **sellado en público antes
-de que exista** la baliza con la que se mezcla, así que nadie, ni nosotros,
-puede elegir el resultado final. Y cada uso queda registrado: si alguien de
-dentro cambia algo, aunque rehaga las huellas, **se detecta**.
+1. **Generación.** Un hash de bloque de Bitcoin elige un circuito RCS de 8
+   qubits y profundidad 16, que se ejecuta en un procesador Heron r2 de IBM
+   (2000 shots). El XEB contra la simulación ideal valida que los counts
+   salieron del hardware (D4).
+2. **Compromiso.** SHA-256 del JSON canónico con counts, `job_id` y una sal,
+   sellado en dos autoridades de sellado de tiempo RFC 3161 (FreeTSA y
+   DigiCert) y publicado en el Rekor de producción de Sigstore (D23, D24).
+3. **Combinación.** Se espera a la primera ronda de drand posterior al
+   sello; la semilla es SHA-512(counts ‖ drand ‖ hash de Bitcoin). Como el
+   compromiso es anterior a la ronda, nadie pudo elegir la semilla final.
+4. **Uso.** La semilla, secreta hasta su consumo y usada una sola vez en
+   orden de generación, alimenta un HMAC-DRBG que produce el ruido gaussiano
+   (Box-Muller) del smoothing.
+5. **Registro.** Cada decisión guarda las huellas del modelo, la entrada, el
+   ruido usado y los votos, y su hash se publica en Rekor al decidir (D26).
+6. **Auditoría.** `seed_pool/verify_seed.py` y
+   `seed_pool/verify_inference.py` recalculan todo desde fuera (9
+   comprobaciones por decisión). Detalle en
+   [`docs/modules/auditoria.md`](docs/modules/auditoria.md).
 
-## Qué funciona hoy
+## Resultados (datos reales)
 
-<div align="center">
+- **30 semillas** generadas en hardware real (`ibm_marrakesh`,
+  `ibm_kingston`, `ibm_fez`) con el protocolo completo. Las auditorías de
+  las 12 ya consumidas están en `seed_pool/auditorias/`; el registro de
+  todos los intentos, en `seed_pool/generation_log.json`.
+- **2 decisiones** de la defensa registradas en el Rekor de producción
+  (índices 4164931776 y 4174860999), auditables desde fuera
+  (`seed_pool/inference_log.json`).
+- **Entropía:** ~5 bits de entropía mínima por medición a 8 qubits (NIST SP
+  800-90B) (`seed_pool/entropia/`).
+- **Error por puerta:** 0,64 % de error efectivo por puerta de dos qubits en
+  `ibm_marrakesh` con circuitos nativos y XEB normalizado
+  (`spoofing_cost/xeb_native/`).
+- **Verificación:** un circuito de 49 qubits en rejilla se verifica en unas
+  4–5 h en una GPU de portátil con redes tensoriales
+  (`spoofing_cost/gpu_verification/`).
 
-| **+28.000** | **30** | **2** | **9** | **0,64 %** |
-|:---:|:---:|:---:|:---:|:---:|
-| mediciones en hardware<br>cuántico real de IBM | semillas con el protocolo<br>completo en Rekor | decisiones de IA<br>auditables por cualquiera | comprobaciones<br>independientes por decisión | error por puerta medido<br>en IBM Heron |
+Verificador en el navegador sobre la decisión #2:
+https://quantum.13-39-35-205.sslip.io/demo.html
 
-</div>
+## Límites
 
-- **Compruébalo sin instalar nada:** la [demo](https://quantum.13-39-35-205.sslip.io/demo.html) audita una
-  decisión real contra Rekor, drand y Bitcoin desde tu navegador, y simula
-  un insider que intenta hacer trampa.
-- **Juego regulado:** en la [tragaperras verificable](https://quantum.13-39-35-205.sslip.io/casino.html), cada
-  tirada tiene su botón *Verificar tirada*. Hoy el jugador tiene que creerse
-  el certificado; así lo comprueba él mismo.
-- **Todo es público y recalculable:** las auditorías de las 12 semillas ya
-  consumidas están en `seed_pool/auditorias/` y las decisiones en
-  `seed_pool/inference_log.json`.
-- **Medido en un portátil:** un circuito de 49 qubits se verifica en unas
-  4–5 h con una GPU de consumo (`spoofing_cost/gpu_verification/`).
+- Con 8 qubits el sistema es **auditable, no certificable**: los circuitos
+  se pueden simular clásicamente en milisegundos. El umbral medido para que
+  el XEB no se pueda falsificar está en unos 50–60 qubits con conectividad
+  en rejilla (`spoofing_cost/`).
+- La auditoría no detecta que quien custodia la reserva lea una semilla aún
+  no usada; se mitiga separando funciones.
+- La defensa con σ = 0,045 recupera la identidad correcta en una parte de
+  los casos, no en todos (`demo_examples/`).
 
-> [!NOTE]
-> **Hoy es auditable, no certificable.** Con 8 qubits, un ordenador clásico
-> puede imitar los circuitos (`spoofing_cost/`); la garantía actual viene del
-> sellado previo, la mezcla con balizas públicas y el registro. El umbral
-> para que no se pueda falsificar está en unos 50–60 qubits en rejilla, y ese
-> hardware (IBM Nighthawk) ya se contrata por minuto. El azar auditable no
-> mejora numéricamente la defensa frente a un buen generador clásico: aporta
-> que se pueda **comprobar** que nadie lo manipuló.
+Estado completo, con cifras e identificadores: [`docs/ESTADO.md`](docs/ESTADO.md).
 
-## Hoja de ruta
-
-| | Nivel | Qué |
-|:---:|---|---|
-| ✅ | **Auditable** | Cadena completa sobre IBM Heron: sellado previo, mezcla con balizas y auditoría por cualquiera |
-| 🔜 | **Inimitable** | Semillas en IBM Nighthawk (~50 qubits en rejilla) que ningún ordenador clásico imita a tiempo |
-| 2027 | **Certificado** | Verificación periódica de una muestra de semillas con supercomputación |
-| 2027–28 | **Garantizado** | Verificación de cada lote, con más fidelidad del hardware |
-
-Más detalle, mercado y modelo: [`docs/QUANTUM_TRUST.md`](docs/QUANTUM_TRUST.md).
-
-## Equipo
-
-**Jaime Vidal · Ines Sainz · Pablo Benitez · Alvaro Cristobal · Eduardo
-Blazquez · Alberto Monteagudo · Fernando Jose Fernandez**
-
-Nacimos como **Los Superpuestos** en el **Qiskit Fall Fest 2026 (42
-Madrid)**, donde presentamos el proyecto el 29 de noviembre de 2026
-(diapositivas: `slides.pdf`, exportadas de `ui/pitch_app.py`).
-
-> [!TIP]
 > **¿Eres una IA o llegas nuevo?** Empieza por [`docs/README.md`](docs/README.md):
 > un índice de preguntas frecuentes con el documento exacto que las responde.
-> El estado actual, con cifras, está en [`docs/ESTADO.md`](docs/ESTADO.md) y
-> los términos en [`docs/GLOSARIO.md`](docs/GLOSARIO.md).
-
----
+> Los términos están en [`docs/GLOSARIO.md`](docs/GLOSARIO.md).
 
 ## Puesta en marcha
 
@@ -145,17 +111,15 @@ Qiskit. Sigue, en ese orden exacto, el procedimiento de
 El dataset de caras (AT&T/ORL, vía scikit-learn) y los pesos
 preentrenados (`vggface2`) se descargan solos la primera vez.
 
-### La presentación (pitch + demo)
+### Demo guiada
 
 ```bash
 streamlit run ui/pitch_app.py
 ```
 
-Quince diapositivas que siguen el guion de [`docs/PITCH.md`](docs/PITCH.md).
-El caso de identidades (Alice atacada para pasar por Bob) va precalculado
+Recorrido por pasos del ataque, la defensa y la auditoría. El caso de identidades (Alice atacada para pasar por Bob) va precalculado
 desde la decisión real #2; en directo solo se ejecutan la auditoría y la
-simulación de un insider. Se maneja con las flechas o un mando de
-presentaciones. Detalle en [`docs/modules/presentacion.md`](docs/modules/presentacion.md).
+simulación de un insider. Detalle en [`docs/modules/presentacion.md`](docs/modules/presentacion.md).
 
 ### La interfaz completa
 
@@ -225,15 +189,15 @@ contra `AerSimulator` (D6).
 | `seed_management/` | Bloque 2: extracción y combinación de la semilla, HMAC-DRBG, reserva cifrada, sellado (TSA, Rekor), registro de decisiones y auditoría. | [`docs/modules/drbg_seeds.md`](docs/modules/drbg_seeds.md), [`docs/modules/auditoria.md`](docs/modules/auditoria.md) |
 | `dp_smoothing/` | Bloque 3b: modelo facial, randomized smoothing, ataques PGD/EOT, entrenamiento robusto. | [`docs/modules/dp_smoothing.md`](docs/modules/dp_smoothing.md) |
 | `seed_pool/` | Generación del lote real, registro de generación, decisiones registradas, auditorías publicadas y scripts de verificación. | [`seed_pool/README.md`](seed_pool/README.md) |
-| `ui/` | `pitch_app.py` (presentación), `app.py` (interfaz completa), `demo_tab.py`, imágenes con atribuciones. | [`docs/modules/presentacion.md`](docs/modules/presentacion.md) |
+| `ui/` | `pitch_app.py` (demo guiada), `app.py` (interfaz completa), `demo_tab.py`, imágenes con atribuciones. | [`docs/modules/presentacion.md`](docs/modules/presentacion.md) |
 | `pitch_demo/` | Precálculo del caso de la presentación desde una decisión real. | [`pitch_demo/README.md`](pitch_demo/README.md) |
-| `web/` | Web pública con la demo interactiva (auditoría en el navegador). | [`web/README.md`](web/README.md) |
-| `spoofing_cost/` | Curva de coste de falsificar el XEB según qubits y conectividad. | [`spoofing_cost/README.md`](spoofing_cost/README.md) |
+| `web/` | Verificador en el navegador (auditoría de una decisión real contra Rekor, drand y Bitcoin). | [`web/README.md`](web/README.md) |
+| `spoofing_cost/` | Coste de falsificar el XEB según qubits y conectividad; verificación en GPU (`gpu_verification/`) y error por puerta en circuitos nativos (`xeb_native/`). | [`spoofing_cost/README.md`](spoofing_cost/README.md) |
 | `demo_examples/` | Ejemplos de ataque y defensa con semillas reales y por qué la defensa a veces falla. | [`demo_examples/README.md`](demo_examples/README.md) |
 | `hardware_comparison/` | Corridas archivadas: hardware IBM frente a simulador. | [`hardware_comparison/README.md`](hardware_comparison/README.md) |
 | `nist_sts_validation/` | Validación estadística NIST STS de la salida del DRBG. | [`nist_sts_validation/README.md`](nist_sts_validation/README.md) |
 | `tests/` | Tests con pytest. | — |
-| `docs/` | Toda la documentación: visión, arquitectura, decisiones, pitch, estado, historial. | [`docs/README.md`](docs/README.md) |
+| `docs/` | Toda la documentación: visión, arquitectura, decisiones, estado, historial. | [`docs/README.md`](docs/README.md) |
 
 Para colaborar, también con un agente de IA, sigue
 [`AGENTS.md`](AGENTS.md). [`CLAUDE.md`](CLAUDE.md) es el contexto que lee
@@ -241,13 +205,10 @@ Claude Code al entrar en el repo.
 
 ## Uso de herramientas de IA y código de terceros
 
-Como piden las bases del hackathon:
-
 - **IA:** desarrollado con ayuda de Claude Code (Anthropic) para el código
   y la documentación; todas las decisiones y resultados revisados por el
   equipo.
-- **Trabajo previo:** el proyecto se desarrolló durante las semanas
-  anteriores al evento; el historial está en `docs/historial/PROGRESS.md`.
+- **Historial de desarrollo:** `docs/historial/PROGRESS.md`.
 - **Librerías y servicios de terceros:** Qiskit, Qiskit Aer y Qiskit IBM
   Runtime (circuitos y acceso a IBM Quantum); PyTorch y facenet-pytorch
   (modelo FaceNet preentrenado en VGGFace2); scikit-learn (dataset AT&T/ORL
