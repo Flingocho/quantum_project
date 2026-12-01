@@ -1,8 +1,17 @@
-# Azar cuántico auditable para randomized smoothing
+<div align="center">
 
-Generación de azar en hardware cuántico de IBM (Random Circuit Sampling +
-XEB), sellado en registros públicos antes de usarse y combinado con balizas
-públicas, como fuente de ruido de una defensa de IA (*randomized
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/quantum_trust_logo_fondo_oscuro.png">
+  <img alt="Quantum Trust" src="branding/quantum_trust_logo_fondo_claro.png" width="520">
+</picture>
+
+**Azar cuántico auditable para randomized smoothing**
+
+</div>
+
+**Quantum Trust** genera azar en hardware cuántico de IBM (Random Circuit
+Sampling + XEB), lo sella en registros públicos antes de usarlo y lo combina
+con balizas públicas. Aquí se usa como fuente de ruido de una defensa de IA (*randomized
 smoothing*) cuyas decisiones quedan registradas y se pueden recalcular
 desde fuera.
 
