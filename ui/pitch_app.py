@@ -2,7 +2,7 @@
 
     ./.venv/bin/streamlit run ui/pitch_app.py
 
-Sigue el guion de `docs/PITCH.md`. El caso de identidades (ataque y defensa)
+El caso de identidades (ataque y defensa)
 va precalculado en `pitch_demo/precomputed/` (`pitch_demo/precompute.py`):
 es una decisión real registrada, reconstruida y verificada, así que no se pierde
 tiempo calculando en directo. En directo solo se hace lo que tiene que

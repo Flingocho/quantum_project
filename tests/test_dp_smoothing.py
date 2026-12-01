@@ -3,7 +3,7 @@
 Usan un subconjunto pequeño del dataset y pocas épocas — el objetivo es
 verificar que el pipeline es correcto (formas, gradientes, que la loss
 baja), no reproducir la precisión completa (eso ya se verificó
-manualmente: 99.17% en test — ver docs/historial/PROGRESS.md).
+manualmente: 99.17% en test — ver el registro interno de sesiones).
 """
 
 from unittest.mock import patch

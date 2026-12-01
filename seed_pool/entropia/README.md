@@ -54,7 +54,7 @@ medición: a 16 qubits la entropía real es la del circuito (~12 bits).
 
 Es entropía bruta (frente a quien no conoce el resultado). La entropía
 **certificada** frente a un adversario es menor y está por calcular. Tareas
-derivadas: `docs/historial/TASKS.md` → "Siguiente fase".
+derivadas en el backlog interno.
 
 ```bash
 python seed_pool/entropia/medir_entropia.py

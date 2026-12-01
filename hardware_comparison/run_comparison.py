@@ -18,7 +18,7 @@ distinta se acuerda explícitamente con el usuario antes de consumir
 cuota de ejecución real (cuenta gratuita, presupuesto limitado) y
 escribe en su propia carpeta `output_<qubits>q_depth<depth>/`, sin pisar
 corridas anteriores. Historial de corridas y motivo de cada una en
-docs/historial/PROGRESS.md.
+el registro interno de sesiones.
 
 Salida en hardware_comparison/output/:
     circuit_quantum.qasm / .png   — circuito ejecutado en hardware real

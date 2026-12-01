@@ -33,7 +33,7 @@ counts, el `job_id` y una sal. Es lo que se sella en las TSA y en Rekor.
 
 **Conectividad en rejilla.** Cada qubit conectado a sus 4 vecinos. Hace
 falta para que un circuito RCS sea difícil de simular antes de que el
-ruido borre la señal (`spoofing_cost/`, `docs/PITCH.md` → "Fundamentos").
+ruido borre la señal (`spoofing_cost/`, `docs/FUNDAMENTOS.md`).
 
 **Counts.** Recuento de resultados medidos por el ordenador cuántico
 (cadena de bits → veces observada).

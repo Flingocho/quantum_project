@@ -217,7 +217,6 @@ Claude Code al entrar en el repo.
 - **IA:** desarrollado con ayuda de Claude Code (Anthropic) para el código
   y la documentación; todas las decisiones y resultados revisados por el
   equipo.
-- **Historial de desarrollo:** `docs/historial/PROGRESS.md`.
 - **Librerías y servicios de terceros:** Qiskit, Qiskit Aer y Qiskit IBM
   Runtime (circuitos y acceso a IBM Quantum); PyTorch y facenet-pytorch
   (modelo FaceNet preentrenado en VGGFace2); scikit-learn (dataset AT&T/ORL

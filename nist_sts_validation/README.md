@@ -7,7 +7,7 @@ Bloque 2, sembrado con una semilla validada por XEB real del Bloque 1. No se
 recalcula en vivo dentro de la app — se corre offline (aquí, o de nuevo
 con hardware real, ver más abajo) y se deja el resultado íntegro
 archivado aquí; la webapp (Bloque 2) solo *muestra* lo que hay en esta
-carpeta (ver docs/historial/TASKS.md / `docs/modules/drbg_seeds.md`, que referenciaban esto
+carpeta (ver el backlog interno / `docs/modules/drbg_seeds.md`, que referenciaban esto
 como pendiente).
 
 ## Qué es exactamente lo que se corrió
@@ -133,7 +133,7 @@ procedimiento end-to-end sobre una semilla validada por XEB nueva.
 ## Cómo correrlo con una semilla de hardware cuántico real (durante el hackathon)
 
 La corrida documentada arriba usa `AerSimulator`. En cuanto haya acceso
-a hardware real de IBM durante el hackathon (ver docs/historial/TASKS.md — "Confirmar
+a hardware real de IBM durante el hackathon (ver el backlog interno — "Confirmar
 qué backend(s) de IBM da acceso el hackathon"), repetir esto con una
 semilla validada por XEB de verdad cuántica es directo, sin tocar ningún
 código:
