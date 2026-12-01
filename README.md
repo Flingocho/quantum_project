@@ -1,56 +1,129 @@
-# ¿De quién te fías? Azar cuántico auditable para defender a la IA
+<div align="center">
 
-Proyecto del equipo **Los Superpuestos** para el **Qiskit Fall Fest 2026
-(42 Madrid)**, presentado el 29 de noviembre de 2026.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/quantum_trust_logo_fondo_oscuro.png">
+  <img alt="Quantum Trust" src="branding/quantum_trust_logo_fondo_claro.png" width="560">
+</picture>
 
-**Equipo:** Jaime Vidal, Ines Sainz, Pablo Benitez, Alvaro Cristobal,
-Eduardo Blazquez, Alberto Monteagudo y Fernando Jose Fernandez.
+### Azar que se puede demostrar.
 
-**Diapositivas:** `slides.pdf` (exportadas de la presentación
-`ui/pitch_app.py`).
+Generamos azar en ordenadores cuánticos de IBM, lo sellamos en público antes de usarlo<br>
+y hacemos que cualquiera pueda comprobar cada uso. **¿De quién te fías? Con Quantum Trust, no hace falta fiarse.**
 
-Las defensas de IA más sólidas contra ataques adversarios, como
-*randomized smoothing*, funcionan con ruido aleatorio. Quien controla ese
-generador puede hacerlo predecible sin que se note. Este proyecto genera
-ese azar en un **ordenador cuántico de IBM** (Random Circuit Sampling +
-XEB), lo **sella en público antes de usarlo** (dos autoridades de sellado
-de tiempo y el registro de transparencia Rekor de Sigstore), lo mezcla con
-dos balizas públicas (drand y Bitcoin) y **registra cada decisión de la
-defensa** para que cualquiera pueda recalcularla. Si alguien hace trampa,
-la auditoría lo detecta.
+[![Demo en vivo](https://img.shields.io/badge/demo-en%20vivo-22d3ee?style=for-the-badge)](https://quantum.13-39-35-205.sslip.io/demo.html)
+[![Tragaperras verificable](https://img.shields.io/badge/tragaperras-verificable-8b7cf6?style=for-the-badge)](https://quantum.13-39-35-205.sslip.io/casino.html)
+[![Para inversores](https://img.shields.io/badge/resumen-para%20evaluadores-34d399?style=for-the-badge)](docs/QUANTUM_TRUST.md)
 
-La tesis, en una frase: el azar auditable **no mejora numéricamente** las
-garantías de la defensa frente a un buen generador clásico; aporta
-**auditabilidad** frente a un generador manipulado. Con 8 qubits es
-auditable, no certificable: el umbral medido para que no se pueda
-falsificar está en unos 50–60 qubits con conectividad en rejilla
-(`spoofing_cost/`).
+![IBM Quantum](https://img.shields.io/badge/IBM%20Quantum-Heron%20r2-0f62fe?logo=ibm&logoColor=white)
+![Qiskit](https://img.shields.io/badge/Qiskit-6929C4?logo=qiskit&logoColor=white)
+![Sigstore Rekor](https://img.shields.io/badge/Sigstore-Rekor-2e2f5b)
+![drand](https://img.shields.io/badge/drand-League%20of%20Entropy-555)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 
-**Web y demo en vivo:** https://quantum.13-39-35-205.sslip.io/ (la
-auditoría se ejecuta en tu navegador contra Rekor, drand y Bitcoin).
+[Web](https://quantum.13-39-35-205.sslip.io/) · [Resumen](docs/QUANTUM_TRUST.md) · [Estado y cifras](docs/ESTADO.md) · [Documentación](docs/README.md) · [Puesta en marcha](#puesta-en-marcha)
 
-> **Quantum Trust.** Tras el hackathon, el proyecto sigue como startup.
-> Resumen para quien lo evalúa (problema, qué funciona y cómo comprobarlo,
-> mercado, hoja de ruta): [`docs/QUANTUM_TRUST.md`](docs/QUANTUM_TRUST.md).
-> Demos: [auditoría de una decisión de IA](https://quantum.13-39-35-205.sslip.io/demo.html)
-> y [tragaperras verificable](https://quantum.13-39-35-205.sslip.io/casino.html).
+</div>
 
+---
+
+## El problema
+
+Sorteos públicos, juegos y defensas de IA dependen del azar, y **hoy hay que
+creérselo**. Un generador clásico amañado y uno honesto son indistinguibles
+desde fuera. Ya ha pasado: el director de seguridad de varias loterías de
+EE. UU. amañó el generador durante años sin que nadie lo notara.
+
+El caso más exigente es la IA. Un ruido invisible basta para engañar a un
+reconocimiento facial, y las mejores defensas (*randomized smoothing*)
+funcionan con ruido aleatorio: **quien controla ese ruido controla la
+defensa.**
+
+<div align="center">
+
+| Alice | + ruido invisible | = foto atacada | la IA ve a… |
+|:---:|:---:|:---:|:---:|
+| <img src="web/assets/original.png" width="130" alt="Alice"> | <img src="web/assets/diff.png" width="130" alt="Ruido adversario"> | <img src="web/assets/attacked.png" width="130" alt="Foto atacada"> | <img src="web/assets/target.png" width="130" alt="Bob"> |
+| identidad #34 | ningún píxel cambia más de un 2 % | parece la misma foto | **Bob, al 98,4 %** |
+
+Con la defensa alimentada por azar cuántico de IBM: **200 de 200 copias votan por Alice.**<br>
+<sub>Decisión real #2, registrada en el Rekor de producción de Sigstore (índice 4174860999). <a href="https://quantum.13-39-35-205.sslip.io/demo.html">Audítala en tu navegador</a>.</sub>
+
+</div>
+
+## La solución
+
+```mermaid
+flowchart LR
+    A["⚛️ Generar<br/>circuito aleatorio<br/>en IBM Heron"] --> B["🔒 Sellar<br/>2 autoridades de sellado<br/>+ Rekor (Sigstore)"]
+    B --> C["🎲 Mezclar<br/>con drand y Bitcoin,<br/>posteriores al sello"]
+    C --> D["⚙️ Usar<br/>HMAC-DRBG (NIST)<br/>sorteo · partida · defensa IA"]
+    D --> E["✅ Auditar<br/>cualquiera recalcula<br/>cada uso"]
+```
+
+El orden es la clave: el resultado cuántico queda **sellado en público antes
+de que exista** la baliza con la que se mezcla, así que nadie, ni nosotros,
+puede elegir el resultado final. Y cada uso queda registrado: si alguien de
+dentro cambia algo, aunque rehaga las huellas, **se detecta**.
+
+## Qué funciona hoy
+
+<div align="center">
+
+| **+28.000** | **30** | **2** | **9** | **0,64 %** |
+|:---:|:---:|:---:|:---:|:---:|
+| mediciones en hardware<br>cuántico real de IBM | semillas con el protocolo<br>completo en Rekor | decisiones de IA<br>auditables por cualquiera | comprobaciones<br>independientes por decisión | error por puerta medido<br>en IBM Heron |
+
+</div>
+
+- **Compruébalo sin instalar nada:** la [demo](https://quantum.13-39-35-205.sslip.io/demo.html) audita una
+  decisión real contra Rekor, drand y Bitcoin desde tu navegador, y simula
+  un insider que intenta hacer trampa.
+- **Juego regulado:** en la [tragaperras verificable](https://quantum.13-39-35-205.sslip.io/casino.html), cada
+  tirada tiene su botón *Verificar tirada*. Hoy el jugador tiene que creerse
+  el certificado; así lo comprueba él mismo.
+- **Todo es público y recalculable:** las auditorías de las 12 semillas ya
+  consumidas están en `seed_pool/auditorias/` y las decisiones en
+  `seed_pool/inference_log.json`.
+- **Medido en un portátil:** un circuito de 49 qubits se verifica en unas
+  4–5 h con una GPU de consumo (`spoofing_cost/gpu_verification/`).
+
+> [!NOTE]
+> **Hoy es auditable, no certificable.** Con 8 qubits, un ordenador clásico
+> puede imitar los circuitos (`spoofing_cost/`); la garantía actual viene del
+> sellado previo, la mezcla con balizas públicas y el registro. El umbral
+> para que no se pueda falsificar está en unos 50–60 qubits en rejilla, y ese
+> hardware (IBM Nighthawk) ya se contrata por minuto. El azar auditable no
+> mejora numéricamente la defensa frente a un buen generador clásico: aporta
+> que se pueda **comprobar** que nadie lo manipuló.
+
+## Hoja de ruta
+
+| | Nivel | Qué |
+|:---:|---|---|
+| ✅ | **Auditable** | Cadena completa sobre IBM Heron: sellado previo, mezcla con balizas y auditoría por cualquiera |
+| 🔜 | **Inimitable** | Semillas en IBM Nighthawk (~50 qubits en rejilla) que ningún ordenador clásico imita a tiempo |
+| 2027 | **Certificado** | Verificación periódica de una muestra de semillas con supercomputación |
+| 2027–28 | **Garantizado** | Verificación de cada lote, con más fidelidad del hardware |
+
+Más detalle, mercado y modelo: [`docs/QUANTUM_TRUST.md`](docs/QUANTUM_TRUST.md).
+
+## Equipo
+
+**Jaime Vidal · Ines Sainz · Pablo Benitez · Alvaro Cristobal · Eduardo
+Blazquez · Alberto Monteagudo · Fernando Jose Fernandez**
+
+Nacimos como **Los Superpuestos** en el **Qiskit Fall Fest 2026 (42
+Madrid)**, donde presentamos el proyecto el 29 de noviembre de 2026
+(diapositivas: `slides.pdf`, exportadas de `ui/pitch_app.py`).
+
+> [!TIP]
 > **¿Eres una IA o llegas nuevo?** Empieza por [`docs/README.md`](docs/README.md):
-> es un índice de preguntas frecuentes con el documento exacto que las
-> responde. El estado actual, con cifras, está en [`docs/ESTADO.md`](docs/ESTADO.md)
-> y los términos en [`docs/GLOSARIO.md`](docs/GLOSARIO.md).
+> un índice de preguntas frecuentes con el documento exacto que las responde.
+> El estado actual, con cifras, está en [`docs/ESTADO.md`](docs/ESTADO.md) y
+> los términos en [`docs/GLOSARIO.md`](docs/GLOSARIO.md).
 
-## Qué hay hecho (datos reales)
-
-- 30 semillas generadas en hardware real de IBM (`ibm_marrakesh`,
-  `ibm_kingston`, `ibm_fez`) con el protocolo completo: sellado en dos
-  TSA y en el Rekor de producción antes de conocer la ronda de drand.
-- 2 decisiones reales de la defensa registradas en el Rekor de producción
-  y auditables desde fuera (`seed_pool/inference_log.json`).
-- Las auditorías de las 12 semillas ya consumidas, publicadas en
-  `seed_pool/auditorias/`.
-- Una presentación con la demo integrada (`ui/pitch_app.py`) y una
-  interfaz completa de exploración (`ui/app.py`).
+---
 
 ## Puesta en marcha
 
