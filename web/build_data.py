@@ -47,7 +47,24 @@ def main() -> None:
             [f"noisy_{i:02d}.png" for i in range(case["num_thumbs"])]:
         shutil.copy(PRE / name, WEB / "assets" / name)
     shutil.copy(ROOT / "spoofing_cost" / "spoofing_cost_curve.png", WEB / "assets" / "spoofing_cost_curve.png")
-    print("ok:", WEB / "data" / "demo.json")
+    # Tragaperras: las semillas ya consumidas y publicadas, en su orden de generación.
+    gen = [x["seed_id"] for x in json.loads((ROOT / "seed_pool" / "generation_log.json").read_text())
+           if x.get("accepted") and str(x.get("protocol_version", "")).startswith("D24")]
+    published = {p.stem for p in (ROOT / "seed_pool" / "auditorias").glob("*.json")}
+    casino = []
+    for pos, sid in enumerate(gen):
+        if sid not in published:
+            continue
+        full = json.loads((ROOT / "seed_pool" / "auditorias" / f"{sid}.json").read_text())
+        ar = full["audit_record"]
+        casino.append({"position": pos, "seed_id": sid, "seed_bits_hex": full["seed_bits_hex"],
+                       "audit_record": {k: ar[k] for k in ("counts", "salt", "job_id", "circuit_seed", "block_height",
+                                                          "block_hash", "backend_name", "num_qubits", "depth", "shots",
+                                                          "commitment_sha256", "drand_round", "drand_randomness_hex", "xeb_score")},
+                       "tsa": [{"name": t["tsa_name"], "gen_time": t["gen_time"]} for t in ar["tsa_tokens"]],
+                       "rekor": {k: ar["rekor_entry"][k] for k in ("uuid", "log_index", "integrated_time")}})
+    (WEB / "data" / "casino_seeds.json").write_text(json.dumps({"commitment_version": "D23-v1", "seeds": casino}, ensure_ascii=False))
+    print("ok:", WEB / "data" / "demo.json", "y", len(casino), "semillas para la tragaperras")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:transparent}
+  .wrap{display:inline-flex;align-items:center;gap:36px;padding:48px 64px}
+  .word{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:120px;letter-spacing:-2px;line-height:1}
+  .word .t{font-weight:500}
+  .dark .word{color:#EEF1F7} .light .word{color:#141B2D}
+  .dark .word .t{color:#22D3EE} .light .word .t{color:#5B4BD6}
+  .bg-dark{background:#0B0F19}
+  .icon{padding:0}
+</style></head><body>
+<div id="mark" class="icon" style="display:block;width:1024px;height:1024px;line-height:0">MARK</div>
+<div id="h-dark" class="wrap dark">MARK<div class="word">Quantum <span class="t">Trust</span></div></div>
+<div id="h-light" class="wrap light">MARK<div class="word">Quantum <span class="t">Trust</span></div></div>
+<script>
+const mark = (s, chk = '#F4F6FB', lens = 0.28) => `<svg width="${s}" height="${s}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3BA8F0"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#7C6CF0"/></linearGradient>
+    <clipPath id="c1"><circle cx="78" cy="100" r="58"/></clipPath>
+  </defs>
+  <circle cx="78" cy="100" r="58" fill="none" stroke="url(#g1)" stroke-width="16"/>
+  <circle cx="122" cy="100" r="58" fill="none" stroke="url(#g2)" stroke-width="16"/>
+  <g clip-path="url(#c1)"><circle cx="122" cy="100" r="58" fill="#8B7CF6" opacity="${lens}"/></g>
+  <path d="M84 101 l12 13 l24 -28" fill="none" stroke="${chk}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+document.getElementById('mark').innerHTML = mark(1024);
+document.getElementById('h-dark').innerHTML = document.getElementById('h-dark').innerHTML.replace('MARK', mark(170));
+document.getElementById('h-light').innerHTML = document.getElementById('h-light').innerHTML.replace('MARK', mark(170, '#3B2FA8', 0.22));
+</script></body></html>

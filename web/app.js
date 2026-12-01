@@ -159,40 +159,211 @@ function show(step) {
   document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.dataset.panel !== String(step)));
 }
 
-function attack() {
-  const c = DATA.case;
-  $("#attack-conf").textContent = `${pct(c.attacked_conf)} de confianza`;
-  $('[data-panel="1"]').classList.add("attacked");
-  const b = $("#btn-attack");
-  b.textContent = "Siguiente: la defensa →";
-  b.onclick = () => show(2);
+// Vuela una copia de `fromImg` hasta encima de `toEl` (técnica FLIP).
+function fly(fromImg, toEl, ms = 800) {
+  return new Promise((done) => {
+    const a = fromImg.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+    const f = document.createElement("img");
+    f.src = fromImg.src;
+    f.className = "flyer";
+    Object.assign(f.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, transition: "none" });
+    document.body.appendChild(f);
+    f.offsetHeight;
+    f.style.transition = "";
+    f.style.transitionDuration = `${ms}ms`;
+    f.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})`;
+    f.style.transformOrigin = "top left";
+    setTimeout(() => { f.remove(); done(); }, REDUCED ? 0 : ms + 30);
+  });
 }
 
-function defend() {
-  const c = DATA.case, s = DATA.seed;
+async function attack() {
+  const c = DATA.case;
+  const btn = $("#btn-attack");
+  btn.disabled = true;
+  btn.textContent = "Atacando…";
+  $("#attack-conf").textContent = `· ${pct(c.attacked_conf)}`;
+  const panel = $('[data-panel="1"]');
+  panel.classList.add("attacked");
+  const wait = (ms) => new Promise((r) => setTimeout(r, REDUCED ? 0 : ms));
+  const showEl = (id) => $(id).classList.add("show");
+
+  // 1. Aparece el patrón de ruido junto a Alice.
+  showEl("#op-plus"); await wait(250);
+  showEl("#fig-noise"); await wait(700);
+
+  // 2. La foto de Alice se mueve al hueco del resultado.
+  showEl("#op-eq");
+  const inf = $("#fig-inf"), stack = $("#fig-inf .stack");
+  inf.classList.add("show");
+  inf.style.opacity = "0";
+  await fly($("#fig-alice img"), stack);
+  inf.style.opacity = "";
+
+  // 3. El ruido vuela y se coloca encima de la foto, y se integra.
+  await wait(200);
+  await fly($("#fig-noise img"), stack);
+  $("#inf-noise").classList.add("on");
+  await wait(900);
+  $("#inf-base").src = "assets/attacked.png";
+  $("#inf-noise").classList.remove("on");
+  await wait(600);
+
+  // 4. El escáner analiza la foto infectada.
+  $("#fig-inf .fscan").classList.add("on");
+  await wait(1300);
+  $("#fig-inf .fscan").classList.remove("on");
+
+  // 5. Aparece Bob.
+  showEl("#op-arrow"); await wait(250);
+  showEl("#fig-bob"); await wait(1100);
+  $("#attack-verdict").hidden = false;
+  btn.disabled = false;
+  btn.textContent = "Siguiente: la defensa →";
+  btn.onclick = () => show(2);
+}
+
+// --------------------------------------------------------------- defensa
+const loadImg = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Patrón de ruido REAL de cada copia: (copia con ruido) − (foto infectada),
+// a la resolución original de 64×64 y amplificado para que se vea.
+async function noisePattern(base64px, noisySrc) {
+  const img = await loadImg(noisySrc);
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 64;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 0, 0, 64, 64);
+  const noisy = ctx.getImageData(0, 0, 64, 64);
+  const out = ctx.createImageData(64, 64);
+  for (let p = 0; p < 64 * 64; p++) {
+    const d = noisy.data[p * 4] - base64px[p];
+    const k = Math.min(1, Math.abs(d) / 22);                    // intensidad del ruido en ese píxel
+    const [r, g, b] = d >= 0 ? [34, 211, 238] : [139, 124, 246]; // cian aclara, violeta oscurece
+    const mix = (from, to) => Math.round(from + (to - from) * k);
+    out.data.set([mix(11, r), mix(15, g), mix(25, b), 165], p * 4);
+  }
+  ctx.putImageData(out, 0, 0);
+  return cv;
+}
+
+function countUp(el, from, to, ms) {
+  if (REDUCED) { el.textContent = to; return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / ms);
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+async function defend() {
+  const c = DATA.case, s = DATA.seed, votes = c.votes;
+  const btn = $("#btn-defend");
+  btn.disabled = true;
+  btn.textContent = "Aplicando el azar cuántico…";
+
+  // Foto infectada a 64×64 en gris, base para extraer cada patrón.
+  const base = await loadImg("assets/attacked.png");
+  const bc = document.createElement("canvas");
+  bc.width = bc.height = 64;
+  const bctx = bc.getContext("2d", { willReadFrequently: true });
+  bctx.imageSmoothingEnabled = false;
+  bctx.drawImage(base, 0, 0, 64, 64);
+  const bd = bctx.getImageData(0, 0, 64, 64).data;
+  const basePx = new Uint8ClampedArray(64 * 64);
+  for (let p = 0; p < 64 * 64; p++) basePx[p] = bd[p * 4];
+
   const th = $("#thumbs");
   th.innerHTML = "";
+  const cells = [], cards = [], patterns = [];
   for (let i = 0; i < c.num_thumbs; i++) {
-    const img = document.createElement("img");
-    img.src = `assets/noisy_${String(i).padStart(2, "0")}.png`;
-    img.alt = "Copia con ruido";
-    img.style.animationDelay = `${i * 0.07}s`;
-    th.appendChild(img);
+    const src = `assets/noisy_${String(i).padStart(2, "0")}.png`;
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.innerHTML = `<img src="assets/attacked.png" alt=""><img class="res" src="${src}" alt="Copia ${i + 1} con ruido"><span class="vote">Alice</span>`;
+    const pattern = await noisePattern(basePx, src);
+    const card = new Image();
+    card.src = pattern.toDataURL();
+    card.alt = "";
+    card.className = "ncard";
+    patterns.push(pattern);
+    cell.insertBefore(card, cell.querySelector(".vote"));
+    th.appendChild(cell);
+    cells.push(cell); cards.push(card);
   }
-  const votes = c.votes;
+  const bar = document.createElement("div");
+  bar.className = "scanbar";
+  th.appendChild(bar);
+  // El mazo muestra un patrón de ruido: de ahí salen las cartas.
+  const deckCv = $("#noise-deck");
+  deckCv.getContext("2d").drawImage(patterns[0], 0, 0);
+  $("#noise-legend").hidden = false;
+
   const rows = [[c.source, "Alice", "la real", "var(--good)"], [c.target, "Bob", "la que busca el atacante", "var(--bad)"]];
   $("#bars").innerHTML = rows.map(([id, n, role, col]) => `
-    <div class="row"><div class="top"><span><b>${n}</b> (#${id}) · ${role}</span><b>${votes[id] || 0}</b></div>
+    <div class="row"><div class="top"><span><b>${n}</b> (#${id}) · ${role}</span><b class="num" data-to="${votes[id] || 0}">0</b></div>
     <div class="track"><div class="fill" style="background:${col}" data-w="${Math.max(((votes[id] || 0) / c.num_samples) * 100, 1)}"></div></div></div>`).join("");
-  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".fill").forEach((f) => (f.style.width = f.dataset.w + "%")), 600));
-  const xeb = s.xeb.toLocaleString("es-ES", { maximumFractionDigits: 2 });
-  $("#seed-card").innerHTML = `<b>Azar de origen cuántico</b><br>semilla <code>${s.seed_id.slice(0, 8)}…</code> · ${s.audit_record.backend_name} · XEB ${xeb}<br>sellada en dos TSA y en Rekor #${s.rekor.log_index}`;
-  const v = $("#defense-verdict");
-  v.hidden = false;
-  v.innerHTML = `<b>✓ La defensa recupera a Alice.</b> ${votes[c.source]} de ${c.num_samples} copias votan por ella. ¿Y si alguien hubiera trucado ese azar?`;
-  const b = $("#btn-defend");
-  b.textContent = "Siguiente: auditarlo →";
-  b.onclick = () => show(3);
+
+  const at = (ms, fn) => setTimeout(fn, REDUCED ? 0 : ms);
+  const copies = $("#copies");
+
+  // 1. Aparecen las copias de la foto infectada.
+  cells.forEach((cell, i) => at(i * 60, () => cell.classList.add("shown")));
+
+  // 2. Se reparten las cartas de ruido desde el mazo, una sobre cada copia;
+  //    al llegar, el ruido se funde con la foto.
+  const DEAL0 = 1000, GAP = 190;
+  at(DEAL0 - 50, () => {
+    const deck = deckCv.getBoundingClientRect();
+    cards.forEach((card, i) => {
+      const r = card.getBoundingClientRect();
+      const dx = deck.left + deck.width / 2 - (r.left + r.width / 2);
+      const dy = deck.top + deck.height / 2 - (r.top + r.height / 2);
+      const rot = (i % 2 ? 1 : -1) * (6 + (i * 5) % 8);
+      card.style.transition = "none";
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(${deck.width / r.width}) rotate(${rot}deg)`;
+    });
+    th.offsetHeight;
+    cards.forEach((card) => (card.style.transition = ""));
+  });
+  cards.forEach((card, i) => {
+    at(DEAL0 + i * GAP, () => { cells[i].style.zIndex = String(200 + i); card.classList.add("flying", "dealt"); card.style.transform = "none"; });
+    at(DEAL0 + i * GAP + 650, () => { card.classList.remove("flying"); cells[i].style.zIndex = ""; });
+    at(DEAL0 + i * GAP + 850, () => cells[i].classList.add("done"));   // se funde
+  });
+
+  // 3. El escáner analiza las copias de una en una; cada una vota.
+  const SCAN0 = DEAL0 + (c.num_thumbs - 1) * GAP + 1900, STEP = 330;
+  bar.remove();
+  let voted = 0;
+  cells.forEach((cell, i) => {
+    const sc = document.createElement("div");
+    sc.className = "cscan";
+    cell.appendChild(sc);
+    at(SCAN0 + i * STEP, () => cell.classList.add("scanning"));
+    at(SCAN0 + i * STEP + 420, () => { cell.classList.remove("scanning"); cell.classList.add("voted"); copies.textContent = ++voted; });
+  });
+  const SCAN_MS = (c.num_thumbs - 1) * STEP + 420;
+  const end = SCAN0 + SCAN_MS + 350;
+  at(end, () => { bar.classList.remove("on"); countUp(copies, c.num_thumbs, c.num_samples, 1100); });
+  at(end + 200, () => {
+    document.querySelectorAll(".fill").forEach((f) => (f.style.width = f.dataset.w + "%"));
+    document.querySelectorAll(".num").forEach((n) => countUp(n, 0, +n.dataset.to, 1300));
+  });
+  at(end + 1500, () => {
+    const xeb = s.xeb.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+    $("#seed-card").innerHTML = `<b>Azar de origen cuántico</b><br>semilla <code>${s.seed_id.slice(0, 8)}…</code> · ${s.audit_record.backend_name} · XEB ${xeb}<br>sellada en dos TSA y en Rekor #${s.rekor.log_index}`;
+    const v = $("#defense-verdict");
+    v.hidden = false;
+    v.innerHTML = `<b>✓ El escáner recupera a Alice.</b> ${votes[c.source]} de ${c.num_samples} copias con ruido votan por ella. ¿Y si alguien hubiera trucado ese azar?`;
+    btn.disabled = false;
+    btn.textContent = "Siguiente: auditarlo →";
+    btn.onclick = () => show(3);
+  });
 }
 
 async function audit() {

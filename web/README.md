@@ -14,7 +14,9 @@ necesita el modelo de IA y se hace con `seed_pool/verify_inference.py`.
 
 | Fichero | Qué es |
 |---|---|
-| `index.html`, `styles.css`, `app.js` | La página y la demo. |
+| `index.html` | La portada comercial. |
+| `demo.html` | La demo interactiva, en página propia. |
+| `styles.css`, `app.js` | Estilos compartidos y la lógica de la demo (solo la carga `demo.html`). |
 | `data/demo.json` | Decisión real #2, su entrada de Rekor y la auditoría de su semilla (todo público). |
 | `assets/` | Imágenes del caso precalculado (`pitch_demo/precomputed/`) y la curva de `spoofing_cost/`. |
 | `build_data.py` | Regenera `data/` y `assets/` desde el repo. |
@@ -25,10 +27,6 @@ http://localhost:8000 (WebCrypto necesita `localhost` o HTTPS).
 
 ## Despliegue
 
-EC2 `t3.micro` compartido con noname (el juego) y la web de Vidal. El Caddy
-de noname tiene los puertos 80/443 y reparte por dominio; esta web es el
-bloque `quantum.{$DOMAIN}` de `noname/deploy/Caddyfile`, que hace
-`reverse_proxy` al contenedor `quantum-web` (imagen `caddy:2-alpine` con
-`file-server`, unos 11 MB de RAM, límite 64 MB) en la red `edge`.
-`deploy.sh` regenera los datos, sincroniza los ficheros y arranca el
-contenedor si no existe. Si el contenedor cae, solo esta web da 502.
+Web estática servida por un contenedor `caddy:2-alpine` (`file-server`)
+detrás de un proxy inverso. `deploy.sh` regenera los datos, sincroniza los
+ficheros y arranca el contenedor si no existe.

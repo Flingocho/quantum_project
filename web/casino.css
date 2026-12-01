@@ -1,0 +1,35 @@
+.casino { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; margin-top: 26px; align-items: start; }
+.machine { border-top: 4px solid var(--q); }
+.credits { display: flex; align-items: baseline; gap: 10px; color: var(--sub); }
+.credits b { font: 700 28px "JetBrains Mono", monospace; color: var(--text); }
+.small-note { margin-left: auto; font-size: 13px; }
+.reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 8px; }
+.reel { height: 120px; overflow: hidden; border-radius: 14px; background: var(--panel2); border: 2px solid var(--line); position: relative; }
+.reel::before, .reel::after { content: ""; position: absolute; left: 0; right: 0; height: 28px; z-index: 2; pointer-events: none; }
+.reel::before { top: 0; background: linear-gradient(var(--panel2), transparent); }
+.reel::after { bottom: 0; background: linear-gradient(transparent, var(--panel2)); }
+.strip { will-change: transform; }
+.sym { height: 120px; display: grid; place-items: center; font-size: 58px; line-height: 1; }
+.sym.seven { font: 700 64px "Space Grotesk", sans-serif; color: var(--bad); }
+.reel.spinning .strip { animation: reelspin .18s linear infinite; }
+@keyframes reelspin { from { transform: translateY(0); } to { transform: translateY(-240px); } }
+.reel.stopped { border-color: var(--q2); }
+.win { text-align: center; min-height: 28px; font-weight: 700; font-size: 20px; }
+.win.yes { color: var(--good); } .win.no { color: var(--sub); }
+.field { display: block; color: var(--sub); font-size: 14px; margin: 10px 0; }
+.field input { display: block; width: 100%; margin-top: 6px; background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.spin { width: 100%; font-size: 18px; padding: 14px; }
+.status { color: var(--sub); font-size: 13px; min-height: 20px; margin-top: 8px; text-align: center; }
+.cheat { display: flex; gap: 8px; align-items: center; color: var(--warn); font-size: 14px; margin-top: 10px; cursor: pointer; }
+.verify h3 { margin-top: 0; }
+.verify .note, .note { color: var(--sub); font-size: 14px; }
+.note.fine { margin-top: 26px; font-size: 13px; }
+.data { margin-top: 14px; color: var(--sub); }
+.data summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.data pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; background: var(--panel2); padding: 12px; border-radius: 10px; }
+.rules-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.rules-table td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.strips { font-size: 20px; letter-spacing: 2px; word-break: break-all; }
+@media (max-width: 900px) { .casino { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .sym { font-size: 44px; } .sym.seven { font-size: 48px; } .reel, .sym { height: 96px; } }

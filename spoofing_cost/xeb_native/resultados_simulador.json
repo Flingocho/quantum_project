@@ -1,0 +1,162 @@
+{
+ "fecha": "2026-11-30T23:37:40.043550+00:00",
+ "backend": "simulador",
+ "job_id": "80cd0f6b-d1ca-490b-a923-b6d36b1dc11f",
+ "mediciones": 2000,
+ "segundos": 13.7,
+ "uso_qpu": {
+  "quantum_seconds": 0,
+  "seconds": 0
+ },
+ "circuitos": [
+  {
+   "qubits": 12,
+   "depth": 4,
+   "seed": 3599059138,
+   "g2_logicas": 16,
+   "g2_transpiladas": 16,
+   "lectura_media": 0.0133,
+   "error_2q_medio": 0.00167,
+   "fisicos": [
+    107,
+    108,
+    109,
+    110,
+    111,
+    98,
+    112,
+    97,
+    87,
+    118,
+    129,
+    106
+   ],
+   "xeb": 0.9057
+  },
+  {
+   "qubits": 12,
+   "depth": 4,
+   "seed": 2124267458,
+   "g2_logicas": 16,
+   "g2_transpiladas": 16,
+   "lectura_media": 0.0133,
+   "error_2q_medio": 0.00167,
+   "fisicos": [
+    107,
+    108,
+    109,
+    110,
+    111,
+    98,
+    112,
+    97,
+    87,
+    118,
+    129,
+    106
+   ],
+   "xeb": 0.9143
+  },
+  {
+   "qubits": 12,
+   "depth": 8,
+   "seed": 1353016568,
+   "g2_logicas": 30,
+   "g2_transpiladas": 30,
+   "lectura_media": 0.0133,
+   "error_2q_medio": 0.00167,
+   "fisicos": [
+    107,
+    108,
+    109,
+    110,
+    111,
+    98,
+    112,
+    97,
+    87,
+    118,
+    129,
+    106
+   ],
+   "xeb": 0.8227
+  },
+  {
+   "qubits": 12,
+   "depth": 8,
+   "seed": 2196037182,
+   "g2_logicas": 30,
+   "g2_transpiladas": 30,
+   "lectura_media": 0.0133,
+   "error_2q_medio": 0.00167,
+   "fisicos": [
+    107,
+    108,
+    109,
+    110,
+    111,
+    98,
+    112,
+    97,
+    87,
+    118,
+    129,
+    106
+   ],
+   "xeb": 0.919
+  },
+  {
+   "qubits": 12,
+   "depth": 16,
+   "seed": 3870233275,
+   "g2_logicas": 60,
+   "g2_transpiladas": 60,
+   "lectura_media": 0.0133,
+   "error_2q_medio": 0.00167,
+   "fisicos": [
+    107,
+    108,
+    109,
+    110,
+    111,
+    98,
+    112,
+    97,
+    87,
+    118,
+    129,
+    106
+   ],
+   "xeb": 0.7102
+  },
+  {
+   "qubits": 12,
+   "depth": 16,
+   "seed": 2521231498,
+   "g2_logicas": 60,
+   "g2_transpiladas": 60,
+   "lectura_media": 0.0133,
+   "error_2q_medio": 0.00167,
+   "fisicos": [
+    107,
+    108,
+    109,
+    110,
+    111,
+    98,
+    112,
+    97,
+    87,
+    118,
+    129,
+    106
+   ],
+   "xeb": 0.7979
+  }
+ ],
+ "ajuste": {
+  "error_lectura_efectivo": 0.0015,
+  "error_por_puerta_efectivo": 0.00438,
+  "puntos": 6
+ }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tragaperras verificable · Quantum Trust</title>
+<meta name="description" content="Demo: una tragaperras en la que cada tirada se puede verificar en directo contra registros públicos.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="casino.css?v=1">
+</head>
+<body class="demo-body">
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="Inicio">
+    <img src="assets/qt_icon.png" alt="" width="30" height="30">
+    <span>Quantum <span class="t">Trust</span></span>
+  </a>
+  <div class="links-right">
+    <a class="btn small ghost" href="demo.html">Demo IA</a>
+    <a class="btn small ghost" href="index.html">← Volver</a>
+  </div>
+</header>
+
+<main>
+<section class="demo-page">
+  <div class="kicker">Demo · juego regulado</div>
+  <h2>Tragaperras verificable</h2>
+  <p class="lead small">Gira y luego pulsa <b>Verificar tirada</b>: tu navegador comprueba en directo, contra registros públicos, que el resultado estaba fijado antes de jugar y que nadie pudo cambiarlo. Sin creer al casino, ni a nosotros.</p>
+
+  <div class="casino">
+    <div class="machine card">
+      <div class="credits"><span>Créditos</span><b id="credits">100</b><span class="mono small-note" id="spin-no">Giro 1</span></div>
+      <div class="reels" id="reels">
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+      </div>
+      <div class="win" id="win">&nbsp;</div>
+      <label class="field">Tu semilla de jugador
+        <input id="player-seed" class="mono" maxlength="64" autocomplete="off">
+      </label>
+      <button class="btn spin" id="btn-spin">Girar (1 crédito)</button>
+      <div class="status mono" id="status">&nbsp;</div>
+      <label class="cheat"><input type="checkbox" id="cheat"> Simular un casino tramposo (te muestra otro resultado)</label>
+    </div>
+
+    <div class="verify card">
+      <h3>Verificar tirada</h3>
+      <p class="note">Disponible después de cada giro, cuando se revela la semilla.</p>
+      <button class="btn" id="btn-verify" disabled>Verificar tirada</button>
+      <ul class="checks" id="checks"></ul>
+      <div class="verdict" id="verdict" hidden></div>
+      <details class="data">
+        <summary>Datos de la tirada</summary>
+        <pre class="mono" id="spin-data">Aún no has girado.</pre>
+      </details>
+      <details class="data">
+        <summary>Reglas publicadas</summary>
+        <div id="rules"></div>
+      </details>
+    </div>
+  </div>
+
+  <p class="note fine"><b>No fomentamos el juego:</b> esta demo muestra cómo hacer que el juego regulado que ya existe sea limpio y comprobable para quien juega. Demo sin dinero. Usa las 12 semillas reales ya consumidas y publicadas del proyecto, en su orden de generación; por eso pueden reutilizarse aquí. En un casino real cada semilla se usaría una sola vez, se mantendría secreta hasta la tirada y llevaría un secreto propio. El verificador es código abierto y consulta directamente Rekor (Sigstore), drand y Blockstream; en producción lo serviría un tercero, no el casino.</p>
+</section>
+</main>
+<script src="casino.js?v=2"></script>
+</body>
+</html>

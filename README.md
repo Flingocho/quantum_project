@@ -29,6 +29,12 @@ falsificar está en unos 50–60 qubits con conectividad en rejilla
 **Web y demo en vivo:** https://quantum.13-39-35-205.sslip.io/ (la
 auditoría se ejecuta en tu navegador contra Rekor, drand y Bitcoin).
 
+> **Quantum Trust.** Tras el hackathon, el proyecto sigue como startup.
+> Resumen para quien lo evalúa (problema, qué funciona y cómo comprobarlo,
+> mercado, hoja de ruta): [`docs/QUANTUM_TRUST.md`](docs/QUANTUM_TRUST.md).
+> Demos: [auditoría de una decisión de IA](https://quantum.13-39-35-205.sslip.io/demo.html)
+> y [tragaperras verificable](https://quantum.13-39-35-205.sslip.io/casino.html).
+
 > **¿Eres una IA o llegas nuevo?** Empieza por [`docs/README.md`](docs/README.md):
 > es un índice de preguntas frecuentes con el documento exacto que las
 > responde. El estado actual, con cifras, está en [`docs/ESTADO.md`](docs/ESTADO.md)

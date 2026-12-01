@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo · Quantum Trust</title>
+<meta name="description" content="Azar auditable para sorteos públicos, juegos y defensas de IA: generado en ordenadores cuánticos de IBM, sellado en público antes de usarse y verificable por cualquiera.">
+<meta property="og:title" content="Quantum Trust · Azar que se puede demostrar">
+<meta property="og:description" content="Sorteos públicos, juegos y defensas de IA dependen del azar. Nosotros lo hacemos auditable.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
+</head>
+<body class="demo-body">
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="Inicio">
+    <img src="assets/qt_icon.png" alt="" width="30" height="30">
+    <span>Quantum <span class="t">Trust</span></span>
+  </a>
+  <div class="links-right">
+    <a class="btn small ghost" href="casino.html">Tragaperras</a>
+    <a class="btn small ghost" href="index.html">← Volver</a>
+    <a class="btn small ghost" href="https://github.com/Flingocho/quantum_project" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+<main>
+<section id="demo" class="demo demo-page">
+  <div class="kicker">Demo interactiva · el caso más exigente: una defensa de IA</div>
+  <h2>Alice quiere entrar en un control de acceso como Bob</h2>
+  <p class="lead small">Datos reales: la decisión #2 del proyecto, registrada el 29 de noviembre de 2026 en el Rekor de producción de Sigstore. La auditoría se ejecuta en tu navegador, consultando en directo los servicios públicos.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-step="1" class="on">1 · El ataque</button>
+    <button role="tab" data-step="2">2 · La defensa</button>
+    <button role="tab" data-step="3">3 · Auditoría en vivo</button>
+    <button role="tab" data-step="4">4 · Simular un insider</button>
+  </div>
+
+  <div class="panel" data-panel="1">
+    <div class="eq">
+      <figure id="fig-alice"><img src="assets/original.png" alt="Foto de Alice"><figcaption><b>Alice</b> · identidad #34</figcaption></figure>
+      <div class="op stage" id="op-plus">+</div>
+      <figure class="stage" id="fig-noise"><img src="assets/diff.png" alt="Patrón de ruido del ataque"><figcaption>Patrón de ruido (amplificado)</figcaption></figure>
+      <div class="op stage" id="op-eq">=</div>
+      <figure class="stage red" id="fig-inf"><div class="stack"><img id="inf-base" src="assets/original.png" alt="Foto infectada de Alice"><img id="inf-noise" class="inf-noise" src="assets/diff.png" alt=""><div class="fscan"></div></div><figcaption>Foto infectada de <b>Alice</b></figcaption></figure>
+      <div class="op stage" id="op-arrow">→</div>
+      <figure class="stage red" id="fig-bob"><img src="assets/target.png" alt="Bob"><div class="ai-tag"><small>LA IA VE</small><b>BOB</b><small id="attack-conf"></small></div><figcaption><b>Bob</b> · identidad #36</figcaption></figure>
+    </div>
+    <div class="actions"><button class="btn" id="btn-attack">Atacar la foto</button></div>
+    <div class="verdict bad" id="attack-verdict" hidden><b>✗ El sistema cree que Alice es Bob.</b> Ningún píxel cambia más de un 2&nbsp;%. Para una persona sigue siendo Alice; para la IA es Bob, y le abre la puerta.</div>
+  </div>
+
+  <div class="panel" data-panel="2" hidden>
+    <div class="defense">
+      <div>
+        <div class="dealer">
+          <img src="assets/attacked.png" alt="Foto infectada de Alice">
+          <div class="grow"><div class="label">Foto infectada de Alice</div>
+          <div class="counter"><b id="copies">0</b> / 200 copias votadas</div></div>
+          <div class="noise-deck-wrap"><canvas id="noise-deck" width="64" height="64" aria-label="Mazo de ruido de la semilla cuántica"></canvas>
+          <div class="label deck-label">Ruido de la<br>semilla cuántica</div></div>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="legend" id="noise-legend" hidden>Patrón de ruido real de cada copia, amplificado: <span class="c">cian</span> aclara el píxel, <span class="v">violeta</span> lo oscurece. Sale de la semilla cuántica a través del generador NIST.</div>
+      </div>
+      <div>
+        <div class="label">Votos de 200 copias</div>
+        <div class="bars" id="bars"></div>
+        <div class="card seed" id="seed-card"></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" id="btn-defend">Activar la defensa</button></div>
+    <div class="verdict good" id="defense-verdict" hidden></div>
+  </div>
+
+  <div class="panel" data-panel="3" hidden>
+    <p>Pulsa y tu navegador comprobará, contra fuentes públicas, de dónde salió el azar de esta decisión. No hace falta fiarse de nosotros.</p>
+    <div class="actions"><button class="btn" id="btn-audit">Auditar esta decisión</button></div>
+    <ul class="checks" id="checks"></ul>
+    <div class="verdict" id="audit-verdict" hidden></div>
+    <p class="note" id="audit-note" hidden>Regenerar los 3,2&nbsp;MB de ruido y recalcular los 200 votos requiere el modelo de IA, así que se hace con Python: <code>python seed_pool/verify_inference.py --sequence 2</code> en el <a href="https://github.com/Flingocho/quantum_project" target="_blank" rel="noopener">repositorio</a>. Última ejecución: 9 de 9 comprobaciones superadas.</p>
+  </div>
+
+  <div class="panel" data-panel="4" hidden>
+    <p>Ahora eres el insider. Alteras el registro de la decisión y, para disimular, recalculas su hash. Elige qué cambias:</p>
+    <div class="choices">
+      <label><input type="radio" name="tamper" value="result" checked> Que gane Bob</label>
+      <label><input type="radio" name="tamper" value="seed"> Usar otra semilla que te conviene</label>
+      <label><input type="radio" name="tamper" value="time"> Cambiar la hora de la decisión</label>
+    </div>
+    <div class="actions"><button class="btn danger" id="btn-tamper">Simular insider malicioso</button></div>
+    <ul class="checks" id="tamper-checks"></ul>
+    <div class="verdict bad" id="tamper-verdict" hidden></div>
+  </div>
+</section>
+
+</main>
+<script src="app.js?v=19"></script>
+</body>
+</html>
