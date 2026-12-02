@@ -1,0 +1,56 @@
+{
+ "origen": "cronometro_ibm_phoenix.json",
+ "fase": "cronometro",
+ "backend": "ibm_phoenix",
+ "fecha": "2026-12-02T16:00:24.536961+00:00",
+ "circuitos": [
+  {
+   "metodo": "red tensorial",
+   "muestras": 1000,
+   "xeb": 0.11399987454208893,
+   "sigma": 0.03400494235345745,
+   "s_por_amplitud": 0.771,
+   "filas": 7,
+   "cols": 7,
+   "qubits": 49,
+   "depth": 16,
+   "semilla": 590868748,
+   "puertas_2q": 324,
+   "lectura_media_calibracion": null,
+   "segundos": 771.2,
+   "unicas": 1.0
+  },
+  {
+   "metodo": "red tensorial",
+   "muestras": 1000,
+   "xeb": 0.09329122751446195,
+   "sigma": 0.03706095332746184,
+   "s_por_amplitud": 0.798,
+   "filas": 7,
+   "cols": 7,
+   "qubits": 49,
+   "depth": 16,
+   "semilla": 2412301365,
+   "puertas_2q": 324,
+   "lectura_media_calibracion": null,
+   "segundos": 798.4,
+   "unicas": 1.0
+  },
+  {
+   "metodo": "red tensorial",
+   "muestras": 1000,
+   "xeb": 0.18586017167707158,
+   "sigma": 0.041511918565036325,
+   "s_por_amplitud": 0.773,
+   "filas": 7,
+   "cols": 7,
+   "qubits": 49,
+   "depth": 16,
+   "semilla": 4223190541,
+   "puertas_2q": 324,
+   "lectura_media_calibracion": null,
+   "segundos": 773.3,
+   "unicas": 1.0
+  }
+ ]
+}

@@ -88,13 +88,14 @@ class Presupuesto:
 
     def recalibrar(self, puntos: list[tuple[float, int]]):
         """Tras la fase 1 (dos trabajos de tamaño distinto): ajusta
-        segundos = fijo + mediciones × por_medición. Si el ajuste no tiene
-        sentido (fijo negativo), todo se imputa por medición: conservador."""
+        segundos = fijo + mediciones × por_medición, con cotas conservadoras
+        porque IBM factura segundos enteros."""
         (s1, m1), (s2, m2) = sorted(puntos, key=lambda p: p[1])[:2]
-        por_med = (s2 - s1) / (m2 - m1) if m2 != m1 else 0.0
-        fijo = s1 - por_med * m1
-        if por_med <= 0 or fijo < 0:
-            fijo, por_med = 0.0, max(s1 / m1, s2 / m2)
+        # IBM factura segundos enteros (redondeo hacia arriba): la diferencia
+        # real entre los dos trabajos es como mucho (s2 - s1 + 1). Se toma esa
+        # cota superior por medición y el trabajo pequeño como fijo.
+        por_med = (s2 - s1 + 1) / (m2 - m1) if m2 != m1 else max(s1 / m1, s2 / m2)
+        fijo = s1
         self.d["modelo_coste"] = {"fijo_por_trabajo_s": round(fijo, 4), "por_medicion_s": por_med,
                                   "origen": f"medido en fase 1: {puntos} (segundos, mediciones)"}
         self.guardar()
@@ -179,14 +180,17 @@ def aristas_rejilla(filas: int, cols: int) -> list[tuple[int, int]]:
 
 
 def elegir_zona(backend, filas: int, cols: int, max_candidatas: int = 5000,
-                max_omitidas: int = MAX_OMITIDAS) -> dict:
+                max_omitidas: int = MAX_OMITIDAS, max_aislados: int = 0) -> dict:
     """La zona filas×cols del chip con mayor fidelidad prevista.
 
     Busca incrustaciones de la rejilla en el acoplamiento físico (VF2). Los
     acopladores con error ≥ ERROR_OMITIR no se usan (como mucho
     `max_omitidas`, y cada qubit conserva al menos 1 enlace bueno). Se
     descartan las zonas con una lectura inservible (≥ 25 %). Fidelidad
-    prevista: cada arista se usa ~depth/4 veces y cada qubit se lee una vez."""
+    prevista: cada arista se usa ~depth/4 veces y cada qubit se lee una vez.
+    `max_aislados` admite qubits sin ningún enlace bueno (solo reciben
+    puertas de un qubit): sirve para medir el error cuando un qubit muerto
+    cae en el centro del chip, no para circuitos difíciles de simular."""
     import rustworkx as rx
     g, e2, ro = errores(backend)
     chip = rx.PyGraph()
@@ -218,7 +222,7 @@ def elegir_zona(backend, filas: int, cols: int, max_candidatas: int = 5000,
         for (la, lb), _ in usadas:
             grado[la] += 1
             grado[lb] += 1
-        if min(grado) < 1:      # todo qubit entrelazado con al menos un vecino
+        if sum(1 for x in grado if x < 1) > max_aislados:   # todo qubit entrelazado con al menos un vecino
             continue
         errs = [e for _, e in usadas]
         log_f = ((DEPTH / 4) * sum(math.log(1 - e) for e in errs) + sum(math.log(1 - e) for e in lect)
@@ -228,7 +232,8 @@ def elegir_zona(backend, filas: int, cols: int, max_candidatas: int = 5000,
                      "aristas_omitidas": [list(x) for x, _ in omitidas],
                      "error_omitidas": [round(e, 3) for _, e in omitidas],
                      "error_2q_medio": float(np.mean(errs)), "error_2q_max": float(max(errs)),
-                     "lectura_media": float(np.mean(lect)), "lectura_max": float(max(lect))}
+                     "lectura_media": float(np.mean(lect)), "lectura_max": float(max(lect)),
+                     "aislados": [i for i, x in enumerate(grado) if x < 1]}
     if mejor is None:
         raise SystemExit(f"No hay ninguna zona {filas}×{cols} en rejilla en {backend.name} con como mucho "
                          f"{max_omitidas} acopladores omitidos.")
@@ -315,7 +320,7 @@ def segundos_facturados(metricas) -> float | None:
     if not metricas:
         return None
     uso = metricas.get("usage") or {}
-    for k in ("quantum_seconds", "seconds"):
+    for k in ("qpu_charge_time_seconds", "quantum_seconds", "seconds"):   # el primero es el que da IBM hoy
         if uso.get(k) is not None:
             return float(uso[k])
     return None

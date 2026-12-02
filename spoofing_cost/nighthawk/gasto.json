@@ -1,0 +1,180 @@
+{
+ "tope_segundos": 30.0,
+ "tope_eur": 50.0,
+ "modelo_coste": {
+  "fijo_por_trabajo_s": 3.0,
+  "por_medicion_s": 0.00028571428571428574,
+  "origen": "medido en fase 1: [(3.0, 500), (3.0, 4000)] (segundos, mediciones)"
+ },
+ "gastado_segundos": 23.0,
+ "trabajos": [
+  {
+   "fase": "calibrar 1/2",
+   "job_id": "dc7u4lsqtr3c73bd9j50",
+   "segundos": 3.0,
+   "estimado": 2.7,
+   "mediciones": 500,
+   "uso": {
+    "qpu_charge_time_seconds": 3,
+    "value": 0.045263,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 0.045263,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 3
+      }
+     }
+    ]
+   },
+   "fecha": "2026-12-02T10:51:23.890578+00:00"
+  },
+  {
+   "fase": "calibrar 2/2",
+   "job_id": "dc7vgb5pv6mc73bt8lhg",
+   "segundos": 3.0,
+   "estimado": 4.8,
+   "mediciones": 4000,
+   "uso": {
+    "qpu_charge_time_seconds": 3,
+    "value": 0.046403,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 0.046403,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 3
+      }
+     }
+    ]
+   },
+   "fecha": "2026-12-02T10:52:00.756992+00:00"
+  },
+  {
+   "fase": "principal",
+   "job_id": "dc7vjonm9nnc73d855mg",
+   "segundos": 4.0,
+   "estimado": 13.2,
+   "mediciones": 28000,
+   "uso": {
+    "qpu_charge_time_seconds": 4,
+    "value": 0.050897,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 0.050897,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 4
+      }
+     }
+    ]
+   },
+   "fecha": "2026-12-02T11:02:54.494738+00:00"
+  },
+  {
+   "fase": "cronometro",
+   "job_id": "dc7vne5pv6mc73bt950g",
+   "segundos": 3.0,
+   "estimado": 3.94,
+   "mediciones": 1000,
+   "uso": {
+    "qpu_charge_time_seconds": 3,
+    "value": 0.045517,
+    "unit": "resource_units",
+    "status": "pending",
+    "details": [
+     {
+      "value": 0.045517,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 3
+      }
+     }
+    ]
+   },
+   "fecha": "2026-12-02T11:14:31.827482+00:00"
+  },
+  {
+   "fase": "cronometro",
+   "job_id": "dc7vrdcqtr3c73bdd5h0",
+   "segundos": 3.0,
+   "estimado": 3.94,
+   "mediciones": 1000,
+   "uso": {
+    "qpu_charge_time_seconds": 3,
+    "value": 0.045515,
+    "unit": "resource_units",
+    "status": "pending",
+    "details": [
+     {
+      "value": 0.045515,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 3
+      }
+     }
+    ]
+   },
+   "fecha": "2026-12-02T11:26:53.210535+00:00"
+  },
+  {
+   "fase": "cronometro",
+   "job_id": "dc8011hh8vic73c8aq80",
+   "segundos": 3.0,
+   "estimado": 3.94,
+   "mediciones": 1000,
+   "uso": {
+    "qpu_charge_time_seconds": 3,
+    "value": 0.045516,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 0.045516,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 3
+      }
+     }
+    ]
+   },
+   "fecha": "2026-12-02T11:40:44.902301+00:00"
+  },
+  {
+   "fase": "rejilla8",
+   "job_id": "dc85nhhh8vic73c8l2e0",
+   "segundos": 4.0,
+   "estimado": 10.8,
+   "mediciones": 21000,
+   "uso": {
+    "qpu_charge_time_seconds": 4,
+    "value": 0.052354,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 0.052354,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 4
+      }
+     }
+    ]
+   },
+   "fecha": "2026-12-02T18:19:51.181195+00:00"
+  }
+ ]
+}

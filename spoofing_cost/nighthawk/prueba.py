@@ -6,6 +6,7 @@ Fases (en este orden):
     calibrar       fase 1: 2 trabajos de 16 qubits (500 y 2×2000 mediciones) → coste real
     principal      fase 2: escalera 16/25 qubits + 36/42/49 qubits, un solo trabajo
     cronometro     fase 3: reto de drand → circuito → resultado, 5 veces
+    rejilla8       extra: 8×8 (64 qubits) a prof. 16 → error efectivo a 64 qubits
 
     python spoofing_cost/nighthawk/prueba.py inspeccionar --simulador    # D6: primero aquí
     python spoofing_cost/nighthawk/prueba.py calibrar --simulador
@@ -39,6 +40,10 @@ PLAN_REAL = {
     "principal": [(4, 4, 8, 2, 2000), (4, 4, 16, 2, 2000), (5, 5, 8, 2, 2000), (5, 5, 16, 2, 2000),
                   (6, 6, 16, 2, 2000), (6, 7, 16, 2, 2000), (7, 7, 16, 2, 2000)],
     "cronometro": [(7, 7, 16, 5, 1000)],
+    # Mide el error a 64 qubits; prof. 16 aún se verifica en el portátil.
+    # Muchas mediciones (baratas): la XEB prevista es ~0,03 y la precisión
+    # la fija cuántas se verifiquen después.
+    "rejilla8": [(8, 8, 16, 2, 10500)],
 }
 # En el simulador no se pueden muestrear 36-49 qubits con ruido: tamaños
 # pequeños para ejecutar, y los reales solo se transpilan (sin SWAP, coste).
@@ -47,7 +52,11 @@ PLAN_SIM = {
     "principal": [(3, 3, 8, 2, 2000), (3, 3, 16, 2, 2000), (4, 4, 8, 2, 2000), (4, 4, 16, 2, 2000),
                   (4, 5, 16, 2, 2000)],
     "cronometro": [(4, 5, 16, 2, 1000)],
+    "rejilla8": [(4, 4, 16, 2, 2000)],
 }
+# En Nighthawk r2 (phoenix, chicago) cualquier 8×8 pasa por un qubit sin
+# acopladores buenos: se deja aislado (solo puertas de un qubit).
+ZONA_OPCIONES = {(8, 8): {"max_omitidas": 8, "max_aislados": 1}}
 
 
 def preparar(args):
@@ -64,7 +73,7 @@ def construir(backend, plan, zonas: dict):
     for filas, cols, depth, k, shots in plan:
         clave = (filas, cols)
         if clave not in zonas:
-            zonas[clave] = C.elegir_zona(backend, filas, cols)
+            zonas[clave] = C.elegir_zona(backend, filas, cols, **ZONA_OPCIONES.get(clave, {}))
         z = zonas[clave]
         for _ in range(k):
             semilla = secrets.randbits(32)          # circuito nuevo e imprevisible
@@ -73,7 +82,7 @@ def construir(backend, plan, zonas: dict):
             circs.append(tq)
             meta.append({"filas": filas, "cols": cols, "qubits": filas * cols, "depth": depth, "semilla": semilla,
                          "mediciones": shots, "puertas_2q": g2, "fisicos": z["fisicos"],
-                         "aristas_omitidas": z["aristas_omitidas"],
+                         "aristas_omitidas": z["aristas_omitidas"], "aislados": z.get("aislados", []),
                          "error_2q_medio_calibracion": round(z["error_2q_medio"], 5),
                          "lectura_media_calibracion": round(z["lectura_media"], 5)})
     return circs, meta
@@ -182,7 +191,7 @@ def calibrar(args):
 def principal(args):
     backend, runner, tag, plan = preparar(args)
     pres = C.Presupuesto(args.simulador)
-    if not args.simulador and not any(t["fase"] == "calibrar" for t in pres.d["trabajos"]):
+    if not args.simulador and not any(t["fase"].startswith("calibrar") for t in pres.d["trabajos"]):
         raise SystemExit("Primero la fase 1 (calibrar): fija el coste real por medición.")
     circs, meta = construir(backend, plan["principal"], {})
     out = lanzar(args, "principal", backend, runner, tag, circs, meta, pres)
@@ -192,6 +201,25 @@ def principal(args):
     guardar(f"principal_{tag}.json", {"fase": "principal", "backend": tag, "familia": C.familia(backend), "fecha": C.ahora(),
                                       "job_id": r["job_id"], "facturado_s": fact, "metricas": r["metricas"],
                                       "t_total_s": r["t_total_s"], "circuitos": meta})
+
+
+def rejilla8(args):
+    backend, runner, tag, plan = preparar(args)
+    if args.simulador:      # el 8×8 real no se puede muestrear con ruido: solo se transpila
+        construir(backend, PLAN_REAL["rejilla8"], {})
+        print("8×8 real: zona encontrada y sin SWAP en", backend.name)
+    pres = C.Presupuesto(args.simulador)
+    circs, meta = construir(backend, plan["rejilla8"], {})
+    m0 = meta[0]
+    print(f"zona {m0['filas']}×{m0['cols']}: {m0['puertas_2q']} puertas 2q, omitidos {len(m0['aristas_omitidas'])}, "
+          f"aislados {m0['aislados']}, error 2q medio {m0['error_2q_medio_calibracion']}, lectura {m0['lectura_media_calibracion']}")
+    out = lanzar(args, "rejilla8", backend, runner, tag, circs, meta, pres)
+    if out is None:
+        return
+    r, fact = out
+    guardar(f"rejilla8_{tag}.json", {"fase": "rejilla8", "backend": tag, "familia": C.familia(backend), "fecha": C.ahora(),
+                                     "job_id": r["job_id"], "facturado_s": fact, "metricas": r["metricas"],
+                                     "t_total_s": r["t_total_s"], "circuitos": meta})
 
 
 def cronometro(args):
@@ -248,13 +276,14 @@ def cronometro(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("fase", choices=["inspeccionar", "calibrar", "principal", "cronometro"])
+    ap.add_argument("fase", choices=["inspeccionar", "calibrar", "principal", "cronometro", "rejilla8"])
     ap.add_argument("--simulador", action="store_true", help="FakeNighthawk + AerSimulator (D6)")
     ap.add_argument("--backend", default=None, help="nombre del backend Nighthawk (por defecto, el primero que se vea)")
     ap.add_argument("--gastar", action="store_true", help="enviar de verdad a IBM (gasta cuota)")
     ap.add_argument("--repeticiones", type=int, default=None, help="cronómetro: nº de repeticiones")
     args = ap.parse_args()
-    {"inspeccionar": inspeccionar, "calibrar": calibrar, "principal": principal, "cronometro": cronometro}[args.fase](args)
+    {"inspeccionar": inspeccionar, "calibrar": calibrar, "principal": principal, "cronometro": cronometro,
+     "rejilla8": rejilla8}[args.fase](args)
 
 
 if __name__ == "__main__":

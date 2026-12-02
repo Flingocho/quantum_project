@@ -33,7 +33,7 @@ from spoofing_cost.xeb_native.xeb_native import ideal_probs  # noqa: E402
 DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 AMPS = C.AQUI / "resultados" / "amplitudes"
 CACHE_CTG = C.AQUI / "resultados" / "ctg_cache"     # órdenes de contracción (no se versiona)
-BUSQUEDA_S = {36: 20, 42: 40, 49: 90}                 # segundos de búsqueda del orden de contracción
+BUSQUEDA_S = {36: 120, 42: 300, 49: 600, 64: 600}             # búsqueda del orden de contracción (una vez por circuito; con 90 s a 49 q salían órdenes hasta 1000 veces peores)
 
 
 # ------------------------------------------------------------------ vector de estado
@@ -126,6 +126,35 @@ def xeb_tn(qc, bits: list[str], k: int, clave: str, semilla_muestra: int = 0) ->
             "s_por_amplitud": round((time.time() - t0) / nuevas, 3) if nuevas else None}
 
 
+def xeb_sin_aislados(qc, aislados: list[int], probs: dict[str, float]) -> dict:
+    """XEB de los qubits entrelazados cuando hay qubits aislados (solo
+    puertas de un qubit). Un qubit aislado sale casi ideal y sesga la XEB
+    lineal (su distribución no es de Porter-Thomas): se divide cada
+    probabilidad por la del bit medido en el aislado, calculada exacta."""
+    from qiskit import QuantumCircuit
+    from qiskit.quantum_info import Statevector
+    pq = {}
+    for q in aislados:
+        uno = QuantumCircuit(1)
+        for ins in qc.data:
+            qs = [qc.find_bit(x).index for x in ins.qubits]
+            if qs == [q]:
+                uno.append(ins.operation, [0])
+            elif q in qs:
+                raise ValueError(f"el qubit {q} no está aislado")
+        pq[q] = Statevector(uno).probabilities()
+    n = qc.num_qubits - len(aislados)
+    x = []
+    for b, p in probs.items():
+        r = b[::-1]                         # Qiskit: qubit 0 a la derecha
+        for q in aislados:
+            p = p / pq[q][int(r[q])]
+        x.append((2 ** n) * p)
+    x = np.array(x)
+    return {"qubits_entrelazados": n, "xeb": float(x.mean() - 1), "sigma": float(x.std() / math.sqrt(len(x))),
+            "prob_aislados": {str(q): [round(float(v), 4) for v in pq[q]] for q in aislados}}
+
+
 # ------------------------------------------------------------------ principal
 def circuitos_de(datos: dict) -> list[dict]:
     if "circuitos" in datos:
@@ -161,6 +190,12 @@ def verificar(ruta: Path, args):
             if k <= 0:
                 continue
             r = xeb_tn(qc, bits, k, clave)
+            if c.get("aislados"):           # la XEB que cuenta es la de los entrelazados
+                hechas = json.loads((AMPS / f"{clave}.json").read_text())
+                rng = np.random.default_rng(0)
+                elegidas = [bits[i] for i in rng.permutation(len(bits))[:k]]
+                r["xeb_lineal_con_aislados"] = r["xeb"]
+                r.update(xeb_sin_aislados(qc, c["aislados"], {b: hechas[b] for b in elegidas}))
         r.update({k2: c.get(k2) for k2 in ("filas", "cols", "qubits", "depth", "semilla", "puertas_2q",
                                             "lectura_media_calibracion")})
         r["segundos"] = round(time.time() - t0, 1)

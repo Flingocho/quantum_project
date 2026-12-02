@@ -1,0 +1,56 @@
+{
+ "origen": "calibrar_ibm_phoenix.json",
+ "fase": "calibrar",
+ "backend": "ibm_phoenix",
+ "fecha": "2026-12-02T10:53:52.240750+00:00",
+ "circuitos": [
+  {
+   "metodo": "vector de estado",
+   "muestras": 500,
+   "xeb": 0.44472967418626846,
+   "sigma": 0.05984574366078642,
+   "xeb_sin_normalizar": 0.4687486003178638,
+   "filas": 4,
+   "cols": 4,
+   "qubits": 16,
+   "depth": 16,
+   "semilla": 1719090096,
+   "puertas_2q": 96,
+   "lectura_media_calibracion": 0.00334,
+   "segundos": 0.3,
+   "unicas": 0.998
+  },
+  {
+   "metodo": "vector de estado",
+   "muestras": 2000,
+   "xeb": 0.6859851455880394,
+   "sigma": 0.032754594332221186,
+   "xeb_sin_normalizar": 0.7150430689379572,
+   "filas": 4,
+   "cols": 4,
+   "qubits": 16,
+   "depth": 16,
+   "semilla": 3046145539,
+   "puertas_2q": 96,
+   "lectura_media_calibracion": 0.00334,
+   "segundos": 0.0,
+   "unicas": 0.975
+  },
+  {
+   "metodo": "vector de estado",
+   "muestras": 2000,
+   "xeb": 0.6760871056693547,
+   "sigma": 0.031041023942677184,
+   "xeb_sin_normalizar": 0.673805615336867,
+   "filas": 4,
+   "cols": 4,
+   "qubits": 16,
+   "depth": 16,
+   "semilla": 1417941337,
+   "puertas_2q": 96,
+   "lectura_media_calibracion": 0.00334,
+   "segundos": 0.0,
+   "unicas": 0.975
+  }
+ ]
+}

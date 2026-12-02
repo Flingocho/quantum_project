@@ -134,6 +134,8 @@ def main():
             motivos.append("verificación a 49 por encima de 10 h o sin medir")
         decision = ("Piloto a 42 qubits" if not pasa(f49) else "Piloto de 49 qubits con reservas") + \
                    f" ({'; '.join(motivos)})."
+    elif f49 is None and f42 is None and tag != "simulador":
+        decision = "Pendiente: falta verificar los circuitos de 36-49 qubits (red tensorial)."
     elif tag == "simulador":
         decision = "Ensayo en simulador: los tamaños del piloto (36-49 qubits) no se ejecutan; no hay decisión."
     else:

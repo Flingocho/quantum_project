@@ -33,6 +33,7 @@ No genera semillas, no consume la reserva y no escribe en Rekor.
 | 1 | `calibrar` | Dos trabajos de 16 qubits (500 y 2×2000 mediciones): separa coste fijo y coste por medición | ~2–4 s |
 | 2 | `principal` | Un trabajo: escalera 16/25 qubits a profundidad 8 y 16, y 36/42/49 qubits a profundidad 16; 2 circuitos de cada, 2000 mediciones | ~10–14 s |
 | 3 | `cronometro` | 5 veces: esperar ronda de drand → circuito de 49 qubits derivado de ella → transpilar → enviar → resultado (modo trabajo, no sesión) | ~5–8 s |
+| extra | `rejilla8` | Un trabajo: 2 circuitos 8×8 (64 qubits) a profundidad 16, 10.500 mediciones cada uno → error efectivo a 64 qubits | ~4 s |
 
 Previsto con el coste de Heron: ~13 s (~18 €). Con el modelo
 conservador que se usa antes de medir: ~42 s. La fase 1 lo sustituye por
@@ -110,6 +111,21 @@ Las cuatro fases, la verificación y el análisis, de punta a punta, sobre
   Con la CPU ocupada o intermedios de 2²⁶ es hasta 25 veces más lento.
 - El tope bloquea un envío que se pasaría, y la decisión se probó con
   datos sintéticos de 42 y 49 qubits en los tres casos.
+
+## 8×8 en `ibm_phoenix` (2 dic 2026)
+
+- En Nighthawk r2 cualquier zona 8×8 pasa por un qubit sin acopladores
+  buenos en el centro del chip (`ibm_phoenix`: qubit 62; `ibm_chicago`:
+  qubit 64). `elegir_zona(..., max_aislados=1)` lo admite: ese qubit solo
+  recibe puertas de un qubit. Zona elegida: 424 CZ, 6 acopladores omitidos.
+- Trabajo `dc85nhhh8vic73c8l2e0`: 2 × 10.500 mediciones, 4 s facturados.
+  Total de la prueba: 23 s (~33,5 €).
+- Un qubit aislado sale casi ideal y su distribución no es de Porter-Thomas:
+  sesga la XEB lineal (en el primer circuito, la ideal sería ~2,2 en vez de
+  1). `verificar.py` da además la XEB de los 63 qubits entrelazados
+  (`xeb_sin_aislados`), que es la que mide el error.
+- Verificación: ~4,5 s por amplitud en la RTX 3060; en curso (1.140 de
+  5.000 amplitudes del primer circuito). Resultado pendiente.
 
 ## Límites
 
