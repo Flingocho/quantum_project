@@ -1,0 +1,7 @@
+resultados/ctg_cache/
+# El ensayo en simulador no se versiona
+*_simulador.json
+*_simulador_*.json
+resultados/amplitudes/*simulador*
+__pycache__/
+resultados/log_*.txt

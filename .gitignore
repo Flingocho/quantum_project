@@ -27,3 +27,6 @@ dp_smoothing/checkpoints/
 # Documentos internos (negocio, diseño de la siguiente fase, historial
 # completo). Solo en local: no se publican (open core).
 privado/
+
+# Monitor de calibración: local, publica en otro repositorio (no enlazarlo desde aquí)
+monitor_calibracion/
