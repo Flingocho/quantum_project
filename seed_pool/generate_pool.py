@@ -41,7 +41,7 @@ circuito, simularlo clásicamente y fabricar una respuesta antes de
 simular la distribución ideal toma milisegundos, así que una latencia de
 varios segundos (dominada por red/transpilación, no por cómputo) no
 descarta que alguien con acceso a este mismo código pudiera haberlo
-hecho en ese margen. Ver "Límite más importante" en `docs/project.md` —
+hecho en ese margen. Ver "Límite más importante" —
 esta medición ayuda, no cierra el problema por completo; solo el
 protocolo completo de Certified Randomness con ventana de reto-respuesta
 lo cerraría (D4, fuera de alcance).
@@ -55,8 +55,7 @@ hash de Bitcoin que decide el circuito — `seed = SHA-512(counts_cuánticos
 para el razonamiento completo: drand depende de la dificultad del
 logaritmo discreto (rompible por un ordenador cuántico tolerante a
 fallos), la medición cuántica depende de la dificultad de simular el
-circuito clásicamente (ver el límite de esa dificultad a esta escala en
-`docs/project.md`) — supuestos independientes, así que un atacante
+circuito clásicamente — supuestos independientes, así que un atacante
 necesita comprometer los dos, no uno solo, para predecir la semilla
 resultante. Ni siquiera es necesario que ambos supuestos sean
 individualmente perfectos: basta con que no fallen a la vez.
@@ -215,8 +214,7 @@ def main() -> None:
         t_commit = datetime.now(timezone.utc).isoformat()
         pub = get_public_seed(timeout=15.0)
 
-        # Selección de backend POR REGLA, no a mano (D22 en
-        # docs/DECISIONS.md): transpila este circuito concreto contra los
+        # Selección de backend POR REGLA, no a mano (D22): transpila este circuito concreto contra los
         # tres candidatos y compara el error medio de puerta de dos
         # qubits solo de los acopladores que ESE layout usaría — no el
         # promedio de todo el chip, que no predijo el rendimiento real
@@ -241,7 +239,7 @@ def main() -> None:
         # operador (el adversario de este proyecto) conocería las dos
         # fuentes "de confianza" antes de fijar la única fuente que
         # puede fabricar a esta escala (los counts — ver "Límite más
-        # importante" en docs/project.md), y podría probar muchos counts
+        # importante"), y podría probar muchos counts
         # falsos hasta que el hash combinado le conviniera: la
         # combinación no estorbaría nada. Con este orden, los counts ya
         # están fijados cuando se pide drand.
@@ -301,7 +299,7 @@ def main() -> None:
             "tsa_times": None,
             "tsa_tokens": None,
             "rekor": None,
-            "later_invalidated": False,  # ver D20/D22 en docs/DECISIONS.md —
+            "later_invalidated": False,  # ver D20/D22 —
             # si una revisión futura invalida este protocolo, se marca
             # aquí explícitamente en vez de dejarlo ambiguo; la entrada
             # del log NUNCA se borra, solo se etiqueta (ver "Historial"

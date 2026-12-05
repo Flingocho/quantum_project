@@ -1,7 +1,7 @@
 """Worker de línea de comandos: hace todo el trabajo de Qiskit en un
 proceso Python fresco e independiente.
 
-Motivo (ver `docs/modules/rcs_xeb.md`): Streamlit ejecuta la interfaz en un
+Motivo: Streamlit ejecuta la interfaz en un
 hilo secundario, y el núcleo en Rust de Qiskit (`CircuitData`, usado por
 `QuantumCircuit.__init__`) puede crashear con segmentation fault si se
 inicializa por primera vez fuera del hilo principal del intérprete. La

@@ -1,5 +1,5 @@
 """Registro de auditoría de una semilla y su verificación por un tercero
-(D23 en docs/DECISIONS.md).
+(D23).
 
 `build_audit_record` reúne, en el momento de generar la semilla, todo lo
 que hace falta para auditarla después. `verify_audit_record` es lo que
@@ -24,8 +24,7 @@ Qué comprueba:
    job, además se confirma en IBM: hora de creación, backend y counts.
 
 Qué NO puede comprobar: que los counts salieran de verdad de un ordenador
-cuántico (a 8-12 qubits se pueden fabricar, ver "Límite más importante"
-en docs/project.md) ni el `job_id`, que solo IBM o la cuenta que lo envió
+cuántico (a 8-12 qubits se pueden fabricar) ni el `job_id`, que solo IBM o la cuenta que lo envió
 pueden consultar. El informe lo dice explícitamente.
 
 `audit_completeness` es la otra mitad de D24: enumera todas las entradas

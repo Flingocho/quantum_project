@@ -43,7 +43,7 @@ ruido borre la señal (`spoofing_cost/`, `docs/FUNDAMENTOS.md`).
 **CURBy.** Baliza pública de aleatoriedad certificada por test de Bell de
 NIST y la Universidad de Colorado Boulder (2025). Pública, no privada.
 
-**D1…D26.** Decisiones de diseño numeradas en `docs/DECISIONS.md`.
+**D1…D26.** Decisiones de diseño numeradas.
 
 **Decisión registrada.** Entrada de `seed_pool/inference_log.json` con
 semilla, foto, modelo, hash del ruido y votos, publicada en Rekor (D26).

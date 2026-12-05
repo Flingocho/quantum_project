@@ -71,8 +71,7 @@ def run_experiment_isolated(
     - `"manual"` (por defecto): usa el entero `seed` dado, sin más — solo
       para reproducibilidad en desarrollo.
     - `"public"`: ignora `seed` y deriva la semilla del hash del último
-      bloque de Bitcoin minado (ver `public_seed.py` y D11 en
-      docs/DECISIONS.md) — nadie pudo elegir ni predecir qué circuito
+      bloque de Bitcoin minado (ver `public_seed.py`) — nadie pudo elegir ni predecir qué circuito
       resultaría de antemano, y es verificable por cualquiera.
     """
     return _call_worker(

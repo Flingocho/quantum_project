@@ -1,6 +1,6 @@
 """Prueba de humo de la interfaz Streamlit.
 
-Cubre específicamente la regresión documentada en docs/modules/rcs_xeb.md: el
+Cubre específicamente la regresión documentada: el
 núcleo en Rust de Qiskit puede crashear (segmentation fault) si se
 ejecuta fuera del hilo principal, que es donde Streamlit corre el script
 de la interfaz. La solución (rcs_xeb/cli_worker.py + runner.py) aísla ese

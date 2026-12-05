@@ -61,8 +61,7 @@ def train_classifier_noise_augmented(
     A diferencia de `train_classifier`, aquí el embedding NO se puede
     precalcular una sola vez: cada época ve una imagen distinta (mismo
     contenido + ruido nuevo), así que el extractor congelado se vuelve a
-    ejecutar en cada época. Mucho más lento — ver el benchmark en
-    `docs/modules/dp_smoothing.md`.
+    ejecutar en cada época. Mucho más lento.
     """
     model.train()
     optimizer = torch.optim.Adam(model.classifier.parameters(), lr=lr)

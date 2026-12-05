@@ -1,7 +1,7 @@
 """Ronda pública de drand (League of Entropy) — segunda fuente de
 entropía independiente para combinar con la medición cuántica.
 
-Ver D19 en docs/DECISIONS.md y la tabla comparativa de `docs/project.md`: drand
+Ver D19: drand
 es un randomness beacon distribuido (firmas BLS por umbral entre varios
 operadores independientes) cuya seguridad depende de la dificultad del
 logaritmo discreto sobre curvas elípticas — un supuesto distinto al de
@@ -72,7 +72,7 @@ def fetch_latest_drand_round(timeout: float = 10.0) -> DrandRound:
     return DrandRound(round=round_number, randomness_hex=randomness_hex, signature_hex=signature_hex)
 
 
-# --- Ronda fijada por regla, no "la última" (D23 en docs/DECISIONS.md) -------
+# --- Ronda fijada por regla, no "la última" (D23) -------
 #
 # Para que la ronda de drand no se pueda elegir después de ver los
 # counts, se usa la primera ronda cuya hora programada es posterior al

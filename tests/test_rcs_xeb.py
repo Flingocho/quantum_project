@@ -20,7 +20,7 @@ def test_ideal_probabilities_normalised():
 def test_xeb_fidelity_uncorrelated_counts_is_near_zero():
     # Control negativo: bitstrings uniformemente al azar no deben
     # correlacionar con la distribución ideal del circuito, así que el
-    # XEB score debe acercarse a 0 (ver D10 en docs/DECISIONS.md).
+    # XEB score debe acercarse a 0 (ver D10).
     qc = generate_rcs_circuit(num_qubits=6, depth=4, seed=0)
     probs = ideal_probabilities(qc)
 

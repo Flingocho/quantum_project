@@ -1,6 +1,6 @@
 """Reserva cifrada de semillas validadas por XEB, con consumo de una sola vez.
 
-Reglas no negociables (ver AGENTS.md):
+Reglas no negociables:
 - Cifrado en reposo de la reserva de semillas.
 - Consumo de una sola vez por semilla, con marcado explícito de "gastada".
 - No hardcodear credenciales — la clave maestra viene de una variable de

@@ -9,8 +9,7 @@ reconstruida de forma determinista a partir de sus `counts` (mismo
 mecanismo que `photo_pair_sweep.py`).
 
 Pregunta que responde: el ataque de la demo nunca tuvo en cuenta la
-defensa al optimizar (ver "Alcance real de la contribución" en
-`docs/project.md`) — ¿sigue funcionando la defensa si el ataque SÍ la
+defensa al optimizar — ¿sigue funcionando la defensa si el ataque SÍ la
 tiene en cuenta?
 
 Ejecutar: ./.venv/bin/python3 hardware_comparison/eot_attack_comparison.py

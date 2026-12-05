@@ -39,7 +39,7 @@ class FaceIdentityClassifier(nn.Module):
         extractor (tiene prioridad sobre `unfreeze_tail` si ambos son
         `True`) — más capacidad de adaptación, mucho más riesgo de
         sobreajuste/olvido catastrófico con un dataset tan pequeño; ver
-        el barrido en `docs/modules/dp_smoothing.md` para cuándo hace falta.
+        el barrido para cuándo hace falta.
         """
         super().__init__()
         self.embedder = InceptionResnetV1(pretrained="vggface2")

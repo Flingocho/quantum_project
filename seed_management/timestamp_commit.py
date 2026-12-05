@@ -1,5 +1,5 @@
 """Compromiso de los counts con sello de tiempo RFC 3161, antes de conocer
-la ronda de drand con la que se combinan (D23 en docs/DECISIONS.md).
+la ronda de drand con la que se combinan (D23).
 
 El problema que resuelve (D20): a 8-12 qubits el operador puede fabricar
 counts con un XEB válido sin tocar hardware cuántico. Si pudiera ver la

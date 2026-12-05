@@ -1,6 +1,6 @@
 """Generador de circuitos de Random Circuit Sampling (RCS).
 
-Ver Bloque 1 de docs/ARCHITECTURE.md y docs/modules/rcs_xeb.md. Capas de puertas de
+Ver Bloque 1 de docs/ARCHITECTURE.md. Capas de puertas de
 un qubit aleatorias intercaladas con entrelazamiento en patrón tipo
 ajedrez (brickwork), como en los experimentos de RCS/XEB de referencia.
 """
@@ -34,8 +34,7 @@ def generate_rcs_circuit(
     Parameters
     ----------
     num_qubits:
-        Número de qubits del circuito. Rango recomendado 15-25 (ver D4 en
-        docs/DECISIONS.md) para que la distribución ideal siga siendo simulable
+        Número de qubits del circuito. Rango recomendado 15-25 para que la distribución ideal siga siendo simulable
         clásicamente al calcular XEB.
     depth:
         Número de capas (rondas de puerta de un qubit + entrelazamiento).

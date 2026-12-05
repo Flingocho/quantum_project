@@ -1,6 +1,6 @@
 """Backend intercambiable (simulador <-> QPU real de IBM).
 
-D6 en docs/DECISIONS.md: todo el pipeline debe poder ejecutarse contra
+D6: todo el pipeline debe poder ejecutarse contra
 AerSimulator sin tocar la cola real del hackathon, cambiando solo el
 objeto backend para correr contra hardware real.
 """
@@ -20,7 +20,7 @@ def get_simulator_backend(noise_backend_name: str | None = None) -> BackendV2:
     ----------
     noise_backend_name:
         Si se da, requiere credenciales de IBM Quantum Platform
-        configuradas (variable de entorno, ver AGENTS.md) para descargar
+        configuradas (variable de entorno) para descargar
         las propiedades de calibración del backend real y construir un
         AerSimulator con ese modelo de ruido. Si es None, simulador ideal
         sin ruido.
@@ -39,8 +39,7 @@ def get_real_backend(backend_name: str) -> BackendV2:
     """Backend real de IBM Quantum Platform vía Qiskit Runtime.
 
     Requiere credenciales configuradas por variable de entorno o el
-    mecanismo estándar de QiskitRuntimeService — nunca hardcodeadas (ver
-    AGENTS.md).
+    mecanismo estándar de QiskitRuntimeService — nunca hardcodeadas.
     """
     from qiskit_ibm_runtime import QiskitRuntimeService
 
@@ -66,7 +65,7 @@ def pick_backend_by_layout_calibration(circuit, candidate_names: list[str]) -> t
     acopladores.
 
     Es una regla fijada de antemano y aplicada por código, no una
-    elección humana después de ver resultados (D22 en docs/DECISIONS.md) —
+    elección humana después de ver resultados (D22) —
     transpila contra cada candidato y decide antes de enviar nada a
     ejecución real.
 

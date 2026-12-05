@@ -3,7 +3,7 @@
 Respuestas a las preguntas técnicas más frecuentes sobre el sistema: qué
 detecta la auditoría, por qué no mejora la defensa, por qué cuántica, por
 qué RCS + XEB y por qué hace falta conectividad en rejilla. Las decisiones
-se citan como D1…D26 (`docs/DECISIONS.md`).
+se citan como D1…D26.
 
 ## Auditoría, defensa y límites
 

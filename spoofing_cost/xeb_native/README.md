@@ -39,7 +39,7 @@ El modelo de `spoofing_cost_curve.py` predecía 0,13. Con datos medidos el
 rango es 0,08–0,12: el piloto de 49 qubits sigue siendo verificable en un
 portátil (horas) y con GPU en la nube en mucho menos. El riesgo principal
 del piloto no es el XEB, sino la latencia de la cola (el cronómetro) y la
-fuerza del adversario (ver `docs/ESTADO.md`).
+fuerza del adversario.
 
 ```bash
 python spoofing_cost/xeb_native/xeb_native.py --simulator

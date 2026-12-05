@@ -1,6 +1,5 @@
 """Publicación de cada compromiso en Rekor (registro de transparencia de
-Sigstore) antes de conocer drand — cierra el "hueco 1" de D23 (ver D24 en
-docs/DECISIONS.md).
+Sigstore) antes de conocer drand — cierra el "hueco 1" de D23 (D24).
 
 El hueco: con solo los sellos de las TSA, el operador podía sellar un
 intento, ver la ronda de drand y, si la semilla no le convenía, no

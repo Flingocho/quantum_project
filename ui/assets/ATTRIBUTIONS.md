@@ -1,7 +1,7 @@
 # Procedencia de las imágenes
 
 Excepción puntual y deliberada a la norma general del proyecto de "sin
-imágenes de terceros" (ver D16 en `docs/DECISIONS.md`), solo para la
+imágenes de terceros" (ver D16), solo para la
 pestaña Introducción de `ui/app.py` — decisión explícita del usuario.
 Todas se extrajeron directamente de los PDFs oficiales de cada paper
 (`pdfimages`, sin recompresión ni capturas de pantalla), no de una
@@ -84,5 +84,5 @@ ataque), no como evidencia académica. El texto de la app no debe dar a
 entender que son fotos de los experimentos originales.
 
 Uso limitado al contexto de este hackathon/proyecto de investigación —
-ver D16 en `docs/DECISIONS.md` antes de reutilizar estas imágenes fuera de
+ver D16 antes de reutilizar estas imágenes fuera de
 ese contexto (p. ej. si el proyecto se oficializa más allá).

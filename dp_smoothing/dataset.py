@@ -3,7 +3,7 @@
 AT&T/ORL Faces: 40 identidades, 10 fotos cada una, recogidas con
 consentimiento explícito en un entorno controlado (Cambridge, dominio
 público para investigación) — ver la sección "Decisión de dataset y
-modelo" en docs/modules/dp_smoothing.md para el motivo de la elección.
+modelo" para el motivo de la elección.
 """
 
 from __future__ import annotations

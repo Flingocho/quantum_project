@@ -12,7 +12,7 @@ Todo el trabajo de Qiskit ocurre en un subproceso aparte (ver
 `rcs_xeb/cli_worker.py` y `rcs_xeb/runner.py`) — este archivo nunca
 importa ni ejecuta código de Qiskit directamente, solo muestra los datos
 planos (JSON + imagen) que el subproceso devuelve. `seed_management/` y
-`dp_smoothing/` no usan Qiskit en absoluto (ver AGENTS.md), así que sí
+`dp_smoothing/` no usan Qiskit en absoluto, así que sí
 se importan y se llaman directamente aquí, sin pasar por un subproceso.
 
 Estructura: un resumen del pipeline completo, una pestaña (`st.tabs`)
@@ -237,7 +237,7 @@ _ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 @st.cache_data(show_spinner=False)
 def _b64_image(path: str) -> str:
     """Fotos ORIGINALES de cada paper (extraídas directamente de los PDFs
-    oficiales, ver `assets/ATTRIBUTIONS.md` y D16 en docs/DECISIONS.md —
+    oficiales, ver `assets/ATTRIBUTIONS.md` y D16 —
     excepción puntual y explícitamente autorizada a la norma general de
     "sin imágenes de terceros" del resto de la app), embebidas como
     data URI para animarlas con un crossfade CSS puro en la
@@ -2764,8 +2764,7 @@ with tab_b3:
             st.markdown(
                 "El ataque del paso 2 optimizó la perturbación contra el "
                 "modelo **sin ruido** — nunca tuvo en cuenta esta defensa al "
-                "calcularse (ver 'Alcance real de la contribución' en "
-                "`docs/project.md`). **EOT-PGD** (Athalye et al., 2018 — "
+                "calcularse. **EOT-PGD** (Athalye et al., 2018 — "
                 "*Expectation over Transformation*, el mismo mecanismo que "
                 "SmoothAdv, Salman et al., 2019) corrige eso: en cada paso "
                 "promedia el gradiente sobre varias copias con ruido "
@@ -3037,8 +3036,7 @@ with tab_conclusion:
         "descenso de gradiente durante el entrenamiento."
     )
     st.caption(
-        "Queda como diseño documentado, no como demo (ver D13 en "
-        "docs/DECISIONS.md): la integración con las estructuras internas de "
+        "Queda como diseño documentado, no como demo: la integración con las estructuras internas de "
         "Opacus/TF Privacy no estaba garantizada en el tiempo del "
         "hackathon, y mezclar entrenamiento e inferencia en la misma "
         "demo diluía el storytelling centrado en el ataque de las "

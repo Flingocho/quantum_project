@@ -1,8 +1,7 @@
 """Cálculo de cross-entropy benchmarking (XEB) fidelity.
 
 Ver Bloque 1 de docs/ARCHITECTURE.md: XEB se usa como evidencia de calidad de
-muestreo (no como certificación criptográfica completa, ver D4 en
-docs/DECISIONS.md).
+muestreo (no como certificación criptográfica completa).
 """
 
 from __future__ import annotations

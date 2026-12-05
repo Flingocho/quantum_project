@@ -206,7 +206,7 @@ def main() -> None:
         "explanation": (
             "Decide QUÉ circuito RCS se genera (mismo en ambas ramas), no "
             "la semilla validada por XEB final de cada rama — ver "
-            "rcs_xeb/public_seed.py y D11 en docs/DECISIONS.md."
+            "rcs_xeb/public_seed.py y D11."
         ),
     }
     metadata["circuit_params"] = {"num_qubits": NUM_QUBITS, "depth": DEPTH, "shots": SHOTS}

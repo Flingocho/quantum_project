@@ -3,7 +3,7 @@
 Mismo mecanismo que las gafas adversarias de Sharif et al. (perturbación
 optimizada contra el gradiente del propio modelo para forzar una
 identidad concreta), sin la parte física de fabricar/imprimir nada — ver
-"Objetivo de la demo" en docs/modules/dp_smoothing.md.
+"Objetivo de la demo".
 """
 
 from __future__ import annotations

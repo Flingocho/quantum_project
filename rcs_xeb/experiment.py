@@ -27,8 +27,7 @@ class CircuitScore:
     submitted_at: str | None = None  # ISO-8601 UTC, capturado justo tras
     # el envío del job (antes de esperar el resultado) — evidencia de
     # que hubo una ejecución real contra ese backend en ese momento, no
-    # solo una simulación clásica local. Ver "Límite más importante" en
-    # docs/project.md: sin esto, un XEB alto a 8-12 qubits es indistinguible
+    # solo una simulación clásica local. Sin esto, un XEB alto a 8-12 qubits es indistinguible
     # de una muestra fabricada clásicamente a partir de la distribución
     # ideal (que este mismo código sabe calcular en milisegundos).
 

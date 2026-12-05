@@ -59,8 +59,8 @@ flowchart LR
    ruido usado y los votos, y su hash se publica en Rekor al decidir (D26).
 6. **Auditoría.** `seed_pool/verify_seed.py` y
    `seed_pool/verify_inference.py` recalculan todo desde fuera (9
-   comprobaciones por decisión). Detalle en
-   [`docs/modules/auditoria.md`](docs/modules/auditoria.md).
+   comprobaciones por decisión). Ejemplo comentado en
+   [`seed_pool/ejemplo_auditoria.md`](seed_pool/ejemplo_auditoria.md).
 
 ## Resultados (datos reales)
 
@@ -96,11 +96,10 @@ https://quantum.13-39-35-205.sslip.io/demo.html
 - La defensa con σ = 0,045 recupera la identidad correcta en una parte de
   los casos, no en todos (`demo_examples/`).
 
-Estado completo, con cifras e identificadores: [`docs/ESTADO.md`](docs/ESTADO.md).
-
-> **¿Eres una IA o llegas nuevo?** Empieza por [`docs/README.md`](docs/README.md):
-> un índice de preguntas frecuentes con el documento exacto que las responde.
-> Los términos están en [`docs/GLOSARIO.md`](docs/GLOSARIO.md).
+Más detalle: el flujo completo en [`docs/FLUJO.md`](docs/FLUJO.md), la
+arquitectura en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), las preguntas
+técnicas en [`docs/FUNDAMENTOS.md`](docs/FUNDAMENTOS.md) y los términos en
+[`docs/GLOSARIO.md`](docs/GLOSARIO.md).
 
 ## Puesta en marcha
 
@@ -114,10 +113,32 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### Dependencias de ML
+
 `requirements.txt` **no** instala el stack de ML (torch, torchvision,
-facenet-pytorch), porque tiene un conflicto de versiones de numpy con
-Qiskit. Sigue, en ese orden exacto, el procedimiento de
-[`docs/modules/dp_smoothing.md` → "Instalación de las dependencias de ML"](docs/modules/dp_smoothing.md#instalación-de-las-dependencias-de-ml).
+facenet-pytorch): `facenet-pytorch` declara un `numpy<2.0` anticuado que,
+si pip lo respeta, rompe Qiskit (`ValueError: NoneType copy mode not
+allowed`). En la práctica funciona con numpy 2.x. Con el venv activado, en
+este orden exacto:
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install scikit-learn facenet-pytorch   # esto degrada numpy a 1.x
+pip install "numpy>=2.0"                    # lo vuelve a subir...
+# ...pero deja torch con el ABI de numpy roto: reinstalar torch y
+# torchvision limpios, en ese orden, con numpy>=2.0 ya instalado
+pip install --force-reinstall --no-deps torch --index-url https://download.pytorch.org/whl/cpu
+pip install --force-reinstall --no-deps torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
+Comprobación rápida:
+
+```python
+import numpy, qiskit, torch
+from facenet_pytorch import InceptionResnetV1
+torch.from_numpy(numpy.zeros(3, dtype=numpy.float32))  # no debe lanzar
+InceptionResnetV1(pretrained='vggface2').eval()          # no debe lanzar
+```
 
 El dataset de caras (AT&T/ORL, vía scikit-learn) y los pesos
 preentrenados (`vggface2`) se descargan solos la primera vez.
@@ -130,7 +151,7 @@ streamlit run ui/pitch_app.py
 
 Recorrido por pasos del ataque, la defensa y la auditoría. El caso de identidades (Alice atacada para pasar por Bob) va precalculado
 desde la decisión real #2; en directo solo se ejecutan la auditoría y la
-simulación de un insider. Detalle en [`docs/modules/presentacion.md`](docs/modules/presentacion.md).
+simulación de un insider.
 
 ### La interfaz completa
 
@@ -150,7 +171,6 @@ python seed_pool/verify_seed.py seed_pool/auditorias/<seed_id>.json   # una semi
 ```
 
 Qué comprueba cada auditoría y cómo leer los JSON:
-[`docs/modules/auditoria.md`](docs/modules/auditoria.md) y
 [`seed_pool/ejemplo_auditoria.md`](seed_pool/ejemplo_auditoria.md).
 
 ### Tests
@@ -178,7 +198,7 @@ QiskitRuntimeService.save_account(
 ```
 
 Se guardan en `~/.qiskit/qiskit-ibm.json`. **Nunca pongas el token en el
-código ni en el repo** (ver [`AGENTS.md`](AGENTS.md)). La cuota gratuita
+código ni en el repo**. La cuota gratuita
 es pequeña y la cola es compartida: todo código nuevo debe poder probarse
 contra `AerSimulator` (D6).
 
@@ -196,11 +216,11 @@ contra `AerSimulator` (D6).
 
 | Carpeta | Qué hay | Documento |
 |---|---|---|
-| `rcs_xeb/` | Bloque 1: circuitos RCS, XEB, backends (simulador ↔ IBM) y semilla pública del circuito. | [`docs/modules/rcs_xeb.md`](docs/modules/rcs_xeb.md) |
-| `seed_management/` | Bloque 2: extracción y combinación de la semilla, HMAC-DRBG, reserva cifrada, sellado (TSA, Rekor), registro de decisiones y auditoría. | [`docs/modules/drbg_seeds.md`](docs/modules/drbg_seeds.md), [`docs/modules/auditoria.md`](docs/modules/auditoria.md) |
-| `dp_smoothing/` | Bloque 3b: modelo facial, randomized smoothing, ataques PGD/EOT, entrenamiento robusto. | [`docs/modules/dp_smoothing.md`](docs/modules/dp_smoothing.md) |
+| `rcs_xeb/` | Bloque 1: circuitos RCS, XEB, backends (simulador ↔ IBM) y semilla pública del circuito. | — |
+| `seed_management/` | Bloque 2: extracción y combinación de la semilla, HMAC-DRBG, reserva cifrada, sellado (TSA, Rekor), registro de decisiones y auditoría. | [`seed_pool/ejemplo_auditoria.md`](seed_pool/ejemplo_auditoria.md) |
+| `dp_smoothing/` | Bloque 3b: modelo facial, randomized smoothing, ataques PGD/EOT, entrenamiento robusto. | — |
 | `seed_pool/` | Generación del lote real, registro de generación, decisiones registradas, auditorías publicadas y scripts de verificación. | [`seed_pool/README.md`](seed_pool/README.md) |
-| `ui/` | `pitch_app.py` (demo guiada), `app.py` (interfaz completa), `demo_tab.py`, imágenes con atribuciones. | [`docs/modules/presentacion.md`](docs/modules/presentacion.md) |
+| `ui/` | `pitch_app.py` (demo guiada), `app.py` (interfaz completa), `demo_tab.py`, imágenes con atribuciones. | [`ui/assets/ATTRIBUTIONS.md`](ui/assets/ATTRIBUTIONS.md) |
 | `pitch_demo/` | Precálculo del caso de la presentación desde una decisión real. | [`pitch_demo/README.md`](pitch_demo/README.md) |
 | `web/` | Verificador en el navegador (auditoría de una decisión real contra Rekor, drand y Bitcoin). | [`web/README.md`](web/README.md) |
 | `spoofing_cost/` | Coste de falsificar el XEB según qubits y conectividad; verificación en GPU (`gpu_verification/`) y error por puerta en circuitos nativos (`xeb_native/`). | [`spoofing_cost/README.md`](spoofing_cost/README.md) |
@@ -208,11 +228,7 @@ contra `AerSimulator` (D6).
 | `hardware_comparison/` | Corridas archivadas: hardware IBM frente a simulador. | [`hardware_comparison/README.md`](hardware_comparison/README.md) |
 | `nist_sts_validation/` | Validación estadística NIST STS de la salida del DRBG. | [`nist_sts_validation/README.md`](nist_sts_validation/README.md) |
 | `tests/` | Tests con pytest. | — |
-| `docs/` | Toda la documentación: visión, arquitectura, decisiones, estado, historial. | [`docs/README.md`](docs/README.md) |
-
-Para colaborar, también con un agente de IA, sigue
-[`AGENTS.md`](AGENTS.md). [`CLAUDE.md`](CLAUDE.md) es el contexto que lee
-Claude Code al entrar en el repo.
+| `docs/` | Arquitectura, flujo de punta a punta, preguntas técnicas y glosario. | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 
 ## Uso de herramientas de IA y código de terceros
 

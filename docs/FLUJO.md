@@ -2,7 +2,7 @@
 
 Flujo completo del sistema, de punta a punta: cómo se genera cada semilla,
 cómo la usa la demo y cómo la audita un tercero. Cada paso lleva la
-decisión que lo justifica (ver `docs/DECISIONS.md`). Estado a 2026-11-28
+decisión de diseño que lo justifica (D18–D26). Estado a 2026-11-28
 (D18-D26). Si cambia el flujo de la demo, actualizad este diagrama.
 
 ```mermaid

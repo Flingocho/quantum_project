@@ -1,7 +1,6 @@
 """Semilla pública para decidir qué circuito RCS se ejecuta.
 
-Ver D11 en docs/DECISIONS.md y la nota "Segundo hallazgo" en
-docs/modules/rcs_xeb.md: qué circuito se ejecuta debe decidirse a partir de
+Qué circuito se ejecuta debe decidirse a partir de
 una fuente pública que nadie pueda manipular ni predecir de antemano —
 no de un valor elegido a mano por el equipo. Se usa el hash del último
 bloque de Bitcoin, siguiendo el mismo patrón que el protocolo VRS citado

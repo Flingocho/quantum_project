@@ -56,7 +56,7 @@ counts de IBM == counts comprometidos: True (2000 tiradas, 254 bitstrings distin
 Es lo que el jurado de IBM puede verificar por su cuenta: que los counts
 de la semilla son exactamente los de un job real en su hardware. Sigue
 sin demostrar que el operador no pudiera fabricarlos (ver "A quién
-protege la parte cuántica" en `docs/project.md`), pero sí que no los
+protege la parte cuántica"), pero sí que no los
 fabricó en este caso.
 
 ## 2. Completitud: ¿esconde el registro algún intento?

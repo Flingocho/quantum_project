@@ -1,4 +1,4 @@
-"""Auditoría de una semilla ya consumida (D23 en docs/DECISIONS.md).
+"""Auditoría de una semilla ya consumida (D23).
 
 Dos usos:
 

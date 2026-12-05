@@ -19,4 +19,3 @@ Salida en `precomputed/`:
 - `original.png`, `attacked.png`, `diff.png` (patrón de ruido en blanco y
   negro), `target.png` (Bob), `noisy_00..11.png` (copias con ruido).
 
-Documentación completa: `docs/modules/presentacion.md`.
