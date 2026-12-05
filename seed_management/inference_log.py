@@ -225,4 +225,19 @@ def log_inference(
     log.append(entry)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(log, indent=2, ensure_ascii=False))
+    if instance == "production" and path == INFERENCE_LOG_PATH:
+        # La decisión ya está en Rekor: publicar también el registro
+        # (repo auditable-randomness-log), en segundo plano para no
+        # retrasar la defensa.
+        _publicar_registro(f"decisión {record.get('sequence')}")
     return entry
+
+
+def _publicar_registro(motivo: str) -> None:
+    import sys
+    sys.path.insert(0, str(_ROOT / "seed_pool"))
+    try:
+        from publicar_registro import publicar_en_segundo_plano
+        publicar_en_segundo_plano(motivo)
+    except Exception as exc:  # noqa: BLE001 — nunca bloquea la defensa
+        print(f"AVISO: registro no publicado ({exc}); a mano: seed_pool/publicar_registro.py")

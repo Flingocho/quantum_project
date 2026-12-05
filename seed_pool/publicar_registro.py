@@ -17,6 +17,7 @@ Carpeta del clon: $REGISTRO_DIR o ~/Desktop/auditable-randomness-log.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import shutil
@@ -31,6 +32,7 @@ REGISTRO = Path(os.environ.get("REGISTRO_DIR", Path.home() / "Desktop" / "audita
 
 LOGS = ["generation_log.json", "inference_log.json"]          # listas de solo añadir
 CLAVE = RAIZ / "seed_management" / "rekor_public_key.pem"
+LOG_FONDO = Path.home() / ".cache" / "publicar_registro.log"
 
 
 class RegistroError(RuntimeError):
@@ -65,9 +67,31 @@ def _solo_anade_carpeta(origen: Path, destino: Path) -> None:
 
 
 def publicar(push: bool = True) -> str:
-    """Devuelve el hash del commit nuevo, o '' si no había cambios."""
+    """Devuelve el hash del commit nuevo, o '' si no había cambios. Un
+    candado evita que dos publicaciones simultáneas choquen en git."""
     if not (REGISTRO / ".git").exists():
         raise RegistroError(f"no hay clon del registro en {REGISTRO}")
+    with open(REGISTRO / ".git" / "publicar.lock", "w") as candado:
+        fcntl.flock(candado, fcntl.LOCK_EX)
+        return _publicar(push)
+
+
+def publicar_en_segundo_plano(motivo: str) -> None:
+    """Lanza la publicación en un proceso aparte y vuelve en seguida: no
+    bloquea a quien llama (p. ej. la defensa al decidir). Resultado en
+    ~/.cache/publicar_registro.log. No hace nada si no hay clon del registro
+    (otro equipo, CI, tests)."""
+    if not (REGISTRO / ".git").exists():
+        return
+    LOG_FONDO.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG_FONDO, "a") as f:
+        f.write(f"{datetime.now(timezone.utc).isoformat()} {motivo}\n")
+        f.flush()
+        subprocess.Popen([sys.executable, str(Path(__file__).resolve())], stdout=f, stderr=f,
+                         stdin=subprocess.DEVNULL, start_new_session=True, cwd=str(RAIZ))
+
+
+def _publicar(push: bool) -> str:
     if _git("ls-remote", "--heads", "origin").strip():      # repo recién creado: aún sin rama
         _git("pull", "--ff-only", "-q")
     for nombre in LOGS:

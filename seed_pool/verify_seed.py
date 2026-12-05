@@ -74,6 +74,16 @@ def main() -> int:
             print(f"No se puede exportar: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(exported, indent=2, ensure_ascii=False))
+        if not args.simulator:
+            # Reserva real: la auditoría se guarda en seed_pool/auditorias/ y
+            # se publica en el registro (commit-reveal: la semilla ya se usó).
+            destino = Path(__file__).resolve().parent / "auditorias" / f"{args.export}.json"
+            if not destino.exists():
+                destino.write_text(json.dumps(exported, indent=2, ensure_ascii=False))
+            from publicar_registro import publicar_en_segundo_plano
+            publicar_en_segundo_plano(f"auditoría {args.export}")
+            print(f"guardada en {destino.relative_to(Path.cwd()) if destino.is_relative_to(Path.cwd()) else destino}; "
+                  "publicándose en auditable-randomness-log", file=sys.stderr)
         return 0
 
     if not args.file:
