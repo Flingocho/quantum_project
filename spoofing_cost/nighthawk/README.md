@@ -124,8 +124,16 @@ Las cuatro fases, la verificación y el análisis, de punta a punta, sobre
   sesga la XEB lineal (en el primer circuito, la ideal sería ~2,2 en vez de
   1). `verificar.py` da además la XEB de los 63 qubits entrelazados
   (`xeb_sin_aislados`), que es la que mide el error.
-- Verificación: ~4,5 s por amplitud en la RTX 3060; en curso (1.140 de
-  5.000 amplitudes del primer circuito). Resultado pendiente.
+- Verificación (5.000 amplitudes por circuito, ~4,5–6 s cada una en la RTX
+  3060, `resultados/verificacion_rejilla8_ibm_phoenix.json`), XEB de los 63
+  qubits entrelazados: 0,009 ± 0,014 y 0,063 ± 0,016; **combinada
+  0,033 ± 0,010 (3,2σ)**. La diferencia entre circuitos (2,6σ) es compatible
+  con fluctuación estadística; se descartó un problema de precisión
+  recalculando 6 amplitudes en complex128 (diferencia relativa ≤ 9·10⁻⁶).
+  Sin la corrección del qubit aislado, la XEB lineal del primer circuito
+  saldría 0,59 (falsa).
+- Error efectivo por puerta de dos qubits a 64 qubits: **~0,65 %**
+  (0,58–0,73 %), el mismo que a 36–49 qubits: no empeora al ampliar la zona.
 
 ## Límites
 

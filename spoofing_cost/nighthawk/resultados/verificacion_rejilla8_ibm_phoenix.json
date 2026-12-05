@@ -1,0 +1,56 @@
+{
+ "origen": "rejilla8_ibm_phoenix.json",
+ "fase": "rejilla8",
+ "backend": "ibm_phoenix",
+ "fecha": "2026-12-04T15:15:42.955575+00:00",
+ "circuitos": [
+  {
+   "metodo": "red tensorial",
+   "muestras": 5000,
+   "xeb": 0.008617779368168321,
+   "sigma": 0.014154389889080726,
+   "s_por_amplitud": null,
+   "xeb_lineal_con_aislados": 0.5943405399268642,
+   "qubits_entrelazados": 63,
+   "prob_aislados": {
+    "24": [
+     0.8898,
+     0.1102
+    ]
+   },
+   "filas": 8,
+   "cols": 8,
+   "qubits": 64,
+   "depth": 16,
+   "semilla": 1224861668,
+   "puertas_2q": 424,
+   "lectura_media_calibracion": 0.0103,
+   "segundos": 0.0,
+   "unicas": 1.0
+  },
+  {
+   "metodo": "red tensorial",
+   "muestras": 5000,
+   "xeb": 0.06289032956685703,
+   "sigma": 0.015488622139144523,
+   "s_por_amplitud": 6.262,
+   "xeb_lineal_con_aislados": 0.06252528225617193,
+   "qubits_entrelazados": 63,
+   "prob_aislados": {
+    "24": [
+     0.5239,
+     0.4761
+    ]
+   },
+   "filas": 8,
+   "cols": 8,
+   "qubits": 64,
+   "depth": 16,
+   "semilla": 4112136433,
+   "puertas_2q": 424,
+   "lectura_media_calibracion": 0.0103,
+   "segundos": 22668.1,
+   "unicas": 1.0
+  }
+ ]
+}
