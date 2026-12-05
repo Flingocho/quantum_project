@@ -103,6 +103,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rcs_xeb.backend import (
     get_real_backend,
@@ -404,6 +405,16 @@ def main() -> None:
     if all_latencies:
         print(f"Latencia bloque→envío — min={min(all_latencies):.3f}s  "
               f"max={max(all_latencies):.3f}s  media={sum(all_latencies)/len(all_latencies):.3f}s")
+    if not args.simulator:
+        # Cada intento ya está en Rekor: el registro se publica ahora, antes
+        # de consumir ninguna semilla de esta tanda (completitud, D24).
+        from publicar_registro import RegistroError, publicar
+        try:
+            h = publicar()
+            print(f"Registro publicado en auditable-randomness-log: {h or 'sin cambios'}")
+        except RegistroError as exc:
+            print(f"AVISO: registro NO publicado ({exc}). Publícalo antes de consumir: "
+                  "./.venv/bin/python3 seed_pool/publicar_registro.py")
     print(f"Semillas totales en la reserva ahora: {len(store.list_metadata())}")
     for meta in store.list_metadata():
         if not meta["consumed"]:

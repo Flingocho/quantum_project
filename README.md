@@ -67,7 +67,9 @@ flowchart LR
 - **30 semillas** generadas en hardware real (`ibm_marrakesh`,
   `ibm_kingston`, `ibm_fez`) con el protocolo completo. Las auditorías de
   las 12 ya consumidas están en `seed_pool/auditorias/`; el registro de
-  todos los intentos, en `seed_pool/generation_log.json`.
+  todos los intentos, en `seed_pool/generation_log.json`. Copia pública de
+  solo añadir, actualizada al terminar cada tanda:
+  [auditable-randomness-log](https://github.com/Flingocho/auditable-randomness-log).
 - **2 decisiones** de la defensa registradas en el Rekor de producción
   (índices 4164931776 y 4174860999), auditables desde fuera
   (`seed_pool/inference_log.json`).

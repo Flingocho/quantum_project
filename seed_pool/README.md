@@ -229,6 +229,9 @@ se puede comprobar que el registro no esconde intentos:
 
 ```bash
 ./.venv/bin/python3 seed_pool/verify_seed.py --completeness generation_log.json
+# Publicación: al terminar cada tanda real, generate_pool.py llama a
+# publicar_registro.py, que copia el registro, las decisiones y las auditorías
+# al repo público de solo añadir Flingocho/auditable-randomness-log.
 ```
 
 La primera vez, la máquina que genera la reserva crea la clave del
