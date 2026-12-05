@@ -53,7 +53,12 @@ def main() -> int:
     if args.completeness:
         instance = "staging" if args.simulator else "production"
         log_entries = json.loads(Path(args.completeness).read_text())
-        checks = audit_completeness(log_entries, instance)
+        # Los registros de decisión (D26) se publican con la misma clave.
+        inference = Path(args.completeness).with_name(
+            "inference_log_simulator.json" if args.simulator else "inference_log.json")
+        decisions = ({e["record_sha256"] for e in json.loads(inference.read_text()) if e.get("record_sha256")}
+                     if inference.exists() else set())
+        checks = audit_completeness(log_entries, instance, decision_digests=decisions)
         print(f"Completitud del registro {args.completeness} frente a Rekor ({instance})\n")
         for c in checks:
             print(f"  [{_MARK[c.ok]}] {c.name}: {c.detail}")

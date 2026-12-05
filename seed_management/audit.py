@@ -337,12 +337,19 @@ def audit_completeness(
     public_pem: bytes | None = None,
     fetch=fetch_entry,
     list_uuids=list_entry_uuids_for_key,
+    decision_digests: set[str] | None = None,
 ) -> list[Check]:
     """Todas las entradas de la clave del proyecto en Rekor deben estar
     en el registro público de intentos (`generation_log.json`), aceptadas
-    o rechazadas. Una que no esté es un intento que no se declaró."""
+    o rechazadas. Una que no esté es un intento que no se declaró.
+
+    La misma clave publica también los registros de decisión (D26,
+    `inference_log.json`): `decision_digests` son sus `record_sha256`, que
+    cuentan como declarados (no son intentos de generación)."""
     public_pem = public_pem if public_pem is not None else pinned_public_pem()
-    logged = {e.get("commitment_sha256") for e in log_entries if e.get("commitment_sha256")}
+    seeds_logged = {e.get("commitment_sha256") for e in log_entries if e.get("commitment_sha256")}
+    decisions = set(decision_digests or ())
+    logged = seeds_logged | decisions
     try:
         uuids = list_uuids(instance, public_pem)
     except RekorError as exc:
@@ -358,7 +365,8 @@ def audit_completeness(
     missing = sorted(set(published) - logged)
     checks = [Check(
         "todo compromiso publicado está declarado", not missing,
-        f"{len(published)} compromisos en Rekor ({instance}), {len(logged)} en el registro"
+        f"{len(published)} entradas en Rekor ({instance}); declaradas: {len(seeds_logged)} intentos"
+        + (f" y {len(decisions)} decisiones (D26)" if decisions else "")
         + (f"; sin declarar: {[published[d][:16] + '…' for d in missing]}" if missing else ""),
     )]
     not_published = sorted(
